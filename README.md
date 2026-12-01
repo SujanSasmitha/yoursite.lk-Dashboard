@@ -9,7 +9,8 @@ Agency dashboard for yoursite.lk, a web development agency in Sri Lanka. It is o
 - **Auto numbers:** related unique IDs such as `YS-2026-012`, `YS-INV-2026-012-1` and `YS-INV-2026-012-2`.
 - **Outreach:** drag-and-drop board. A card dropped on Success becomes a client.
 - **Calendar, Projects, Messages.**
-- **Website assets:** on each client page, upload the logo, photos, brand files and website text (up to 25 MB each) or add links. Files sit in a private Supabase storage bucket, only active team members can open them, and a checklist shows what is still missing.
+- **Project page:** Projects, then Open on a project. Everything for building the site lives here: website assets, encrypted logins and handover checklist, payments, notes and stage. The client page keeps only the client's own details, onboarding, documents, follow-ups, projects and calls.
+- **Website assets:** on each project page, upload the logo, photos, brand files and website text (up to 25 MB each) or add links. Files sit in a private Supabase storage bucket, only active team members can open them, and a checklist shows what is still missing.
 - **Team:** invite people, give each a role, assign clients, projects, follow-ups, prospects and bookings, and see who did what. A **My work** panel shows each person their own tasks.
 
 ## Deploying on Vercel
