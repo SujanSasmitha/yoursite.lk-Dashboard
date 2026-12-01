@@ -199,6 +199,23 @@ table.perm thead th{font-size:10.5px;text-transform:uppercase;letter-spacing:.4p
 .asset .acts{margin-top:2px}
 .need{display:inline-flex;align-items:center;gap:5px;font-family:var(--s);font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--panel);color:var(--muted)}
 .need.ok{background:var(--okbg);border-color:#B9E3C9;color:var(--ok)}
+.swal2-popup{font-family:var(--p)!important;border-radius:14px!important;color:var(--fg)}
+.swal2-title{font-size:18px!important;font-weight:600!important}
+.swal2-html-container{font-family:var(--s)!important;font-size:14px!important;color:var(--muted)!important}
+.swal2-styled{font-family:var(--p)!important;border-radius:8px!important;font-size:13.5px!important;box-shadow:none!important}
+.swal2-styled.swal2-confirm{background:var(--accent-dk)!important}
+.swal2-styled.swal2-confirm.swal-danger{background:#B42318!important}
+.swal2-styled.swal2-cancel{background:#fff!important;color:var(--fg)!important;border:1px solid var(--line)!important}
+.swal2-toast{font-family:var(--p)!important;border:1px solid var(--line);box-shadow:0 8px 24px rgba(15,23,42,.14)!important}
+.swal2-toast .swal2-title{font-size:13.5px!important;font-weight:500!important;margin:0 8px!important;text-align:left!important}
+.swal2-container{z-index:80!important}
+.pbar{height:8px;border-radius:999px;background:var(--soft2);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .15s linear}
+.uprow{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel)}
+.uprow .hd{display:flex;justify-content:space-between;gap:10px;font-family:var(--s);font-size:12.5px;margin-bottom:6px}
+.uprow .hd span:first-child{font-weight:600;overflow-wrap:anywhere;min-width:0}
+.uprow.ok .pbar i{background:var(--ok)}
+.uprow.bad .pbar i{background:var(--bad)}.uprow.bad .hd span:last-child{color:var(--bad)}
 .logi{display:flex;gap:10px;align-items:flex-start;font-family:var(--s);font-size:13px;min-width:0}
 .logi .tx{min-width:0;overflow-wrap:anywhere}
 .side{overflow-y:auto}
@@ -254,7 +271,23 @@ var TEAMAPI=window.TEAMAPI={me:null,members:[],
 var BUCKET="client-assets";
 window.FILEAPI={
  workspace:function(){return ws},
- upload:function(path,file){return sb.storage.from(BUCKET).upload(path,file,{contentType:file.type||"application/octet-stream",upsert:false,cacheControl:"3600"}).then(function(r){if(r.error)throw r.error;return r.data})},
+ upload:function(path,file,onp){
+  function plain(){return sb.storage.from(BUCKET).upload(path,file,{contentType:file.type||"application/octet-stream",upsert:false,cacheControl:"3600"}).then(function(r){if(r.error)throw r.error;if(onp)onp(1);return r.data})}
+  if(!onp||!window.XMLHttpRequest)return plain();
+  return sb.auth.getSession().then(function(r){
+   var tok=r.data&&r.data.session&&r.data.session.access_token;if(!tok)return plain();
+   return new Promise(function(res,rej){
+    var x=new XMLHttpRequest();
+    x.open("POST",CONFIG.url+"/storage/v1/object/"+BUCKET+"/"+path.split("/").map(encodeURIComponent).join("/"));
+    x.setRequestHeader("Authorization","Bearer "+tok);x.setRequestHeader("apikey",CONFIG.key);x.setRequestHeader("x-upsert","false");x.setRequestHeader("cache-control","max-age=3600");
+    x.setRequestHeader("Content-Type",file.type||"application/octet-stream");
+    x.upload.onprogress=function(e){if(e.lengthComputable)onp(e.loaded/e.total)};
+    x.onload=function(){if(x.status>=200&&x.status<300){onp(1);res({path:path})}else{var m="Upload failed.";try{m=JSON.parse(x.responseText).message||m}catch(e){}rej({message:m})}};
+    x.onerror=function(){rej({message:"network"})};
+    x.send(file);
+   }).catch(function(e){if(e&&e.message==="network")return plain();throw e});
+  });
+ },
  url:function(path,dl){return sb.storage.from(BUCKET).createSignedUrl(path,3600,dl?{download:true}:undefined).then(function(r){if(r.error)throw r.error;return r.data.signedUrl})},
  remove:function(paths){return sb.storage.from(BUCKET).remove(paths).then(function(r){if(r.error)throw r.error;return r.data})}};
 function copy(o){return o===undefined?undefined:JSON.parse(JSON.stringify(o))}
@@ -602,6 +635,7 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 <div id="cmd" hidden role="dialog" aria-modal="true" aria-label="Search"><div class="cmd-box"><input id="cmd-q" placeholder="Search clients, projects, pages or actions…" autocomplete="off" aria-label="Search"><div id="cmd-list"></div><div class="cmd-foot">Up and down to move, Enter to open, Esc to close</div></div></div>
 <div id="toast" role="status" hidden></div>
 
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
@@ -655,7 +689,16 @@ var db=null,S={clients:[],projects:[],acts:[],tasks:[],events:[],prospects:[],va
 var calY=new Date().getFullYear(),calM=new Date().getMonth(),calSel="";
 
 function say(id,t,err){var m=$(id);m.textContent=t;m.className="msg"+(err?" err":"")}
-var tt;function toast(t){var b=$("toast");b.textContent=t;b.hidden=false;clearTimeout(tt);tt=setTimeout(function(){b.hidden=true},4200)}
+var tt;
+function toast(t,kind){
+ var bad=kind?kind==="err":/could not|can not|cannot|does not|not allow|view-only|failed|wrong|unavailable|too large|refused|try again/i.test(t);
+ if(!window.Swal){var b=$("toast");b.textContent=t;b.hidden=false;clearTimeout(tt);tt=setTimeout(function(){b.hidden=true},4200);return}
+ (function go(n){
+  if(Swal.isVisible()&&!Swal.getPopup().classList.contains("swal2-toast")&&n<25){setTimeout(function(){go(n+1)},400);return}
+  Swal.fire({toast:true,position:"top-end",icon:bad?"error":"success",title:t,showConfirmButton:false,timer:bad?6500:3500,timerProgressBar:true,
+   didOpen:function(x){x.addEventListener("mouseenter",Swal.stopTimer);x.addEventListener("mouseleave",Swal.resumeTimer)}});
+ })(0);
+}
 function pad(n){return n<10?"0"+n:""+n}
 function fmt(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 function today(){return fmt(new Date())}
@@ -669,7 +712,9 @@ function waLink(phone,text){var d=(phone||"").replace(/\D/g,"");if(!d)return nul
 function plain(s){return s.docs.map(function(d){var o=d.data();o.id=d.id;return o})}
 function upd(o,ch){var r={},k;for(k in o)if(k!=="id")r[k]=o[k];for(k in ch)r[k]=ch[k];return r}
 function save(col,id,obj){if(!db)return Promise.reject({message:"Saving is unavailable in this view."});return (id?db.doc(col+"/"+id):db.collection(col).doc()).set(obj)}
-function armDelete(b,fn){b.onclick=function(){if(b.dataset.sure){fn()}else{b.dataset.sure="1";var o=b.textContent;b.textContent="Press again";setTimeout(function(){delete b.dataset.sure;b.textContent=o},3000)}}}
+function armDelete(b,fn,msg,title,okText){b.onclick=function(){
+ if(window.Swal){Swal.fire({title:title||"Delete this?",text:msg||"This cannot be undone.",icon:"warning",showCancelButton:true,confirmButtonText:okText||"Delete",cancelButtonText:"Cancel",reverseButtons:true,focusCancel:true,customClass:{confirmButton:"swal-danger"}}).then(function(r){if(r.isConfirmed)fn()});return}
+ if(b.dataset.sure){fn()}else{b.dataset.sure="1";var o=b.textContent;b.textContent="Press again";setTimeout(function(){delete b.dataset.sure;b.textContent=o},3000)}}}
 function copyText(text,ta){
  function done(ok){toast(ok?"Copied.":"Select the text and copy it.")}
  function fallback(){try{var t=ta||el("textarea",{style:"position:fixed;opacity:0"});if(!ta)document.body.appendChild(t);t.value=text;t.select();var ok=document.execCommand("copy");if(!ta)document.body.removeChild(t);done(ok)}catch(e){done(false)}}
@@ -861,7 +906,7 @@ function memberCard(m,admin,sa){
   var ctl=[rs,el("label",{class:"chk"},[vc,"Vault access"])];
   var off=m.status==="disabled";
   ctl.push(btn(off?"Turn access on":"Turn access off","small",function(){doTeam(tapi().update(m.id,{status:off?"active":"disabled"}),(off?"turned access on for ":"turned access off for ")+m.name,"Saved.")}));
-  var rm=btn("Remove","small");armDelete(rm,function(){doTeam(tapi().remove(m.id),"removed "+m.name+" from the team","Removed.")});ctl.push(rm);
+  var rm=btn("Remove","small");armDelete(rm,function(){doTeam(tapi().remove(m.id),"removed "+m.name+" from the team","Removed.")},"Remove "+m.name+" from the team? They lose access straight away.","Remove this person?","Remove");ctl.push(rm);
   if(m.status==="invited"&&TM.cloud)ctl.push(btn("Copy invite message","small",function(){copyText(inviteText(m))}));
   info.push(el("div",{class:"mctl"},ctl));
  }
@@ -1028,7 +1073,7 @@ function renderClientPage(){
  ["cp-todo","cp-tasks","cp-projects","cp-hist","cp-details"].forEach(function(i){$(i).textContent=""});
  if(!c){head.appendChild(el("div",{class:"empty",text:db&&S.clients.length?"This client was not found. It may have been deleted.":"Loading client…"}));return}
  var p=progress(c),wa=waLink(c.phone);
- var dl=btn("Delete","small");armDelete(dl,function(){deleteClient(c)});
+ var dl=btn("Delete","small");armDelete(dl,function(){deleteClient(c)},"Delete "+(c.business||c.name)+"? Their projects, follow-ups, notes, vault details and uploaded files are deleted too. This cannot be undone.","Delete this client?");
  head.appendChild(el("div",{class:"bar"},[el("div",{},[el("h2",{style:"font-size:20px;margin:0 0 6px"},[c.name||"(no name)"]),el("div",{class:"row"},[svc(c.service),el("span",{class:"m",text:c.business||""}),c.id===activeId?el("span",{class:"pill ok",text:"Active for documents"}):null])]),
   el("div",{class:"acts"},[
    btn("Use for documents","primary small",function(){useForDocs(c)},{disabled:c.id===activeId?"true":false}),
@@ -1092,7 +1137,7 @@ function renderBoard(){
    var late=p.due&&p.due<today()&&STAGES.indexOf(p.stage)<7;
    var sel=el("select",{"aria-label":"Move project to stage"});STAGES.forEach(function(x){var op=el("option",{value:x,text:x});if(x===p.stage)op.selected=true;sel.appendChild(op)});
    sel.onchange=function(){var to=sel.value;save("projects",p.id,upd(p,{stage:to,updated:new Date().toISOString()})).then(function(){logAudit("moved project "+p.name+" to "+to)}).catch(function(e){sel.value=p.stage;toast((e&&e.message)||"Could not move that project.")})};
-   var del=btn("Delete","small");armDelete(del,function(){db.doc("projects/"+p.id).delete()});
+   var del=btn("Delete","small");armDelete(del,function(){db.doc("projects/"+p.id).delete()},"Delete the project \u201c"+p.name+"\u201d?","Delete this project?");
    col.appendChild(el("div",{class:"card"},[el("div",{class:"t",text:p.name}),el("div",{class:"row"},[svc(p.service)]),projPeople(p),el("div",{class:"m",text:cname(p.clientId)}),el("div",{class:"m",text:money(p.value)+(p.due?" · launch "+p.due:"")}),late?el("span",{class:"pill bad",text:"Past launch date"}):null,flags.length?el("div",{},flags):null,sel,el("div",{class:"acts"},[btn("Edit","small",function(){openProject(p)}),del])]));
   });
   b.appendChild(col);
@@ -1146,7 +1191,7 @@ function renderOutreach(){
    var wa=waLink(o.phone);
    var sel=el("select",{"aria-label":"Move to section"});STATUSES.forEach(function(x){var op=el("option",{value:x,text:x});if(x===o.status)op.selected=true;sel.appendChild(op)});
    sel.onchange=function(){moveProspect(o,sel.value)};
-   var del=btn("Delete","small");armDelete(del,function(){db.doc("prospects/"+o.id).delete()});
+   var del=btn("Delete","small");armDelete(del,function(){db.doc("prospects/"+o.id).delete()},"Delete "+(o.business||o.name)+" from outreach?","Delete this prospect?");
    var grip=el("div",{class:"grip",text:"Drag to move"});
    var card=el("div",{class:"card"},[grip,el("div",{class:"t",text:o.name}),o.assignee?whoEl(o.assignee):null,o.business?el("div",{class:"m",text:o.business}):null,el("div",{class:"m",text:[o.phone,o.email].filter(Boolean).join(" · ")}),o.notes?el("div",{class:"m",text:o.notes}):null,
     o.nextDate?el("span",{class:"pill"+(o.nextDate<=today()?" bad":""),text:"Reach out "+o.nextDate}):null,
@@ -1313,8 +1358,8 @@ function renderAssets(c){
    else if(isImg(a)&&window.FILEAPI){th.textContent="…";assetUrl(a.path).then(function(u){th.textContent="";th.appendChild(el("img",{src:u,alt:a.name,loading:"lazy"}))}).catch(function(){th.textContent="IMAGE"})}
    else th.textContent=((a.name||"").split(".").pop()||"FILE").slice(0,5).toUpperCase();
    var m=mem(a.by),acts=[btn(a.url?"Open":"View","small primary",function(){openAsset(a)})];
-   if(!a.url)acts.push(btn("Download","small",function(){openAsset(a,true)}));
-   if(can("assets","delete")){var d=btn("Delete","small");armDelete(d,function(){removeAsset(a)});acts.push(d)}
+   if(!a.url)acts.push(btn("Download","small",function(){downloadAsset(a)}));
+   if(can("assets","delete")){var d=btn("Delete","small");armDelete(d,function(){removeAsset(a)},"Delete \u201c"+(a.name||"this file")+"\u201d? It is removed for everyone on the team.","Delete this file?");acts.push(d)}
    grid.appendChild(el("div",{class:"asset"},[th,el("div",{class:"bd"},[el("div",{class:"nm",text:a.name||"File"}),
     el("div",{class:"when",text:[a.url?"":fsize(a.size),m?m.name:"",a.at?new Date(a.at).toLocaleDateString([], {day:"numeric",month:"short"}):""].filter(Boolean).join(" · ")}),
     a.note?el("div",{class:"m",style:"font-size:12px",text:a.note}):null,el("div",{class:"acts"},acts)])]));
@@ -1327,25 +1372,53 @@ function removeAsset(a){
  Promise.resolve(p).then(function(){return db.doc("assets/"+a.id).delete()}).then(function(){logAudit("deleted "+(a.name||"a file")+" for "+cname(a.clientId))}).catch(function(e){toast((e&&e.message)||"Could not delete that.")});
 }
 function safeName(n){var x=(n||"file").replace(/[^A-Za-z0-9._-]+/g,"-").replace(/^-+|-+$/g,"");return (x||"file").slice(-80)}
+var uploading=0;
+window.addEventListener("beforeunload",function(e){if(uploading>0){e.preventDefault();e.returnValue=""}});
+function upRow(name){
+ var bar=el("i"),pct=el("span",{text:"Waiting"}),row=el("div",{class:"uprow"},[el("div",{class:"hd"},[el("span",{text:name}),pct]),el("div",{class:"pbar"},[bar])]);
+ return{row:row,
+  set:function(p){bar.style.width=Math.round(p*100)+"%";pct.textContent=Math.round(p*100)+"%"},
+  start:function(){pct.textContent="Uploading…"},
+  fail:function(m){row.classList.add("bad");bar.style.width="100%";pct.textContent=m},
+  done:function(){row.classList.add("ok");bar.style.width="100%";pct.textContent="Done";setTimeout(function(){if(row.parentNode)row.parentNode.removeChild(row)},3000)}};
+}
 function uploadFiles(files){
  var c=cl(curId);if(!c||!window.FILEAPI||!db)return;
  if(!can("assets","insert")){toast("You have view-only access.");return}
- var ws=window.FILEAPI.workspace(),kind=$("as-kind").value,note=$("as-note").value.trim(),n=0;
+ var ws=window.FILEAPI.workspace(),kind=$("as-kind").value,note=$("as-note").value.trim(),n=0,bad=0;
  var chain=Promise.resolve();
  [].slice.call(files).forEach(function(f){
-  var row=el("div",{class:"when",text:f.name+": waiting…"});$("as-prog").appendChild(row);
+  var ur=upRow(f.name);$("as-prog").appendChild(ur.row);
   chain=chain.then(function(){
-   if(f.size>26214400){row.textContent=f.name+": too large (25 MB limit)";row.style.color="var(--bad)";return}
-   if(!f.size){row.textContent=f.name+": empty file";row.style.color="var(--bad)";return}
-   row.textContent=f.name+": uploading…";
+   if(f.size>26214400){ur.fail("Too large (25 MB limit)");bad++;return}
+   if(!f.size){ur.fail("Empty file");bad++;return}
+   ur.start();uploading++;
    var path=ws+"/"+c.id+"/"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)+"-"+safeName(f.name);
-   return window.FILEAPI.upload(path,f).then(function(){
-    return save("assets",null,{clientId:c.id,kind:kind,name:f.name,path:path,size:f.size,type:f.type||"",note:note,by:myId(),at:new Date().toISOString()}).catch(function(e){window.FILEAPI.remove([path]);throw e})
-   }).then(function(){n++;row.textContent=f.name+": done";setTimeout(function(){if(row.parentNode)row.parentNode.removeChild(row)},2500)})
-   .catch(function(e){row.textContent=f.name+": "+((e&&e.message)||"failed");row.style.color="var(--bad)"});
+   return window.FILEAPI.upload(path,f,function(p){ur.set(p)}).then(function(){
+    return save("assets",null,{clientId:c.id,kind:kind,name:f.name,path:path,size:f.size,type:f.type||"",note:note,by:myId(),at:new Date().toISOString()}).catch(function(e){window.FILEAPI.remove([path]).catch(function(){});throw e})
+   }).then(function(){n++;ur.done()}).catch(function(e){bad++;ur.fail((e&&e.message)||"Failed")}).then(function(){uploading--});
   });
  });
- chain.then(function(){if(n){$("as-note").value="";logAudit("uploaded "+n+" file"+(n===1?"":"s")+" for "+(c.business||c.name)+" ("+kind.toLowerCase()+")");toast(n+" file"+(n===1?"":"s")+" uploaded.")}});
+ chain.then(function(){
+  if(n){$("as-note").value="";logAudit("uploaded "+n+" file"+(n===1?"":"s")+" for "+(c.business||c.name)+" ("+kind.toLowerCase()+")");toast(n+" file"+(n===1?"":"s")+" uploaded"+(bad?", "+bad+" failed.":"."),bad?"err":"ok")}
+  else if(bad)toast("Nothing was uploaded. See the messages under the upload box.","err");
+ });
+}
+function downloadAsset(a){
+ if(!window.Swal||!window.fetch||!window.AbortController){openAsset(a,true);return}
+ var ctl=new AbortController(),canceled=false,bar=el("i"),pct=el("div",{class:"when",text:"Starting…"});
+ Swal.fire({title:"Downloading",html:el("div",{},[el("div",{style:"font-weight:600;color:var(--fg);overflow-wrap:anywhere",text:a.name||"File"}),el("div",{class:"pbar",style:"margin:12px 0 6px"},[bar]),pct]),showConfirmButton:false,showCancelButton:true,cancelButtonText:"Cancel",allowOutsideClick:false})
+  .then(function(r){if(r.dismiss===Swal.DismissReason.cancel){canceled=true;ctl.abort()}});
+ assetUrl(a.path,true).then(function(u){return fetch(u,{signal:ctl.signal})}).then(function(r){
+  if(!r.ok||!r.body)throw 0;
+  var total=Number(r.headers.get("content-length"))||a.size||0,got=0,chunks=[],rd=r.body.getReader();
+  function pump(){return rd.read().then(function(x){if(x.done)return;chunks.push(x.value);got+=x.value.length;
+   if(total){var p=Math.min(1,got/total);bar.style.width=Math.round(p*100)+"%";pct.textContent=Math.round(p*100)+"% of "+fsize(total)}else pct.textContent=fsize(got);return pump()})}
+  return pump().then(function(){return new Blob(chunks,{type:a.type||"application/octet-stream"})});
+ }).then(function(blob){
+  var url=URL.createObjectURL(blob),l=el("a",{href:url,download:a.name||"file"});document.body.appendChild(l);l.click();document.body.removeChild(l);setTimeout(function(){URL.revokeObjectURL(url)},5000);
+  Swal.close();toast("Downloaded "+(a.name||"file")+".","ok");
+ }).catch(function(){if(canceled)return;Swal.close();openAsset(a,true)});
 }
 $("as-drop").onclick=function(){$("as-file").click()};
 $("as-drop").onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();$("as-file").click()}};
