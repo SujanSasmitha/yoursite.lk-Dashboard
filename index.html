@@ -432,25 +432,6 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 <div class="two wide">
 <div class="stack">
 <div class="panel"><h2>Onboarding to-do list</h2><div class="list" id="cp-todo"></div></div>
-<div class="panel" id="assets"><h2>Website assets</h2>
-<p class="hint" style="margin:0 0 10px">Everything needed to build the site: logo, brand colours, photos and the text for each page. Files are private to your team.</p>
-<div class="chips" id="as-need" style="margin-bottom:12px"></div>
-<div id="as-list"></div>
-<form id="as-form" autocomplete="off" style="margin-top:14px">
-<h3>Add files</h3>
-<div class="fields">
-<div><label for="as-kind">What is it</label><select id="as-kind"></select></div>
-<div><label for="as-note">Note (optional)</label><input id="as-note" placeholder="e.g. Use this one on the header"></div>
-</div>
-<div class="drop" id="as-drop" tabindex="0" role="button" aria-label="Choose files to upload" style="margin-top:10px">Drop files here or <b>choose files</b><div class="hint" id="as-hint">Images, PDFs, Word and other documents. Up to 25 MB each.</div></div>
-<input id="as-file" type="file" multiple hidden>
-<div class="list" id="as-prog" style="margin-top:10px"></div>
-<h3>Or add a link</h3>
-<div class="fields"><div><label for="as-lname">Name</label><input id="as-lname" placeholder="e.g. Photos folder on Google Drive"></div>
-<div><label for="as-lurl">Link</label><input id="as-lurl" placeholder="https://"></div></div>
-<div class="row top"><button class="b" type="submit">Add link</button></div>
-<div class="msg" id="as-msg" role="status"></div>
-</form></div>
 <div class="panel"><h2>Follow-ups</h2>
 <form id="cf" autocomplete="off" class="row" style="align-items:flex-end;margin-bottom:12px">
 <div style="flex:1;min-width:160px"><label for="cf-title">What needs doing</label><input id="cf-title" required placeholder="e.g. Call about the proposal"></div>
@@ -468,36 +449,6 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 <div class="fields"><div><label for="fd-name">Name</label><input id="fd-name" placeholder="e.g. Proposal - Opti"></div>
 <div><label for="fd-link">Google Docs link</label><input id="fd-link" required placeholder="https://docs.google.com/document/d/..."></div></div>
 <div class="row top"><button class="b primary" type="submit">Add document</button></div><div class="msg" id="fd-msg" role="status"></div></form></div>
-<div class="panel" id="vault" hidden>
-<h2>Confidential access and handover</h2>
-<p class="hint" style="margin:0 0 12px">Domain, hosting and website logins are encrypted in your browser with your vault passphrase before they are saved. Nobody else can read them, including Claude. The passphrase is never stored, so keep it safe: it cannot be recovered. Only people with vault access see this panel; share the passphrase with them yourself.</p>
-<div id="v-load" class="empty">Loading…</div>
-<form id="vs" class="lockbox" autocomplete="off" hidden>
-<div class="fields"><div><label for="v-pass1">New vault passphrase</label><input id="v-pass1" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div>
-<div><label for="v-pass2">Repeat passphrase</label><input id="v-pass2" type="password" autocomplete="new-password"></div></div>
-<div class="row top"><button class="b primary" type="submit">Create vault</button></div><div class="msg" id="v-msg" role="status"></div></form>
-<form id="vu" class="lockbox" autocomplete="off" hidden>
-<label for="v-pass">Vault passphrase</label><input id="v-pass" type="password" autocomplete="current-password" placeholder="Enter your passphrase">
-<div class="row top"><button class="b primary" type="submit">Unlock vault</button></div><div class="msg" id="v-msg2" role="status"></div></form>
-<div id="v-open" hidden>
-<div class="bar"><span class="pill ok" style="margin:0">Unlocked. Locks itself after 10 idle minutes.</span><button class="b small" id="v-lock" type="button">Lock now</button></div>
-<div class="list" id="v-items"></div>
-<form id="vi" autocomplete="off" style="margin-top:14px">
-<h3>Add or edit details</h3>
-<div class="fields">
-<div><label for="vi-type">Type</label><select id="vi-type"></select></div>
-<div><label for="vi-label">Label</label><input id="vi-label" placeholder="e.g. Namecheap account"></div>
-<div class="full"><label for="vi-url">Login link</label><input id="vi-url" placeholder="https://"></div>
-<div><label for="vi-user">Username or email</label><input id="vi-user" autocomplete="off"></div>
-<div><label for="vi-secret">Password</label><input id="vi-secret" type="password" autocomplete="new-password"></div>
-<div class="full"><label for="vi-notes">Notes</label><textarea id="vi-notes" placeholder="Renewal date, recovery email, server settings"></textarea></div>
-</div>
-<div class="row top"><button class="b primary" type="submit" id="vi-save">Save details</button><button class="b" type="button" id="vi-cancel">Clear</button></div>
-<div class="msg" id="v-msg3" role="status"></div></form>
-</div>
-<h3>Handover checklist</h3>
-<div class="list" id="v-hand"></div>
-</div>
 <div class="panel"><h2>Projects</h2><div class="list" id="cp-projects"></div><div class="row top"><button class="b small" id="cp-newp" type="button">New project</button></div></div>
 <div class="panel"><h2>Calls and notes</h2>
 <form id="cl" autocomplete="off" style="margin-bottom:12px">
@@ -602,6 +553,71 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 </div>
 </section>
 
+
+<section id="t-project" hidden>
+<p><button class="link" id="pback" type="button">← All projects</button></p>
+<div class="panel" id="pp-head" style="margin-bottom:16px"></div>
+<div class="two wide">
+<div class="stack">
+<div class="panel" id="assets"><h2>Website assets</h2>
+<p class="hint" style="margin:0 0 10px">Everything needed to build the site: logo, brand colours, photos and the text for each page. Files are private to your team.</p>
+<div class="chips" id="as-need" style="margin-bottom:12px"></div>
+<div id="as-list"></div>
+<form id="as-form" autocomplete="off" style="margin-top:14px">
+<h3>Add files</h3>
+<div class="fields">
+<div><label for="as-kind">What is it</label><select id="as-kind"></select></div>
+<div><label for="as-note">Note (optional)</label><input id="as-note" placeholder="e.g. Use this one on the header"></div>
+</div>
+<div class="drop" id="as-drop" tabindex="0" role="button" aria-label="Choose files to upload" style="margin-top:10px">Drop files here or <b>choose files</b><div class="hint" id="as-hint">Images, PDFs, Word and other documents. Up to 25 MB each.</div></div>
+<input id="as-file" type="file" multiple hidden>
+<div class="list" id="as-prog" style="margin-top:10px"></div>
+<h3>Or add a link</h3>
+<div class="fields"><div><label for="as-lname">Name</label><input id="as-lname" placeholder="e.g. Photos folder on Google Drive"></div>
+<div><label for="as-lurl">Link</label><input id="as-lurl" placeholder="https://"></div></div>
+<div class="row top"><button class="b" type="submit">Add link</button></div>
+<div class="msg" id="as-msg" role="status"></div>
+</form></div>
+<div class="panel"><h2>Project notes</h2>
+<textarea id="pp-notes" aria-label="Project notes" placeholder="Anything the team should know about this build: decisions, links, what is left"></textarea>
+<div class="row top"><button class="b small primary" id="pp-notes-save" type="button">Save notes</button></div><div class="msg" id="pp-msg" role="status"></div></div>
+</div>
+<div class="stack">
+<div class="panel"><h2>Details</h2><dl class="kv" id="pp-details"></dl></div>
+<div class="panel"><h2>Payments</h2><div class="list" id="pp-pay"></div></div>
+<div class="panel" id="vault" hidden>
+<h2>Confidential access and handover</h2>
+<p class="hint" style="margin:0 0 12px">Domain, hosting and website logins for this project are encrypted in your browser with your vault passphrase before they are saved. Nobody else can read them, including Claude. The passphrase is never stored, so keep it safe: it cannot be recovered. Only people with vault access see this panel; share the passphrase with them yourself.</p>
+<div id="v-load" class="empty">Loading…</div>
+<form id="vs" class="lockbox" autocomplete="off" hidden>
+<div class="fields"><div><label for="v-pass1">New vault passphrase</label><input id="v-pass1" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div>
+<div><label for="v-pass2">Repeat passphrase</label><input id="v-pass2" type="password" autocomplete="new-password"></div></div>
+<div class="row top"><button class="b primary" type="submit">Create vault</button></div><div class="msg" id="v-msg" role="status"></div></form>
+<form id="vu" class="lockbox" autocomplete="off" hidden>
+<label for="v-pass">Vault passphrase</label><input id="v-pass" type="password" autocomplete="current-password" placeholder="Enter your passphrase">
+<div class="row top"><button class="b primary" type="submit">Unlock vault</button></div><div class="msg" id="v-msg2" role="status"></div></form>
+<div id="v-open" hidden>
+<div class="bar"><span class="pill ok" style="margin:0">Unlocked. Locks itself after 10 idle minutes.</span><button class="b small" id="v-lock" type="button">Lock now</button></div>
+<div class="list" id="v-items"></div>
+<form id="vi" autocomplete="off" style="margin-top:14px">
+<h3>Add or edit details</h3>
+<div class="fields">
+<div><label for="vi-type">Type</label><select id="vi-type"></select></div>
+<div><label for="vi-label">Label</label><input id="vi-label" placeholder="e.g. Namecheap account"></div>
+<div class="full"><label for="vi-url">Login link</label><input id="vi-url" placeholder="https://"></div>
+<div><label for="vi-user">Username or email</label><input id="vi-user" autocomplete="off"></div>
+<div><label for="vi-secret">Password</label><input id="vi-secret" type="password" autocomplete="new-password"></div>
+<div class="full"><label for="vi-notes">Notes</label><textarea id="vi-notes" placeholder="Renewal date, recovery email, server settings"></textarea></div>
+</div>
+<div class="row top"><button class="b primary" type="submit" id="vi-save">Save details</button><button class="b" type="button" id="vi-cancel">Clear</button></div>
+<div class="msg" id="v-msg3" role="status"></div></form>
+</div>
+<h3>Handover checklist</h3>
+<div class="list" id="v-hand"></div>
+</div>
+</div>
+</div>
+</section>
 <section id="t-team" hidden>
 <div class="ph"><div><h1>Team</h1><p class="sub" id="team-sub"></p></div><button class="b primary" id="inv-open" type="button" hidden>Invite a member</button></div>
 <div class="banner" id="team-solo" hidden>This is the single-user version, so there is no sign-in here. You can add people to plan assignments. Real accounts, roles and access rules run on the Vercel site with Supabase.</div>
@@ -685,7 +701,7 @@ function stepsFor(service){
  {k:"care",t:"Offer a care plan",tpl:"Care plan offer",doc:"Website care plan offer"}];
 }
 var ids=["name","business","email","phone","address","project","site","date","propno","inv1","inv2"];
-var db=null,S={clients:[],projects:[],acts:[],tasks:[],events:[],prospects:[],vault:[],audit:[],team:[],assets:[],vmeta:null},activeId=null,editing=null,pedit=null,oedit=null,curId=null,seqFloor=0;
+var db=null,S={clients:[],projects:[],acts:[],tasks:[],events:[],prospects:[],vault:[],audit:[],team:[],assets:[],vmeta:null},activeId=null,editing=null,pedit=null,oedit=null,curId=null,pcur=null,seqFloor=0;
 var calY=new Date().getFullYear(),calM=new Date().getMonth(),calSel="";
 
 function say(id,t,err){var m=$(id);m.textContent=t;m.className="msg"+(err?" err":"")}
@@ -736,8 +752,9 @@ function propTaken(p,exceptId){return S.clients.some(function(c){return c.id!==e
 /* routing */
 var TABS=["dashboard","clients","outreach","calendar","projects","messages","team"];
 function show(r){
- if(r.indexOf("c-")===0){if(curId!==r.slice(2))resetItemForm();curId=r.slice(2);TABS.forEach(function(x){$("t-"+x).hidden=true});$("t-client").hidden=false;setTab("clients");renderClientPage()}
- else{if(TABS.indexOf(r)<0)r="dashboard";$("t-client").hidden=true;TABS.forEach(function(x){$("t-"+x).hidden=x!==r});setTab(r)}
+ if(r.indexOf("c-")===0){if(curId!==r.slice(2))resetItemForm();curId=r.slice(2);TABS.forEach(function(x){$("t-"+x).hidden=true});$("t-project").hidden=true;$("t-client").hidden=false;setTab("clients");renderClientPage()}
+ else if(r.indexOf("p-")===0){if(pcur!==r.slice(2))resetItemForm();pcur=r.slice(2);TABS.forEach(function(x){$("t-"+x).hidden=true});$("t-client").hidden=true;$("t-project").hidden=false;setTab("projects");renderProjectPage()}
+ else{if(TABS.indexOf(r)<0)r="dashboard";$("t-client").hidden=true;$("t-project").hidden=true;TABS.forEach(function(x){$("t-"+x).hidden=x!==r});setTab(r)}
  if(location.hash.slice(1)!==r)location.hash=r;
  window.scrollTo(0,0);
 }
@@ -746,6 +763,7 @@ function setTab(t){[].forEach.call(document.querySelectorAll(".nav"),function(b)
 [].forEach.call(document.querySelectorAll("[data-go]"),function(b){b.onclick=function(){var g=b.dataset.go;if(g==="newclient"){show("clients");openClientForm(null)}else show(g)}});
 window.addEventListener("hashchange",function(){show(location.hash.slice(1)||"dashboard")});
 $("back").onclick=function(){show("clients")};
+$("pback").onclick=function(){show("projects")};
 function openClient(id){show("c-"+id)}
 
 /* team, roles and who did what */
@@ -837,7 +855,7 @@ function renderMyWork(){
  p.hidden=false;box.textContent="";var me=myId(),t=today(),wk=fmt(new Date(Date.now()+7*864e5)),n=0,nc=0;
  function add(label,go,bad){n++;if(n<=8)box.appendChild(el("div",{class:"att"+(bad?" bad":" blue")},[el("span",{text:label}),btn("Open","small",go)]))}
  S.tasks.forEach(function(k){if(!k.done&&k.assignee===me)add((k.due&&k.due<t?"Overdue: ":"Follow-up: ")+k.title+" ("+cname(k.clientId)+(k.due?", due "+k.due:"")+")",function(){openClient(k.clientId)},k.due&&k.due<t)});
- S.projects.forEach(function(x){if((x.assignee===me||(x.team||[]).indexOf(me)>-1)&&STAGES.indexOf(x.stage)<7)add("Project: "+x.name+" ("+x.stage+")",function(){show("projects")})});
+ S.projects.forEach(function(x){if((x.assignee===me||(x.team||[]).indexOf(me)>-1)&&STAGES.indexOf(x.stage)<7)add("Project: "+x.name+" ("+x.stage+")",function(){show("p-"+x.id)})});
  S.prospects.forEach(function(o){if(o.assignee===me&&(o.status==="To contact"||(o.nextDate&&o.nextDate<=t)))add("Outreach: "+(o.business||o.name)+" ("+o.status+")",function(){show("outreach")},o.nextDate&&o.nextDate<=t)});
  S.events.forEach(function(e){if(e.assignee===me&&e.date>=t&&e.date<=wk)add("Booking: "+e.title+", "+(e.date===t?"today":e.date),function(){show("calendar")})});
  S.clients.forEach(function(c){if(c.assignee===me)nc++});
@@ -993,8 +1011,8 @@ function renderDashboard(){
  var at=[];
  S.tasks.filter(function(k){return !k.done&&k.due&&k.due<t}).forEach(function(k){at.push({go:function(){openClient(k.clientId)},bad:1,text:"Overdue: "+k.title+" ("+cname(k.clientId)+", due "+k.due+")"})});
  S.prospects.filter(function(o){return o.nextDate&&o.nextDate<=t}).forEach(function(o){at.push({go:function(){show("outreach")},blue:1,text:"Time to reach out again: "+(o.business||o.name)+" ("+o.status+")"})});
- S.projects.forEach(function(p){var o=owed(p);if(o.dep)at.push({go:function(){show("projects")},text:"Deposit not received: "+p.name+" ("+cname(p.clientId)+"), "+money(o.dep)});if(o.fin)at.push({go:function(){show("projects")},text:"Final payment not received: "+p.name+" ("+cname(p.clientId)+"), "+money(o.fin)});
-  [["Domain",p.domain],["Hosting",p.hosting]].forEach(function(r){if(r[1]){var d2=dayDiff(r[1],t);if(d2<=30)at.push({go:function(){show("projects")},bad:d2<0,text:r[0]+(d2<0?" renewal overdue: ":" renews in "+d2+" days: ")+p.name+" ("+cname(p.clientId)+")"})}})});
+ S.projects.forEach(function(p){var o=owed(p);if(o.dep)at.push({go:function(){show("p-"+p.id)},text:"Deposit not received: "+p.name+" ("+cname(p.clientId)+"), "+money(o.dep)});if(o.fin)at.push({go:function(){show("p-"+p.id)},text:"Final payment not received: "+p.name+" ("+cname(p.clientId)+"), "+money(o.fin)});
+  [["Domain",p.domain],["Hosting",p.hosting]].forEach(function(r){if(r[1]){var d2=dayDiff(r[1],t);if(d2<=30)at.push({go:function(){show("p-"+p.id)},bad:d2<0,text:r[0]+(d2<0?" renewal overdue: ":" renews in "+d2+" days: ")+p.name+" ("+cname(p.clientId)+")"})}})});
  var a=$("attention");a.textContent="";
  if(!at.length)a.appendChild(el("div",{class:"empty",text:"Nothing needs attention. Overdue follow-ups, unpaid invoices, renewals and outreach reminders show up here."}));
  at.slice(0,10).forEach(function(x){a.appendChild(el("div",{class:"att"+(x.bad?" bad":x.blue?" blue":"")},[el("span",{text:x.text}),btn("Open","small",x.go)]))});
@@ -1061,6 +1079,7 @@ function deleteClient(c){
  ["projects","tasks","acts","events"].forEach(function(col){S[col==="acts"?"acts":col].filter(function(x){return x.clientId===c.id}).forEach(function(x){db.doc(col+"/"+x.id).delete()})});
  S.prospects.filter(function(x){return x.clientId===c.id}).forEach(function(x){save("prospects",x.id,upd(x,{clientId:""}))});
  S.assets.filter(function(a){return a.clientId===c.id}).forEach(function(a){if(a.path&&window.FILEAPI)window.FILEAPI.remove([a.path]).catch(function(){});db.doc("assets/"+a.id).delete()});
+ S.projects.filter(function(x){return x.clientId===c.id}).forEach(function(x){db.doc("vault/"+x.id).delete()});
  db.doc("vault/"+c.id).delete();db.doc("clients/"+c.id).delete();if(c.id===activeId)db.doc("settings/active").delete();
  logAudit("deleted client "+(c.business||c.name));toast((c.business||c.name)+" was deleted.");show("clients");
 }
@@ -1097,7 +1116,7 @@ function renderClientPage(){
  kv.appendChild(el("dt",{text:"Documents"}));kv.appendChild(el("dd",{text:(c.docs&&c.docs.length?c.docs:SERVICES[c.service||"new"].docs).join(", ")}));
  var ps=S.projects.filter(function(x){return x.clientId===c.id});
  if(!ps.length)$("cp-projects").appendChild(el("div",{class:"empty",text:"No projects yet for this client."}));
- ps.forEach(function(x){$("cp-projects").appendChild(el("div",{class:"item"},[el("div",{class:"n"},[x.name,el("span",{class:"pill",text:x.stage})]),el("div",{class:"m",text:money(x.value)+(x.due?" · launch "+x.due:"")}),el("div",{class:"acts"},[btn("Edit","small",function(){show("projects");openProject(x)})])]))});
+ ps.forEach(function(x){$("cp-projects").appendChild(el("div",{class:"item"},[el("div",{class:"n"},[x.name,el("span",{class:"pill",text:x.stage})]),el("div",{class:"m",text:money(x.value)+(x.due?" · launch "+x.due:"")}),el("div",{class:"acts"},[btn("Open project","primary small",function(){show("p-"+x.id)}),btn("Edit","small",function(){show("projects");openProject(x)})])]))});
  var ks=S.tasks.filter(function(k){return k.clientId===c.id}).sort(function(a,b){return (a.done?1:0)-(b.done?1:0)||(a.due||"9999").localeCompare(b.due||"9999")});
  if(!ks.length)$("cp-tasks").appendChild(el("div",{class:"empty",text:"No follow-ups for this client."}));
  ks.forEach(function(k){var cb=el("input",{type:"checkbox","aria-label":"Mark done"});cb.checked=!!k.done;cb.onchange=function(){save("tasks",k.id,upd(k,{done:cb.checked})).then(function(){if(cb.checked)logAudit("finished a follow-up for "+cname(k.clientId)+": "+k.title)}).catch(function(e){toast((e&&e.message)||"Could not save that.")})};var d=btn("Delete","small");armDelete(d,function(){db.doc("tasks/"+k.id).delete()});
@@ -1105,7 +1124,7 @@ function renderClientPage(){
  var hs=S.acts.filter(function(x){return x.clientId===c.id});
  if(!hs.length)$("cp-hist").appendChild(el("div",{class:"empty",text:"No calls or notes yet."}));
  hs.slice(0,20).forEach(function(x){$("cp-hist").appendChild(actItem(x,true))});
- renderFiles(c);renderAssets(c);renderVault();
+ renderFiles(c);
 }
 $("cp-newp").onclick=function(){show("projects");openProject(null,curId)};
 $("cf").addEventListener("submit",function(ev){ev.preventDefault();if(!curId)return;save("tasks",null,{title:$("cf-title").value.trim(),clientId:curId,kind:"Follow-up",due:$("cf-due").value,assignee:$("cf-assignee").value,by:myId(),done:false,created:new Date().toISOString()}).then(function(){logAudit("added a follow-up for "+cname(curId)+": "+$("cf-title").value.trim());$("cf-title").value="";$("cf-due").value=""}).catch(function(e){toast("Could not save: "+(e&&e.message||"try again"))})});
@@ -1137,8 +1156,8 @@ function renderBoard(){
    var late=p.due&&p.due<today()&&STAGES.indexOf(p.stage)<7;
    var sel=el("select",{"aria-label":"Move project to stage"});STAGES.forEach(function(x){var op=el("option",{value:x,text:x});if(x===p.stage)op.selected=true;sel.appendChild(op)});
    sel.onchange=function(){var to=sel.value;save("projects",p.id,upd(p,{stage:to,updated:new Date().toISOString()})).then(function(){logAudit("moved project "+p.name+" to "+to)}).catch(function(e){sel.value=p.stage;toast((e&&e.message)||"Could not move that project.")})};
-   var del=btn("Delete","small");armDelete(del,function(){db.doc("projects/"+p.id).delete()},"Delete the project \u201c"+p.name+"\u201d?","Delete this project?");
-   col.appendChild(el("div",{class:"card"},[el("div",{class:"t",text:p.name}),el("div",{class:"row"},[svc(p.service)]),projPeople(p),el("div",{class:"m",text:cname(p.clientId)}),el("div",{class:"m",text:money(p.value)+(p.due?" · launch "+p.due:"")}),late?el("span",{class:"pill bad",text:"Past launch date"}):null,flags.length?el("div",{},flags):null,sel,el("div",{class:"acts"},[btn("Edit","small",function(){openProject(p)}),del])]));
+   var del=btn("Delete","small");armDelete(del,function(){deleteProject(p)},"Delete \u201c"+p.name+"\u201d? Its uploaded files and vault details are deleted too. This cannot be undone.","Delete this project?");
+   col.appendChild(el("div",{class:"card"},[el("div",{class:"t",text:p.name}),el("div",{class:"row"},[svc(p.service)]),projPeople(p),el("div",{class:"m",text:cname(p.clientId)}),el("div",{class:"m",text:money(p.value)+(p.due?" · launch "+p.due:"")}),late?el("span",{class:"pill bad",text:"Past launch date"}):null,flags.length?el("div",{},flags):null,sel,el("div",{class:"acts"},[btn("Open","primary small",function(){show("p-"+p.id)}),btn("Edit","small",function(){openProject(p)}),del])]));
   });
   b.appendChild(col);
  });
@@ -1273,7 +1292,7 @@ function cmdAll(){
  TM.members.forEach(function(m){a.push({g:"Team",t:m.name+" \u00b7 "+roleLabel(m.role),run:function(){show("team")}})});
  S.clients.forEach(function(c){var n=c.business||c.name;a.push({g:"Clients",t:n+" ("+c.name+")",run:function(){openClient(c.id)}});a.push({g:"Clients",t:"Write a message to "+n,run:function(){writeMsg(c,"Proposal follow-up")}})});
  S.prospects.forEach(function(o){a.push({g:"Outreach",t:(o.business||o.name)+" · "+o.status,run:function(){show("outreach")}})});
- S.projects.forEach(function(p){a.push({g:"Projects",t:p.name+" · "+p.stage,run:function(){show("projects")}})});
+ S.projects.forEach(function(p){a.push({g:"Projects",t:p.name+" \u00b7 "+p.stage,run:function(){show("p-"+p.id)}})});
  return a;
 }
 function cmdRender(){
@@ -1325,6 +1344,49 @@ function renderFiles(c){
  });
 }
 
+/* project page: everything about building the site */
+function cproj(){return S.projects.filter(function(x){return x.id===pcur})[0]}
+function deleteProject(p){
+ if(!db)return;
+ S.assets.filter(function(a){return a.projectId===p.id}).forEach(function(a){if(a.path&&window.FILEAPI)window.FILEAPI.remove([a.path]).catch(function(){});db.doc("assets/"+a.id).delete()});
+ db.doc("vault/"+p.id).delete();
+ db.doc("projects/"+p.id).delete().then(function(){logAudit("deleted project "+p.name);toast("Project deleted.");if(pcur===p.id)show("projects")}).catch(function(e){toast((e&&e.message)||"Could not delete that project.")});
+}
+function saveProj(p,ch,msg){return save("projects",p.id,upd(p,Object.assign({updated:new Date().toISOString()},ch))).then(function(){if(msg)logAudit(msg+" "+p.name)}).catch(function(e){toast((e&&e.message)||"Could not save that.")})}
+function renderProjectPage(){
+ var p=cproj(),head=$("pp-head");head.textContent="";
+ ["pp-details","pp-pay"].forEach(function(i){$(i).textContent=""});
+ if(!p){head.appendChild(el("div",{class:"empty",text:db&&S.projects.length?"This project was not found. It may have been deleted.":"Loading project…"}));$("assets").hidden=true;$("vault").hidden=true;return}
+ $("assets").hidden=false;
+ var c=cl(p.clientId),o=owed(p),canEdit=can("projects","update");
+ var del=btn("Delete","small");armDelete(del,function(){deleteProject(p)},"Delete “"+p.name+"”? Its uploaded files and vault details are deleted too. This cannot be undone.","Delete this project?");
+ var acts=[];if(c)acts.push(btn("Open client","small",function(){openClient(c.id)}));
+ if(canEdit)acts.push(btn("Edit details","primary small",function(){show("projects");openProject(p)}));
+ if(can("projects","delete"))acts.push(del);
+ head.appendChild(el("div",{class:"bar"},[el("div",{},[el("h2",{style:"font-size:20px;margin:0 0 6px"},[p.name||"(no name)"]),el("div",{class:"row"},[svc(p.service),el("span",{class:"pill",style:"margin:0",text:p.stage}),el("span",{class:"m",text:c?(c.business||c.name):"No client"}),projPeople(p)])]),el("div",{class:"acts"},acts)]));
+ var tr=el("div",{class:"chips",style:"margin-top:12px",role:"group","aria-label":"Project stage"});
+ STAGES.forEach(function(sg,i){
+  var on=sg===p.stage,b=el("button",{type:"button",class:"need"+(on?" ok":""),text:(STAGES.indexOf(p.stage)>i?"✓ ":"")+sg,"aria-pressed":on?"true":"false"});
+  b.onclick=function(){if(on)return;saveProj(p,{stage:sg},"moved project to "+sg+":")};
+  tr.appendChild(b);
+ });
+ head.appendChild(tr);
+ var kv=$("pp-details"),team=(p.team||[]).map(mem).filter(Boolean).map(function(m){return m.name});
+ [["Client",c?(c.business||c.name)+" ("+c.name+")":"None"],["Service",(SERVICES[p.service]||SERVICES.new).label],["Project lead",(mem(p.assignee)||{}).name],["Team",team.join(", ")],["Total fee",p.value?money(p.value):""],["Launch date",p.due],["Domain renews",p.domain],["Hosting renews",p.hosting],["Website",c&&c.site]].forEach(function(r){kv.appendChild(el("dt",{text:r[0]}));kv.appendChild(el("dd",{text:r[1]||"Not set"}))});
+ var pay=$("pp-pay"),v=Number(p.value)||0;
+ [["dep","Deposit (30%)",v*0.3,o.dep],["fin","Final payment (70%)",v*0.7,o.fin]].forEach(function(r){
+  var cb=el("input",{type:"checkbox","aria-label":r[1]+" received"});cb.checked=!!p[r[0]];cb.disabled=!canEdit;
+  cb.onchange=function(){var ch={};ch[r[0]]=cb.checked;saveProj(p,ch,(cb.checked?"marked the "+r[1].toLowerCase()+" as received for":"marked the "+r[1].toLowerCase()+" as not received for"))};
+  pay.appendChild(el("div",{class:"item"},[el("div",{class:"n"},[r[1],r[3]?el("span",{class:"pill warn",text:"Due now"}):null]),el("div",{class:"m",text:v?money(r[2]):"Set the total fee to see amounts"}),el("label",{class:"chk"},[cb,"Received"])]));
+ });
+ var ta=$("pp-notes");
+ if(ta.dataset.pid!==p.id||(document.activeElement!==ta&&!ta.dataset.dirty)){ta.value=p.notes||"";ta.dataset.pid=p.id;delete ta.dataset.dirty}
+ ta.disabled=!canEdit;$("pp-notes-save").hidden=!canEdit;
+ renderAssets(p);renderVault();
+}
+$("pp-notes").oninput=function(){$("pp-notes").dataset.dirty="1"};
+$("pp-notes-save").onclick=function(){var p=cproj();if(!p)return;saveProj(p,{notes:$("pp-notes").value.trim()},"updated the notes on").then(function(){delete $("pp-notes").dataset.dirty;say("pp-msg","Saved.")})};
+
 /* website assets: files go to private storage, links work anywhere */
 var AKINDS=["Logo","Brand colours and fonts","Photos and images","Website text and content","Documents from the client","Other"];
 var ANEED=["Logo","Brand colours and fonts","Photos and images","Website text and content"];
@@ -1339,8 +1401,8 @@ function openAsset(a,dl){
  var w=window.open("","_blank");
  assetUrl(a.path,dl||!isImg(a)||/svg/.test(a.type||"")).then(function(u){if(w)w.location=u;else location.href=u}).catch(function(){if(w)w.close();toast("Could not open that file.")});
 }
-function renderAssets(c){
- var list=$("as-list"),need=$("as-need"),mine=S.assets.filter(function(a){return a.clientId===c.id});
+function renderAssets(p){
+ var list=$("as-list"),need=$("as-need"),mine=S.assets.filter(function(a){return a.projectId?a.projectId===p.id:a.clientId===p.clientId});
  list.textContent="";need.textContent="";
  var has={};mine.forEach(function(a){has[a.kind]=1});
  ANEED.forEach(function(k){need.appendChild(el("span",{class:"need"+(has[k]?" ok":"")},[(has[k]?"✓ ":"")+k]))});
@@ -1369,7 +1431,7 @@ function renderAssets(c){
 }
 function removeAsset(a){
  var p=a.path&&window.FILEAPI?window.FILEAPI.remove([a.path]):Promise.resolve();
- Promise.resolve(p).then(function(){return db.doc("assets/"+a.id).delete()}).then(function(){logAudit("deleted "+(a.name||"a file")+" for "+cname(a.clientId))}).catch(function(e){toast((e&&e.message)||"Could not delete that.")});
+ Promise.resolve(p).then(function(){return db.doc("assets/"+a.id).delete()}).then(function(){logAudit("deleted "+(a.name||"a file")+" from "+((S.projects.filter(function(x){return x.id===a.projectId})[0]||{}).name||cname(a.clientId)))}).catch(function(e){toast((e&&e.message)||"Could not delete that.")});
 }
 function safeName(n){var x=(n||"file").replace(/[^A-Za-z0-9._-]+/g,"-").replace(/^-+|-+$/g,"");return (x||"file").slice(-80)}
 var uploading=0;
@@ -1383,7 +1445,7 @@ function upRow(name){
   done:function(){row.classList.add("ok");bar.style.width="100%";pct.textContent="Done";setTimeout(function(){if(row.parentNode)row.parentNode.removeChild(row)},3000)}};
 }
 function uploadFiles(files){
- var c=cl(curId);if(!c||!window.FILEAPI||!db)return;
+ var p=cproj(),c=p&&cl(p.clientId);if(!p||!c||!window.FILEAPI||!db)return;
  if(!can("assets","insert")){toast("You have view-only access.");return}
  var ws=window.FILEAPI.workspace(),kind=$("as-kind").value,note=$("as-note").value.trim(),n=0,bad=0;
  var chain=Promise.resolve();
@@ -1393,14 +1455,14 @@ function uploadFiles(files){
    if(f.size>26214400){ur.fail("Too large (25 MB limit)");bad++;return}
    if(!f.size){ur.fail("Empty file");bad++;return}
    ur.start();uploading++;
-   var path=ws+"/"+c.id+"/"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)+"-"+safeName(f.name);
+   var path=ws+"/"+c.id+"/"+p.id+"/"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)+"-"+safeName(f.name);
    return window.FILEAPI.upload(path,f,function(p){ur.set(p)}).then(function(){
-    return save("assets",null,{clientId:c.id,kind:kind,name:f.name,path:path,size:f.size,type:f.type||"",note:note,by:myId(),at:new Date().toISOString()}).catch(function(e){window.FILEAPI.remove([path]).catch(function(){});throw e})
+    return save("assets",null,{clientId:c.id,projectId:p.id,kind:kind,name:f.name,path:path,size:f.size,type:f.type||"",note:note,by:myId(),at:new Date().toISOString()}).catch(function(e){window.FILEAPI.remove([path]).catch(function(){});throw e})
    }).then(function(){n++;ur.done()}).catch(function(e){bad++;ur.fail((e&&e.message)||"Failed")}).then(function(){uploading--});
   });
  });
  chain.then(function(){
-  if(n){$("as-note").value="";logAudit("uploaded "+n+" file"+(n===1?"":"s")+" for "+(c.business||c.name)+" ("+kind.toLowerCase()+")");toast(n+" file"+(n===1?"":"s")+" uploaded"+(bad?", "+bad+" failed.":"."),bad?"err":"ok")}
+  if(n){$("as-note").value="";logAudit("uploaded "+n+" file"+(n===1?"":"s")+" to "+p.name+" ("+kind.toLowerCase()+")");toast(n+" file"+(n===1?"":"s")+" uploaded"+(bad?", "+bad+" failed.":"."),bad?"err":"ok")}
   else if(bad)toast("Nothing was uploaded. See the messages under the upload box.","err");
  });
 }
@@ -1427,10 +1489,10 @@ $("as-file").onchange=function(){var f=$("as-file").files;if(f&&f.length)uploadF
 ["dragleave","drop"].forEach(function(t){$("as-drop").addEventListener(t,function(e){e.preventDefault();$("as-drop").classList.remove("over")})});
 $("as-drop").addEventListener("drop",function(e){if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length)uploadFiles(e.dataTransfer.files)});
 $("as-form").addEventListener("submit",function(ev){
- ev.preventDefault();var c=cl(curId);if(!c||!db)return;
+ ev.preventDefault();var p=cproj(),c=p&&cl(p.clientId);if(!p||!c||!db)return;
  var url=$("as-lurl").value.trim(),name=$("as-lname").value.trim();
  if(!safeUrl(url)){say("as-msg","Paste a link that starts with https://",1);return}
- save("assets",null,{clientId:c.id,kind:$("as-kind").value,name:name||url,url:url,note:$("as-note").value.trim(),by:myId(),at:new Date().toISOString()}).then(function(){$("as-lname").value="";$("as-lurl").value="";say("as-msg","");logAudit("added a link for "+(c.business||c.name)+": "+(name||url))}).catch(function(e){say("as-msg",(e&&e.message)||"Could not save.",1)});
+ save("assets",null,{clientId:c.id,projectId:p.id,kind:$("as-kind").value,name:name||url,url:url,note:$("as-note").value.trim(),by:myId(),at:new Date().toISOString()}).then(function(){$("as-lname").value="";$("as-lurl").value="";say("as-msg","");logAudit("added a link to "+p.name+": "+(name||url))}).catch(function(e){say("as-msg",(e&&e.message)||"Could not save.",1)});
 });
 
 /* confidential vault: logins are encrypted in the browser (AES-GCM, key from a passphrase) before they are saved */
@@ -1444,6 +1506,9 @@ function deriveKey(pass,salt){return crypto.subtle.importKey("raw",new TextEncod
 function enc(key,obj){var iv=crypto.getRandomValues(new Uint8Array(12));return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},key,new TextEncoder().encode(JSON.stringify(obj))).then(function(ct){return{iv:b64(iv),ct:b64(ct)}})}
 function dec(key,d){return crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(d.iv)},key,unb64(d.ct)).then(function(pt){return JSON.parse(new TextDecoder().decode(pt))})}
 function vdoc(id){return S.vault.filter(function(x){return x.id===id})[0]}
+function vid(){var p=cproj();if(!p)return null;if(vdoc(p.id))return p.id;var n=S.projects.filter(function(x){return x.clientId===p.clientId}).length;if(n===1&&vdoc(p.clientId))return p.clientId;return p.id}
+function vctx(){var i=vid();return i?{id:i}:null}
+function vlabel(){var p=cproj();return p?p.name:"a project"}
 function touchVault(){clearTimeout(vtimer);if(vkey)vtimer=setTimeout(lockVault,600000)}
 function lockVault(){vkey=null;vedit=null;clearTimeout(vtimer);renderVault()}
 function cryptoOk(){return !!(window.crypto&&crypto.subtle)}
@@ -1463,11 +1528,11 @@ $("vu").addEventListener("submit",function(ev){
 });
 $("v-lock").onclick=lockVault;
 function loadItems(cid){var d=vdoc(cid);if(!d||!d.ct||!vkey)return Promise.resolve([]);return dec(vkey,d).then(function(o){return o.items||[]})}
-function saveItems(cid,items){return enc(vkey,{items:items}).then(function(e){var ex=vdoc(cid)||{handover:{}};return db.doc("vault/"+cid).set(upd(ex,{iv:e.iv,ct:e.ct,updated:new Date().toISOString()})).then(function(){logAudit("changed vault details for "+cname(cid))})})}
+function saveItems(cid,items){return enc(vkey,{items:items}).then(function(e){var ex=vdoc(cid)||{handover:{}};return db.doc("vault/"+cid).set(upd(ex,{iv:e.iv,ct:e.ct,updated:new Date().toISOString()})).then(function(){logAudit("changed vault details for "+vlabel())})})}
 function resetItemForm(){vedit=null;["vi-label","vi-url","vi-user","vi-secret","vi-notes"].forEach(function(i){$(i).value=""});$("vi-type").value="Website admin";$("vi-save").textContent="Save details";say("v-msg3","")}
 $("vi-cancel").onclick=resetItemForm;
 $("vi").addEventListener("submit",function(ev){
- ev.preventDefault();var c=cl(curId);if(!c||!vkey)return;
+ ev.preventDefault();var c=vctx();if(!c||!vkey)return;
  var it={type:$("vi-type").value,label:$("vi-label").value.trim()||$("vi-type").value,url:$("vi-url").value.trim(),user:$("vi-user").value.trim(),secret:$("vi-secret").value,notes:$("vi-notes").value.trim()};
  loadItems(c.id).then(function(items){
   if(vedit){items=items.map(function(x){return x.id===vedit?Object.assign({id:vedit},it):x})}
@@ -1478,7 +1543,7 @@ $("vi").addEventListener("submit",function(ev){
 function renderItems(c){
  var box=$("v-items");
  loadItems(c.id).then(function(items){
-  if(c.id!==curId)return;box.textContent="";
+  if(c.id!==vid())return;box.textContent="";
   if(!items.length){box.appendChild(el("div",{class:"empty",text:"Nothing saved yet. Add the domain, hosting and website logins below."}));return}
   items.forEach(function(it){
    var shown=false,pv=el("span",{class:"val mask",text:"••••••••"});
@@ -1492,14 +1557,14 @@ function renderItems(c){
    var ed=btn("Edit","small",function(){vedit=it.id;$("vi-type").value=it.type;$("vi-label").value=it.label;$("vi-url").value=it.url||"";$("vi-user").value=it.user||"";$("vi-secret").value=it.secret||"";$("vi-notes").value=it.notes||"";$("vi-save").textContent="Update details";$("vi").scrollIntoView({behavior:"smooth",block:"center"})});
    box.appendChild(el("div",{class:"item"},[el("div",{class:"n"},[it.label,el("span",{class:"pill",text:it.type})])].concat(rows,[el("div",{class:"acts"},[ed,del])])));
   });
- }).catch(function(){if(c.id===curId){box.textContent="";box.appendChild(el("div",{class:"empty",text:"These details could not be decrypted with this passphrase."}))}});
+ }).catch(function(){if(c.id===vid()){box.textContent="";box.appendChild(el("div",{class:"empty",text:"These details could not be decrypted with this passphrase."}))}});
 }
 function renderHand(c){
  var box=$("v-hand");box.textContent="";var d=vdoc(c.id),h=(d&&d.handover)||{};
  HAND.forEach(function(x){var cb=el("input",{type:"checkbox"});cb.checked=!!h[x[0]];cb.onchange=function(){var cur=vdoc(c.id),o={};o[x[0]]=cb.checked;(cur?db.doc("vault/"+c.id).update({handover:o}):db.doc("vault/"+c.id).set({handover:o,updated:new Date().toISOString()})).catch(function(){toast("Could not save that.")})};box.appendChild(el("label",{class:"chk"},[cb,x[1]]))});
 }
 function renderVault(){
- var p=$("vault");p.hidden=!db||!canVault();if(!db||!canVault())return;var c=cl(curId);if(!c)return;
+ var p=$("vault");p.hidden=!db||!canVault();if(!db||!canVault())return;var c=vctx();if(!c)return;
  $("v-load").hidden=vloaded;$("vu").hidden=!vloaded||!S.vmeta||!!vkey;$("vs").hidden=!vloaded||!!S.vmeta;$("v-open").hidden=!vkey;
  renderHand(c);if(vkey)renderItems(c);
 }
@@ -1508,6 +1573,7 @@ function renderAll(){
  refreshMembers();fillSelects();
  [applyPerms,renderDashboard,renderMyWork,renderTeam,renderClients,renderOutreach,renderCalendar,renderBoard,renderHistory].forEach(function(f){try{f()}catch(e){if(window.console)console.error(f.name,e)}});
  if(!$("t-client").hidden){try{renderClientPage()}catch(e){if(window.console)console.error("client page",e)}}
+ if(!$("t-project").hidden){try{renderProjectPage()}catch(e){if(window.console)console.error("project page",e)}}
  if(!$("oc-text").value)composer();else setWa();
 }
 
