@@ -30,7 +30,7 @@ First-time setup in the Supabase dashboard (Authentication):
 
 ## Interface
 
-Dialogs and notifications use the SweetAlert2 library, loaded from the jsDelivr CDN: confirmation boxes for every delete, toast messages, a progress bar for each upload and a progress box with a Cancel button for downloads. If the library cannot load, the page falls back to simple built-in messages.
+Dialogs and notifications are built in and styled after the coss ui look (coss.com/ui is React-only, so its design is matched rather than installed): confirmation dialogs for every delete, toast messages, a progress bar for each upload and a progress dialog with a Cancel button for each download. No external UI library is loaded.
 
 ## Roles
 
