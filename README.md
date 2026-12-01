@@ -27,6 +27,10 @@ First-time setup in the Supabase dashboard (Authentication):
 3. Sign in with `bmsujansasmitha@gmail.com`. That account is the **super admin**.
 4. Open **Team → Invite a member**, add each person's name, email and role, and copy the invite message from their card. They open the site, press **Create account** with that same email, confirm it, and are let in automatically.
 
+## Interface
+
+Dialogs and notifications use the SweetAlert2 library, loaded from the jsDelivr CDN: confirmation boxes for every delete, toast messages, a progress bar for each upload and a progress box with a Cancel button for downloads. If the library cannot load, the page falls back to simple built-in messages.
+
 ## Roles
 
 | Role | What they can do |
