@@ -1,0 +1,44 @@
+# yoursite.lk Dashboard
+
+Agency dashboard for yoursite.lk, a web development agency in Sri Lanka. It is one static file, `index.html`, with no build step.
+
+## Features
+
+- **Dashboard:** today's schedule, next onboarding step for each client, items needing attention, next 14 days.
+- **Clients:** a page per client with an onboarding to-do list, follow-ups, calls and notes, client documents (view and download), and an encrypted vault for domain, hosting and website logins.
+- **Auto numbers:** related unique IDs such as `YS-2026-012`, `YS-INV-2026-012-1` and `YS-INV-2026-012-2`.
+- **Outreach:** drag-and-drop board. A card dropped on Success becomes a client.
+- **Calendar, Projects, Messages.**
+- **Team:** invite people, give each a role, assign clients, projects, follow-ups, prospects and bookings, and see who did what. A **My work** panel shows each person their own tasks.
+
+## Deploying on Vercel
+
+Put `index.html` in the root of the repository. Import the repository in Vercel with the defaults (Framework: Other, no build command, no output directory).
+
+## Data and sign-in (Supabase)
+
+The page saves to the Supabase project `bxkwgjuzmyfaddagieyg`. Everyone on the team shares one workspace, and every save goes through database functions that check the person's role. The public anon key in the file is safe to publish because nothing can be read or written without a signed-in, active team member.
+
+First-time setup in the Supabase dashboard (Authentication):
+
+1. **URL Configuration:** set **Site URL** to your Vercel address, for example `https://your-project.vercel.app`.
+2. **Sign In / Providers → Email:** keep **Confirm email** on (recommended). New people press the link in their email once.
+3. Sign in with `bmsujansasmitha@gmail.com`. That account is the **super admin**.
+4. Open **Team → Invite a member**, add each person's name, email and role, and copy the invite message from their card. They open the site, press **Create account** with that same email, confirm it, and are let in automatically.
+
+## Roles
+
+| Role | What they can do |
+|---|---|
+| Super admin | Everything, including other admins and the vault |
+| Admin | Day to day management, the team (not super admins) and the vault |
+| Project manager | Clients, projects, outreach, calendar, deleting projects |
+| Sales | Outreach, new clients, bookings, follow-ups |
+| Developer / Designer | Projects, follow-ups, notes, editing clients |
+| Viewer | Look only, no vault |
+
+Vault access is switched on per person (admins always have it). People who are not on the team, or whose access is turned off, see a message and no data. Someone who signs up without being invited gets nothing.
+
+Vault passwords are encrypted in the browser with your vault passphrase before they reach Supabase. The passphrase is never stored and cannot be recovered.
+
+If you remove the `CONFIG` url and key at the top of the script, the page falls back to saving in this browser only (localStorage).
