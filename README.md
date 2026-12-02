@@ -65,6 +65,9 @@ Each client gets one private link, so they can follow their website and send you
 - **Files to upload to GitHub:** `index.html`, `portal.html` and this README. The portal link points to `portal.html` on the same site.
 - The portal needs the live Supabase site. It does not work in the preview inside Claude.
 
+### QR codes
+Every active portal link (client or project) shows a QR code that is generated in the browser, with no external service. "Download QR" saves a 1000px PNG you can print or send. The code is removed when the link is turned off and changes when you replace the link.
+
 ### Project portals
 Each project can have its own private portal link too (open the project, then "Client portal"). A project link shows only that project and sends uploads to it. The client-wide link on the client page still shows all of the client's projects. Links are separate, so you can turn one off without touching the other. Deleting a project removes its link.
 
