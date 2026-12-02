@@ -48,3 +48,6 @@ Vault access is switched on per person (admins always have it). People who are n
 Vault passwords are encrypted in the browser with your vault passphrase before they reach Supabase. The passphrase is never stored and cannot be recovered.
 
 If you remove the `CONFIG` url and key at the top of the script, the page falls back to saving in this browser only (localStorage).
+
+
+Interface polish follows the unslop checklist by Damir Sokolovsky (@heydamir, CC BY 4.0): neutral grey surfaces, the logo blue as the only accent, sentence-case labels, a 4px spacing grid, one type scale, and proposal and invoice numbers in a mono font.
