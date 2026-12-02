@@ -65,6 +65,9 @@ Each client gets one private link, so they can follow their website and send you
 - **Files to upload to GitHub:** `index.html`, `portal.html` and this README. The portal link points to `portal.html` on the same site.
 - The portal needs the live Supabase site. It does not work in the preview inside Claude.
 
+### Marketing
+The Marketing tab tracks campaigns (channel, status, budget, spent, leads, clients won) with cost per lead, plus a breakdown by channel. Super admin, admin, manager and sales can edit it; everyone else can view it. Run this in the Supabase SQL editor if you built your database before this version: the `private.can_write` function now allows the `campaigns` collection for those roles (the migration is `marketing_campaigns_write`).
+
 ### QR codes
 Every active portal link (client or project) shows a QR code that is generated in the browser, with no external service. "Download QR" saves a 1000px PNG you can print or send. The code is removed when the link is turned off and changes when you replace the link.
 
