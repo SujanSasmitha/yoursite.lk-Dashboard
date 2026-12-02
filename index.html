@@ -225,7 +225,7 @@ dialog.cdlg::backdrop{background:rgba(15,23,42,.38);backdrop-filter:blur(2px)}
 .logi{display:flex;gap:8px;align-items:flex-start;font-family:var(--s);font-size:13px;min-width:0}
 .logi .tx{min-width:0;overflow-wrap:anywhere}
 .side{overflow-y:auto}
-@media(max-width:900px){.side{overflow:visible}.avbtn{display:inline-flex}.nav[data-tab="team"]{display:none}.me,button.link.so{display:none}}
+@media(max-width:900px){.side{overflow:visible}.avbtn{display:inline-flex}.nav[data-tab="team"],.nav[data-tab="analytics"]{display:none}.me,button.link.so{display:none}}
 
 /* unslop pass: neutral ramp, one accent, sentence-case labels, mono IDs */
 :root{--bg:#FAFAFA;--panel:#FFFFFF;--fg:#171717;--muted:#525252;--line:rgba(23,23,23,.10);--soft:#F4F4F5;--soft2:#EBEBED;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
@@ -245,6 +245,15 @@ h3{font-size:13px;color:var(--fg)}
 .svc-new::before{background:var(--accent)}.svc-redesign::before{background:var(--ok)}.svc-care::before{background:#B7791F}
 .svc-new,.svc-redesign,.svc-care{background:var(--soft2);color:var(--fg)}
 .stat .v{color:var(--fg)}.stat.hot .v{color:var(--bad)}
+.lg{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.rank{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:8px 0;border-top:1px solid var(--line);font-family:var(--s);font-size:13px}
+.rank:first-child{border-top:0}
+.rank .amt{font-variant-numeric:tabular-nums;font-family:var(--mono)}
+.rank .bar2{grid-column:1/-1;height:4px;border-radius:2px;background:var(--soft2);overflow:hidden}
+.rank .bar2 i{display:block;height:100%;background:var(--accent)}
+.rank.sp .bar2 i{background:#A3A3A3}
+.stat .d{font-family:var(--s);font-size:12px;color:var(--muted);margin-top:4px}
+#an-table table{width:100%;border-collapse:collapse;font-size:13px}#an-table th,#an-table td{text-align:right;padding:6px 8px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}#an-table th:first-child,#an-table td:first-child{text-align:left}
 .item.active,.step.next{background:var(--soft)}
 .col{background:var(--soft)}.col.over{background:var(--soft2)}
 button.b,a.b{transition:background-color .12s ease-out,border-color .12s ease-out,color .12s ease-out}
@@ -400,6 +409,7 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 <button class="nav" data-tab="calendar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button>
 <button class="nav" data-tab="projects" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Projects</button>
 <button class="nav" data-tab="messages" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Messages</button>
+<button class="nav" data-tab="analytics" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</button>
 <button class="nav" data-tab="team" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8.2-8 9-4.8-.8-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Team</button>
 <div class="grow"></div>
 <div class="activebox">Active for documents<b id="activename">None yet</b></div>
@@ -669,6 +679,30 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 </div>
 </div>
 </section>
+<section id="t-analytics" hidden>
+<div class="ph"><div><h1>Analytics</h1><p class="sub">Revenue, spend and profit. Only the super admin can open this tab.</p></div>
+<div class="row"><label class="sr" for="an-range" style="position:absolute;left:-9999px">Period</label><select id="an-range" style="width:auto"><option value="month">This month</option><option value="q">Last 3 months</option><option value="ytd">This year</option><option value="12">Last 12 months</option><option value="all">All time</option></select><button class="b" id="an-csv" type="button">Download CSV</button></div></div>
+<div class="stats" id="an-stats"></div>
+<div class="two wide" style="margin-bottom:16px">
+<div class="panel"><h2>Revenue and spend by month</h2><div class="row" style="margin-bottom:8px"><span class="when"><i class="lg" style="background:var(--accent)"></i> Revenue</span><span class="when"><i class="lg" style="background:#A3A3A3"></i> Spend</span></div><div id="an-chart"></div>
+<details style="margin-top:12px"><summary class="when" style="cursor:pointer">Show as a table</summary><div id="an-table" style="overflow-x:auto"></div></details></div>
+<div class="stack"><div class="panel"><h2>Revenue by service</h2><div id="an-svc"></div></div><div class="panel"><h2>Spend by category</h2><div id="an-cat"></div></div></div>
+</div>
+<div class="two" style="margin-bottom:16px">
+<div class="panel"><h2>Top clients by revenue</h2><div id="an-top"></div></div>
+<form class="panel" id="an-form" autocomplete="off"><h2>Add an expense</h2>
+<div class="fields">
+<div><label for="an-date">Date</label><input id="an-date" type="date" required></div>
+<div><label for="an-amt">Amount (LKR)</label><input id="an-amt" type="number" min="1" step="any" inputmode="decimal" required></div>
+<div><label for="an-cat-s">Category</label><select id="an-cat-s"></select></div>
+<div><label for="an-proj">Project (optional)</label><select id="an-proj"></select></div>
+<div class="full"><label for="an-note">What was it for?</label><input id="an-note" type="text" maxlength="160" required placeholder="For example: domain renewal for Opti"></div>
+</div>
+<div class="row top"><button class="b primary" type="submit">Add expense</button></div><div class="msg" id="an-msg" role="status"></div></form>
+</div>
+<div class="panel"><h2>Expenses in this period</h2><div class="list" id="an-list"></div></div>
+</section>
+
 <section id="t-team" hidden>
 <div class="ph"><div><h1>Team</h1><p class="sub" id="team-sub"></p></div><button class="b primary" id="inv-open" type="button" hidden>Invite a member</button></div>
 <div class="banner" id="team-solo" hidden>This is the single-user version, so there is no sign-in here. You can add people to plan assignments. Real accounts, roles and access rules run on the Vercel site with Supabase.</div>
@@ -751,7 +785,7 @@ function stepsFor(service){
  {k:"care",t:"Offer a care plan",tpl:"Care plan offer",doc:"Website care plan offer"}];
 }
 var ids=["name","business","email","phone","address","project","site","date","propno","inv1","inv2"];
-var db=null,S={clients:[],projects:[],acts:[],tasks:[],events:[],prospects:[],vault:[],audit:[],team:[],assets:[],vmeta:null},activeId=null,editing=null,pedit=null,oedit=null,curId=null,pcur=null,seqFloor=0;
+var db=null,S={clients:[],projects:[],acts:[],tasks:[],events:[],prospects:[],vault:[],expenses:[],audit:[],team:[],assets:[],vmeta:null},activeId=null,editing=null,pedit=null,oedit=null,curId=null,pcur=null,seqFloor=0;
 var calY=new Date().getFullYear(),calM=new Date().getMonth(),calSel="";
 
 function say(id,t,err){var m=$(id);m.textContent=t;m.className="msg"+(err?" err":"")}
@@ -819,11 +853,11 @@ function idsFromProp(p){var m=/^YS-(\d{4})-(\d+)$/i.exec(p||"");return m?{inv1:"
 function propTaken(p,exceptId){return S.clients.some(function(c){return c.id!==exceptId&&(c.propno||"").toUpperCase()===p.toUpperCase()})}
 
 /* routing */
-var TABS=["dashboard","clients","outreach","calendar","projects","messages","team"];
+var TABS=["dashboard","clients","outreach","calendar","projects","messages","analytics","team"];
 function show(r){
  if(r.indexOf("c-")===0){if(curId!==r.slice(2))resetItemForm();curId=r.slice(2);TABS.forEach(function(x){$("t-"+x).hidden=true});$("t-project").hidden=true;$("t-client").hidden=false;setTab("clients");renderClientPage()}
  else if(r.indexOf("p-")===0){if(pcur!==r.slice(2))resetItemForm();pcur=r.slice(2);TABS.forEach(function(x){$("t-"+x).hidden=true});$("t-client").hidden=true;$("t-project").hidden=false;setTab("projects");renderProjectPage()}
- else{if(TABS.indexOf(r)<0)r="dashboard";$("t-client").hidden=true;$("t-project").hidden=true;TABS.forEach(function(x){$("t-"+x).hidden=x!==r});setTab(r)}
+ else{if(TABS.indexOf(r)<0||(r==="analytics"&&!isSuper()))r="dashboard";$("t-client").hidden=true;$("t-project").hidden=true;TABS.forEach(function(x){$("t-"+x).hidden=x!==r});setTab(r);if(r==="analytics")renderAnalytics()}
  if(location.hash.slice(1)!==r)location.hash=r;
  window.scrollTo(0,0);
 }
@@ -852,6 +886,7 @@ function effRole(){return TM.preview||(TM.me?TM.me.role:"")}
 function effVault(){var r=effRole();if(r==="super_admin"||r==="admin")return true;if(TM.preview)return false;return !!(TM.me&&TM.me.vault_access)}
 function rolePerm(r,vault,coll,op,doc){
  if(!r)return false;
+ if(coll==="expenses")return r==="super_admin";
  var adm=r==="super_admin"||r==="admin";
  if(coll==="audit")return op==="insert"||adm;
  if(r==="viewer")return false;
@@ -864,6 +899,7 @@ function rolePerm(r,vault,coll,op,doc){
 }
 function can(coll,op,doc){if(!TM.me)return true;return rolePerm(effRole(),effVault(),coll,op,doc)}
 function canVault(){var r=effRole();return !TM.me||r==="super_admin"||r==="admin"||effVault()}
+function isSuper(){return !TM.me||effRole()==="super_admin"}
 function isAdmin(){var r=effRole();return r==="super_admin"||r==="admin"}
 function myId(){return TM.me?TM.me.id:""}
 function mem(id){if(!id)return null;for(var i=0;i<TM.members.length;i++)if(TM.members[i].id===id)return TM.members[i];return null}
@@ -1008,6 +1044,7 @@ function applyPerms(){
  var ro=$("ro");
  if(TM.preview){ro.textContent="Previewing the dashboard as "+roleLabel(TM.preview).toLowerCase()+". Only your screen changes. Pick “myself” under Team to go back.";ro.hidden=false}
  else{ro.textContent="You have view-only access. You can look around, but not change anything. Ask an admin if you need more.";ro.hidden=!vw}
+ document.querySelector('.nav[data-tab="analytics"]').hidden=!isSuper();if(!isSuper()&&!$("t-analytics").hidden)show("dashboard");
  $("signout").hidden=!TM.cloud;$("signout2").hidden=!TM.cloud;
  if(!canVault()&&vkey)lockVault();
 }
@@ -1120,7 +1157,7 @@ $("service").onchange=function(){renderDocs()};
 $("f").addEventListener("submit",function(ev){
  ev.preventDefault();var o=readForm();
  if(o.propno&&propTaken(o.propno,editing)){var g=genIds(o.date);o.propno=g.prop;o.inv1=g.inv1;o.inv2=g.inv2;o.invno=g.inv1+" / "+g.inv2;toast("That proposal number was already used, so a new one was generated.")}
- bump(o.propno);var old=editing?cl(editing):null;o.todo=old&&old.todo?old.todo:{};
+ bump(o.propno);var old=editing?cl(editing):null;o.todo=old&&old.todo?old.todo:{};if(old)o=upd(old,o);
  var isNew=!editing;
  save("clients",editing,o).then(function(){logAudit((isNew?"added client ":"updated client ")+(o.business||o.name));closeClientForm();toast(isNew?"Client saved. Open their page to start onboarding.":"Client updated.")}).catch(function(e){say("msg","Could not save: "+(e&&e.message||"try again"),1)});
 });
@@ -1217,6 +1254,9 @@ $("pf-cancel").onclick=function(){$("pf").hidden=true;pedit=null};
 $("pf").addEventListener("submit",function(ev){
  ev.preventDefault();if(!$("pf-client").value){say("pf-msg","Choose a client first.",1);return}
  var o={clientId:$("pf-client").value,name:$("pf-name").value.trim(),service:$("pf-service").value,stage:$("pf-stage").value,value:Number($("pf-value").value)||0,due:$("pf-due").value,domain:$("pf-domain").value,hosting:$("pf-hosting").value,dep:$("pf-dep").checked,fin:$("pf-fin").checked,notes:$("pf-notes").value.trim(),assignee:$("pf-lead").value,team:[].slice.call($("pf-team").querySelectorAll("input:checked")).map(function(x){return x.value}),updated:new Date().toISOString()};
+ var exP=pedit?S.projects.filter(function(x){return x.id===pedit})[0]:null;
+ o.depAt=o.dep?((exP&&exP.dep&&exP.depAt)||today()):"";o.finAt=o.fin?((exP&&exP.fin&&exP.finAt)||today()):"";
+ if(exP)o=upd(exP,o);
  save("projects",pedit,o).then(function(){logAudit((pedit?"updated project ":"added project ")+o.name);$("pf").hidden=true;pedit=null}).catch(function(e){say("pf-msg","Could not save: "+(e&&e.message||"try again"),1)});
 });
 function renderBoard(){
@@ -1449,7 +1489,7 @@ function renderProjectPage(){
  var pay=$("pp-pay"),v=Number(p.value)||0;
  [["dep","Deposit (30%)",v*0.3,o.dep],["fin","Final payment (70%)",v*0.7,o.fin]].forEach(function(r){
   var cb=el("input",{type:"checkbox","aria-label":r[1]+" received"});cb.checked=!!p[r[0]];cb.disabled=!canEdit;
-  cb.onchange=function(){var ch={};ch[r[0]]=cb.checked;saveProj(p,ch,(cb.checked?"marked the "+r[1].toLowerCase()+" as received for":"marked the "+r[1].toLowerCase()+" as not received for"))};
+  cb.onchange=function(){var ch={};ch[r[0]]=cb.checked;ch[r[0]+"At"]=cb.checked?today():"";saveProj(p,ch,(cb.checked?"marked the "+r[1].toLowerCase()+" as received for":"marked the "+r[1].toLowerCase()+" as not received for"))};
   pay.appendChild(el("div",{class:"item"},[el("div",{class:"n"},[r[1],r[3]?el("span",{class:"pill warn",text:"Due now"}):null]),el("div",{class:"m",text:v?money(r[2]):"Set the total fee to see amounts"}),el("label",{class:"chk"},[cb,"Received"])]));
  });
  var ta=$("pp-notes");
@@ -1459,6 +1499,119 @@ function renderProjectPage(){
 }
 $("pp-notes").oninput=function(){$("pp-notes").dataset.dirty="1"};
 $("pp-notes-save").onclick=function(){var p=cproj();if(!p)return;saveProj(p,{notes:$("pp-notes").value.trim()},"updated the notes on").then(function(){delete $("pp-notes").dataset.dirty;say("pp-msg","Saved.")})};
+
+/* analytics: revenue comes from project payments, spend from expenses (super admin only) */
+var EXCATS=["Software and tools","Hosting and domains","Contractors and freelancers","Marketing and ads","Equipment","Internet and office","Other"];
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function anRange(){
+ var v=$("an-range").value,n=new Date(),y=n.getFullYear(),m=n.getMonth(),from,to=fmt(n);
+ if(v==="month")from=fmt(new Date(y,m,1));
+ else if(v==="q")from=fmt(new Date(y,m-2,1));
+ else if(v==="ytd")from=fmt(new Date(y,0,1));
+ else if(v==="12")from=fmt(new Date(y,m-11,1));
+ else{var all=anPays().map(function(p){return p.date}).concat(S.expenses.map(function(e){return e.date})).filter(Boolean).sort();from=all[0]||fmt(new Date(y,m,1));}
+ var a=new Date(from+"T00:00:00"),b=new Date(to+"T00:00:00"),len=Math.round((b-a)/864e5)+1,pt=new Date(a.getTime()-864e5),pf=new Date(pt.getTime()-(len-1)*864e5);
+ return{from:from,to:to,prevFrom:v==="all"?null:fmt(pf),prevTo:fmt(pt)};
+}
+function anPays(){
+ var out=[];
+ S.projects.forEach(function(p){
+  var v=Number(p.value)||0;if(!v)return;
+  var base=(p.updated||p.created||"").slice(0,10)||today(),c=cl(p.clientId);
+  [["dep",0.3,"Deposit"],["fin",0.7,"Final payment"]].forEach(function(r){
+   if(p[r[0]])out.push({date:p[r[0]+"At"]||base,amount:v*r[1],kind:r[2],project:p.name,projectId:p.id,clientId:p.clientId,client:c?(c.business||c.name):"No client",service:p.service||"new"});
+  });
+ });
+ return out;
+}
+function inR(d,a,b){return d&&d>=a&&d<=b}
+function sumR(list,a,b){var t=0;list.forEach(function(x){if(inR(x.date,a,b))t+=x.amount});return t}
+function kfmt(n){n=Math.round(n);if(n>=1e6)return (n/1e6).toFixed(n%1e6?1:0)+"M";if(n>=1e3)return Math.round(n/1e3)+"k";return String(n)}
+function delta(cur,prev,r){if(!r.prevFrom)return"";if(!prev)return cur?"No earlier figure to compare":"";var d=(cur-prev)/prev*100;return (d>=0?"+":"")+Math.round(d)+"% vs previous period"}
+function rankList(box,rows,cls){
+ box.textContent="";
+ if(!rows.length){box.appendChild(el("div",{class:"empty",text:"Nothing in this period."}));return}
+ var mx=Math.max.apply(null,rows.map(function(r){return r.v}))||1;
+ rows.forEach(function(r){box.appendChild(el("div",{class:"rank"+(cls?" "+cls:"")},[el("span",{text:r.k,style:"overflow-wrap:anywhere"}),el("span",{class:"amt",text:money(r.v)}),el("div",{class:"bar2"},[el("i",{style:"width:"+Math.max(2,Math.round(r.v/mx*100))+"%"})])]))});
+}
+function renderAnalytics(){
+ var sec=$("t-analytics");
+ if(!isSuper()||sec.hidden)return;
+ var r=anRange(),pays=anPays(),exp=S.expenses.map(function(e){return{id:e.id,date:e.date,amount:Number(e.amount)||0,category:e.category,note:e.note,projectId:e.projectId}});
+ var rev=sumR(pays,r.from,r.to),sp=sumR(exp,r.from,r.to),pr=rev-sp;
+ var prevRev=r.prevFrom?sumR(pays,r.prevFrom,r.prevTo):0,prevSp=r.prevFrom?sumR(exp,r.prevFrom,r.prevTo):0;
+ var due=0,rest=0;S.projects.forEach(function(p){var o=owed(p),v=Number(p.value)||0,got=(p.dep?v*0.3:0)+(p.fin?v*0.7:0);due+=o.dep+o.fin;rest+=Math.max(0,v-got-o.dep-o.fin)});
+ var st=$("an-stats");st.textContent="";
+ [["Revenue received",money(rev),delta(rev,prevRev,r)],["Spend",money(sp),delta(sp,prevSp,r)],["Profit",money(pr),rev?Math.round(pr/rev*100)+"% of revenue":"No revenue in this period"],["Due from clients now",money(due),"Deposits and final payments not yet received"],["Still to invoice",money(rest),"Later stages of current projects"]].forEach(function(x,i){
+  st.appendChild(el("div",{class:"stat"+(i===2&&pr<0?" hot":"")},[el("div",{class:"k",text:x[0]}),el("div",{class:"v",text:x[1]}),el("div",{class:"d",text:x[2]})]));
+ });
+ /* months */
+ var months=[],a=new Date(r.from+"T00:00:00"),end=new Date(r.to+"T00:00:00"),c=new Date(a.getFullYear(),a.getMonth(),1);
+ while(c<=end){months.push(c.getFullYear()+"-"+pad(c.getMonth()+1));c=new Date(c.getFullYear(),c.getMonth()+1,1)}
+ if(months.length>24)months=months.slice(-24);
+ var mr={},ms={};months.forEach(function(k){mr[k]=0;ms[k]=0});
+ pays.forEach(function(p){var k=(p.date||"").slice(0,7);if(k in mr&&inR(p.date,r.from,r.to))mr[k]+=p.amount});
+ exp.forEach(function(p){var k=(p.date||"").slice(0,7);if(k in ms&&inR(p.date,r.from,r.to))ms[k]+=p.amount});
+ drawChart(months,mr,ms);
+ var tb=el("table",{},[el("thead",{},[el("tr",{},["Month","Revenue","Spend","Profit"].map(function(h){return el("th",{text:h})}))]),el("tbody",{},months.map(function(k){return el("tr",{},[el("td",{text:MON[Number(k.slice(5))-1]+" "+k.slice(0,4)}),el("td",{text:money(mr[k])}),el("td",{text:money(ms[k])}),el("td",{text:money(mr[k]-ms[k])})])}))]);
+ $("an-table").textContent="";$("an-table").appendChild(tb);
+ var bySvc={},byCli={},byCat={};
+ pays.forEach(function(p){if(!inR(p.date,r.from,r.to))return;var sv=(SERVICES[p.service]||SERVICES.new).label;bySvc[sv]=(bySvc[sv]||0)+p.amount;byCli[p.client]=(byCli[p.client]||0)+p.amount});
+ exp.forEach(function(e){if(!inR(e.date,r.from,r.to))return;var k=e.category||"Other";byCat[k]=(byCat[k]||0)+e.amount});
+ function rows(o){return Object.keys(o).map(function(k){return{k:k,v:o[k]}}).sort(function(a,b){return b.v-a.v})}
+ rankList($("an-svc"),rows(bySvc));rankList($("an-top"),rows(byCli).slice(0,8));rankList($("an-cat"),rows(byCat),"sp");
+ /* expense list */
+ var ul=$("an-list");ul.textContent="";
+ var list=S.expenses.filter(function(e){return inR(e.date,r.from,r.to)}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))});
+ if(!list.length)ul.appendChild(el("div",{class:"empty",text:"No expenses in this period. Add hosting, tools, contractors and ads so profit is real."}));
+ list.forEach(function(e){
+  var pj=S.projects.filter(function(x){return x.id===e.projectId})[0],d=btn("Delete","small");
+  armDelete(d,function(){db.doc("expenses/"+e.id).delete().then(function(){logAudit("deleted an expense: "+(e.note||""));toast("Expense deleted.")}).catch(function(x){toast((x&&x.message)||"Could not delete that.")})},"Delete “"+(e.note||"this expense")+"” ("+money(e.amount)+")? This cannot be undone.","Delete this expense?");
+  ul.appendChild(el("div",{class:"item"},[el("div",{class:"bar",style:"margin:0"},[el("div",{},[el("div",{class:"n",text:e.note||"Expense"}),el("div",{class:"m",text:[e.date,e.category||"Other",pj?pj.name:""].filter(Boolean).join(" · ")})]),el("div",{class:"row"},[el("span",{class:"amt",style:"font-family:var(--mono);font-variant-numeric:tabular-nums",text:money(e.amount)}),d])])]));
+ });
+}
+function drawChart(months,mr,ms){
+ var box=$("an-chart");box.textContent="";
+ var mx=0;months.forEach(function(k){mx=Math.max(mx,mr[k],ms[k])});
+ if(!mx){box.appendChild(el("div",{class:"empty",text:"No payments or expenses in this period yet. Tick a deposit or final payment on a project, or add an expense."}));return}
+ var raw=mx/4,mag=Math.pow(10,Math.floor(Math.log10(raw))),nice=[1,2,2.5,5,10].filter(function(k){return k*mag>=raw})[0]*mag,top=nice*4;
+ var W=720,H=260,L=56,B=28,T=8,R=8,cw=W-L-R,ch=H-B-T,ns="http://www.w3.org/2000/svg";
+ function n(t,a,txt){var e=document.createElementNS(ns,t),k;for(k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e}
+ var svg=n("svg",{viewBox:"0 0 "+W+" "+H,width:"100%",role:"img","aria-label":"Monthly revenue and spend, highest "+money(mx),style:"display:block;max-width:100%"});
+ for(var g=0;g<=4;g++){var v=top/4*g,y=T+ch-(v/top)*ch;svg.appendChild(n("line",{x1:L,x2:W-R,y1:y,y2:y,stroke:"#171717","stroke-opacity":g?".08":".2"}));svg.appendChild(n("text",{x:L-8,y:y+4,"text-anchor":"end","font-size":11,fill:"#737373","font-family":"JetBrains Mono,ui-monospace,monospace"},kfmt(v)))}
+ var gw=cw/months.length,bw=Math.min(22,gw/2.6);
+ months.forEach(function(k,i){
+  var cx=L+gw*i+gw/2,mo=MON[Number(k.slice(5))-1];
+  [[mr[k],"#0D81FC","Revenue",-bw-1],[ms[k],"#A3A3A3","Spend",1]].forEach(function(b){
+   var h=(b[0]/top)*ch;if(h<=0)return;
+   var rc=n("rect",{x:cx+b[3],y:T+ch-h,width:bw,height:h,rx:3,fill:b[1]});rc.appendChild(n("title",{},mo+" "+k.slice(0,4)+" · "+b[2]+": "+money(b[0])));svg.appendChild(rc);
+  });
+  if(months.length<=12||i%2===0)svg.appendChild(n("text",{x:cx,y:H-8,"text-anchor":"middle","font-size":11,fill:"#737373","font-family":"JetBrains Mono,ui-monospace,monospace"},mo));
+ });
+ box.appendChild(svg);
+}
+function fillExProj(){var sel=$("an-proj"),cur=sel.value;sel.textContent="";sel.appendChild(el("option",{value:"",text:"Not tied to a project"}));S.projects.forEach(function(p){sel.appendChild(el("option",{value:p.id,text:p.name}))});sel.value=cur}
+$("an-range").onchange=function(){renderAnalytics()};
+$("an-date").value=today();
+(function(){var s2=$("an-cat-s");EXCATS.forEach(function(c){s2.appendChild(el("option",{value:c,text:c}))})})();
+$("an-form").addEventListener("submit",function(ev){
+ ev.preventDefault();
+ if(!db)return;
+ if(!isSuper()){say("an-msg","Only the super admin can add expenses.",1);return}
+ var amt=Number($("an-amt").value);if(!(amt>0)){say("an-msg","Enter an amount above zero.",1);return}
+ var o={date:$("an-date").value||today(),amount:amt,category:$("an-cat-s").value,note:$("an-note").value.trim(),projectId:$("an-proj").value,by:myId(),created:new Date().toISOString()};
+ if(!o.note){say("an-msg","Say what the expense was for.",1);return}
+ save("expenses",null,o).then(function(){logAudit("added an expense of "+money(amt));$("an-amt").value="";$("an-note").value="";say("an-msg","Added.");toast("Expense added.")}).catch(function(e){say("an-msg",(e&&e.message)||"Could not save that.",1)});
+});
+function csvCell(v){v=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+$("an-csv").onclick=function(){
+ if(!isSuper())return;
+ var r=anRange(),rows=[["Type","Date","Amount (LKR)","Service or category","Client","Project","Note"]];
+ anPays().filter(function(p){return inR(p.date,r.from,r.to)}).forEach(function(p){rows.push(["Revenue",p.date,Math.round(p.amount),(SERVICES[p.service]||SERVICES.new).label,p.client,p.project,p.kind])});
+ S.expenses.filter(function(e){return inR(e.date,r.from,r.to)}).forEach(function(e){var pj=S.projects.filter(function(x){return x.id===e.projectId})[0];rows.push(["Spend",e.date,Math.round(Number(e.amount)||0),e.category||"Other","",pj?pj.name:"",e.note||""])});
+ var blob=new Blob(["﻿"+rows.map(function(x){return x.map(csvCell).join(",")}).join("\r\n")],{type:"text/csv;charset=utf-8"}),u=URL.createObjectURL(blob),l=el("a",{href:u,download:"yoursite-analytics-"+today()+".csv"});
+ document.body.appendChild(l);l.click();document.body.removeChild(l);setTimeout(function(){URL.revokeObjectURL(u)},4000);toast("CSV downloaded.");
+};
 
 /* client portal */
 function portalUrl(t){return location.origin+location.pathname.replace(/[^\/]*$/,"")+"portal.html?t="+t}
@@ -1710,8 +1863,8 @@ function renderVault(){
 }
 
 function renderAll(){
- refreshMembers();fillSelects();
- [applyPerms,renderDashboard,renderMyWork,renderTeam,renderClients,renderOutreach,renderCalendar,renderBoard,renderHistory].forEach(function(f){try{f()}catch(e){if(window.console)console.error(f.name,e)}});
+ refreshMembers();fillSelects();fillExProj();
+ [applyPerms,renderAnalytics,renderDashboard,renderMyWork,renderTeam,renderClients,renderOutreach,renderCalendar,renderBoard,renderHistory].forEach(function(f){try{f()}catch(e){if(window.console)console.error(f.name,e)}});
  if(!$("t-client").hidden){try{renderClientPage()}catch(e){if(window.console)console.error("client page",e)}}
  if(!$("t-project").hidden){try{renderProjectPage()}catch(e){if(window.console)console.error("project page",e)}}
  if(!$("oc-text").value)composer();else setWa();
@@ -1722,7 +1875,7 @@ if(window.claude&&claude.use){claude.use("db").then(function(d){
  db=d?wrapDb(d):d;$("nodb").hidden=!!db;if(window.TEAMAPI)window.TEAMAPI.onChange(function(){renderAll()});if(window.PORTALAPI)window.PORTALAPI.onChange(function(){renderAll()});renderAll();if(!db)return;
  function sub(col,key,order){db.collection(col).orderBy(order,"desc").onSnapshot(function(s){S[key]=plain(s);renderAll()},function(){toast("Lost connection to "+col+".")})}
  sub("clients","clients","updated");sub("projects","projects","updated");sub("acts","acts","at");sub("tasks","tasks","created");sub("events","events","created");sub("prospects","prospects","updated");
- sub("audit","audit","at");sub("assets","assets","at");if(!TM.cloud)sub("team","team","created");
+ sub("audit","audit","at");sub("expenses","expenses","created");sub("assets","assets","at");if(!TM.cloud)sub("team","team","created");
  sub("vault","vault","updated");db.doc("settings/vault").onSnapshot(function(s){S.vmeta=s.exists?s.data():null;vloaded=true;renderAll()});
  db.doc("settings/active").onSnapshot(function(s){activeId=s.exists?s.data().clientId:null;renderAll()});
 },function(){$("nodb").hidden=false})}else{$("nodb").hidden=false}
