@@ -64,3 +64,12 @@ Each client gets one private link, so they can follow their website and send you
 - **Limits:** 25 MB per file, 500 files per client, 80 uploads per hour.
 - **Files to upload to GitHub:** `index.html`, `portal.html` and this README. The portal link points to `portal.html` on the same site.
 - The portal needs the live Supabase site. It does not work in the preview inside Claude.
+
+## Analytics (super admin only)
+
+The Analytics tab shows revenue, spend and profit for this month, the last 3 months, this year, the last 12 months, or all time, with a monthly chart, revenue by service, spend by category, top clients and a CSV download.
+
+- **Revenue** is counted from project payments. Tick "Received" for the 30% deposit and the 70% final payment on a project page (or in the project form). The date you tick it is the payment date. Payments you ticked before this update use the project's last update date.
+- **Spend** comes from expenses you add on the Analytics tab: hosting, tools, contractors, ads and so on, with an optional project.
+- **Access:** only the super admin sees the tab and the expense records. The database enforces this, so other roles cannot read or write expenses even by calling the API. Project values and payment ticks remain visible to the roles that already see projects.
+- The tab is hidden on phone-sized screens, like the Team tab.
