@@ -308,7 +308,7 @@ var TEAMAPI=window.TEAMAPI={me:null,members:[],
 var PL=[],psubs=[];
 function reloadPortal(){return sb.from("portal_links").select("*").then(function(r){if(r.error)throw r.error;PL=r.data||[];setTimeout(function(){psubs.slice().forEach(function(f){f()})},0)})}
 window.PORTALAPI={links:function(){return PL},onChange:function(f){psubs.push(f)},
- manage:function(cid,act){return rpc("portal_manage",{p_ws:ws,p_client:cid,p_action:act}).then(function(t){return reloadPortal().then(function(){return t})})}};
+ manage:function(cid,act,pid){return rpc("portal_manage",{p_ws:ws,p_client:cid,p_action:act,p_project:pid||""}).then(function(t){return reloadPortal().then(function(){return t})})}};
 var BUCKET="client-assets";
 window.FILEAPI={
  workspace:function(){return ws},
@@ -486,7 +486,7 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 <div class="stack">
 <div class="panel"><h2>Details</h2><dl class="kv" id="cp-details"></dl></div>
 <div class="panel" id="cp-portal" hidden><h2>Client portal</h2>
-<p class="hint" style="margin:0 0 12px">A private page for this client. They see their project progress, what we need from them, and can upload files. They do not need to sign in, so only send the link to them.</p>
+<p class="hint" style="margin:0 0 12px">One private link that shows all of this client's projects. To share a single project instead, open the project and create its link there. They do not need to sign in, so only send the link to the client.</p>
 <div id="cp-portal-body"></div>
 <label for="cp-pmsg" style="margin-top:16px">Welcome message</label>
 <textarea id="cp-pmsg" placeholder="Shown at the top of their portal, like a short hello and what to do first"></textarea>
@@ -628,7 +628,8 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 <div class="msg" id="as-msg" role="status"></div>
 </form></div>
 <div class="panel" id="pp-portal" hidden><h2>Shared with the client</h2>
-<p class="hint" style="margin:0 0 12px">Shown on this client's portal page. Internal notes stay private.</p>
+<p class="hint" style="margin:0 0 12px">Each project has its own private portal link. The client sees this project's progress, your message, updates and requests, and can upload files to it. Internal notes stay private.</p>
+<div id="pp-portal-link" style="margin-bottom:16px"></div>
 <label for="pp-pnote">Message about this project</label>
 <textarea id="pp-pnote" placeholder="For example: we are waiting for your logo before the design starts"></textarea>
 <div class="row top"><button class="b small primary" id="pp-pnote-save" type="button">Save message</button></div>
@@ -1615,15 +1616,12 @@ $("an-csv").onclick=function(){
 
 /* client portal */
 function portalUrl(t){return location.origin+location.pathname.replace(/[^\/]*$/,"")+"portal.html?t="+t}
-function portalLink(cid){return window.PORTALAPI?window.PORTALAPI.links().filter(function(x){return x.client_id===cid})[0]:null}
-function portalDo(cid,act,ok){return window.PORTALAPI.manage(cid,act).then(function(){logAudit(ok+" the client portal for "+cname(cid));toast(ok.charAt(0).toUpperCase()+ok.slice(1)+" the client portal.")}).catch(function(e){toast((e&&e.message)||"Could not change the portal.")})}
-function renderPortal(c){
- var box=$("cp-portal");
- if(!window.PORTALAPI||!db){box.hidden=true;return}
- box.hidden=false;
- var b=$("cp-portal-body");b.textContent="";
- var l=portalLink(c.id),canM=can("assets","insert");
- if(!l){b.appendChild(el("div",{class:"empty",text:"No portal yet."}));if(canM)b.appendChild(btn("Create portal link","primary",function(){portalDo(c.id,"create","created")}))}
+function portalLink(cid,pid){return window.PORTALAPI?window.PORTALAPI.links().filter(function(x){return x.client_id===cid&&(x.project_id||"")===(pid||"")})[0]:null}
+function portalDo(cid,act,ok,pid){var what=pid?"the portal of "+((S.projects.filter(function(x){return x.id===pid})[0]||{}).name||"a project"):"the client portal for "+cname(cid);return window.PORTALAPI.manage(cid,act,pid||"").then(function(){logAudit(ok+" "+what);toast(ok.charAt(0).toUpperCase()+ok.slice(1)+(pid?" the project portal.":" the client portal."))}).catch(function(e){toast((e&&e.message)||"Could not change the portal.")})}
+function portalBlock(b,cid,pid){
+ b.textContent="";
+ var l=portalLink(cid,pid),canM=can("assets","insert"),who=pid?"project":"client";
+ if(!l){b.appendChild(el("div",{class:"empty",text:"No portal yet."}));if(canM)b.appendChild(btn("Create portal link","primary",function(){portalDo(cid,"create","created",pid)}))}
  else{
   var url=portalUrl(l.token),inp=el("input",{type:"text",readonly:"",value:url,"aria-label":"Portal link"});
   b.appendChild(el("div",{class:"row"},[el("span",{class:"pill "+(l.enabled?"ok":"warn"),style:"margin:0",text:l.enabled?"On":"Off"}),el("span",{class:"when",text:l.last_seen?"Last opened "+new Date(l.last_seen).toLocaleString([], {day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"Not opened yet"})]));
@@ -1631,12 +1629,18 @@ function renderPortal(c){
    b.appendChild(el("div",{style:"margin:12px 0"},[inp]));
    var acts=[btn("Copy link","primary small",function(){copyText(url,inp)}),btn("Open","small",function(){window.open(url,"_blank","noopener")})];
    if(canM){
-    var off=btn("Turn off","small");armDelete(off,function(){portalDo(c.id,"disable","turned off")},"The link stops working straight away. You can turn it on again later.","Turn off the portal?","Turn off");acts.push(off);
-    var nw=btn("New link","small");armDelete(nw,function(){portalDo(c.id,"regen","replaced the link of")},"The old link stops working straight away. Send the new link to your client.","Replace the link?","Replace link");acts.push(nw);
+    var off=btn("Turn off","small");armDelete(off,function(){portalDo(cid,"disable","turned off",pid)},"The link stops working straight away. You can turn it on again later.","Turn off the portal?","Turn off");acts.push(off);
+    var nw=btn("New link","small");armDelete(nw,function(){portalDo(cid,"regen","replaced the link of",pid)},"The old link stops working straight away. Send the new link to your client.","Replace the link?","Replace link");acts.push(nw);
    }
    b.appendChild(el("div",{class:"acts"},acts));
-  }else if(canM)b.appendChild(el("div",{class:"acts",style:"margin-top:12px"},[btn("Turn on","primary small",function(){portalDo(c.id,"create","turned on")})]));
+  }else if(canM)b.appendChild(el("div",{class:"acts",style:"margin-top:12px"},[btn("Turn on","primary small",function(){portalDo(cid,"create","turned on",pid)})]));
  }
+}
+function renderPortal(c){
+ var box=$("cp-portal");
+ if(!window.PORTALAPI||!db){box.hidden=true;return}
+ box.hidden=false;
+ portalBlock($("cp-portal-body"),c.id,"");
  var ta=$("cp-pmsg");
  if(ta.dataset.cid!==c.id||(document.activeElement!==ta&&!ta.dataset.dirty)){ta.value=c.portalMessage||"";ta.dataset.cid=c.id;delete ta.dataset.dirty}
  ta.disabled=!can("clients","update");$("cp-pmsg-save").hidden=ta.disabled;
@@ -1670,8 +1674,7 @@ function renderProjPortal(p){
   al.appendChild(it);
  });
  if(!o.asks.length)al.appendChild(el("div",{class:"empty",text:"Nothing requested yet. Add what you need, like the logo or the page text."}));
- var c=cl(p.clientId),l=c&&portalLink(c.id);
- $("pp-pmsg").className="msg";$("pp-pmsg").textContent=l&&l.enabled?"The client portal is on.":"The client portal is off. Create the link on the client page so they can see this.";
+ portalBlock($("pp-portal-link"),p.clientId,p.id);
 }
 $("pp-pnote").oninput=function(){$("pp-pnote").dataset.dirty="1"};
 $("pp-pnote-save").onclick=function(){var p=cproj();if(!p)return;savePortal(p,function(o){o.note=$("pp-pnote").value.trim()},"updated the client message on").then(function(){delete $("pp-pnote").dataset.dirty;toast("Saved.")})};
