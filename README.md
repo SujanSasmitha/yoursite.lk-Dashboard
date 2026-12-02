@@ -51,3 +51,16 @@ If you remove the `CONFIG` url and key at the top of the script, the page falls 
 
 
 Interface polish follows the unslop checklist by Damir Sokolovsky (@heydamir, CC BY 4.0): neutral grey surfaces, the logo blue as the only accent, sentence-case labels, a 4px spacing grid, one type scale, and proposal and invoice numbers in a mono font.
+
+## Client portal
+
+Each client gets one private link, so they can follow their website and send you what you need without an account.
+
+- **Create it:** open the client page, then Client portal, then Create portal link. Copy the link and send it to your client yourself.
+- **What the client sees:** a progress bar for each of their projects, your message, progress updates, what you still need from them, an upload box, and the list of files they have sent. Prices, invoices, notes, logins and your other files are never shown.
+- **Write what they see:** open a project, then Shared with the client. Add a message, post progress updates, and list what you need (for example "Company logo"). Each request shows Waiting until the client sends a file for it.
+- **Files from the client** appear on that project's Website assets with a "From client" label, and the dashboard shows a notice for new ones.
+- **Turn it off or replace the link:** both are on the client page. The old link stops working straight away. Anyone who has the link can open the portal, so only send it to your client.
+- **Limits:** 25 MB per file, 500 files per client, 80 uploads per hour.
+- **Files to upload to GitHub:** `index.html`, `portal.html` and this README. The portal link points to `portal.html` on the same site.
+- The portal needs the live Supabase site. It does not work in the preview inside Claude.
