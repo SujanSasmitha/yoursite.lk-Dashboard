@@ -15,7 +15,7 @@
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--p);font-size:14px;margin:0}
 .app{display:grid;grid-template-columns:226px minmax(0,1fr);gap:20px;max-width:1280px;margin:0 auto;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.side{position:sticky;top:16px;align-self:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;height:calc(100vh - 32px);max-height:640px}
+.side{position:sticky;top:16px;align-self:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;height:calc(100vh - 32px);height:calc(100dvh - 32px)}
 .brand{display:flex;align-items:center;gap:8px;padding:4px 8px 16px}
 .logo{width:34px;height:34px;border-radius:8px;overflow:hidden;display:block;flex:none}.logo svg{display:block;width:100%;height:100%}
 .brand b{display:block;font-size:16px;font-weight:600;letter-spacing:-.2px}
@@ -127,7 +127,7 @@ a.b[aria-disabled="true"]{opacity:.5;pointer-events:none}
  .app{grid-template-columns:minmax(0,1fr);gap:0;padding-bottom:84px}
  .side{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:25;height:auto;max-height:none;flex-direction:row;border-radius:12px 12px 0 0;border-width:1px 0 0;padding:8px max(8px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px));gap:2px;justify-content:space-around}
  .brand,.side .grow,.activebox{display:none}
- .nav{flex-direction:column;gap:2px;font-size:11px;padding:8px 4px;text-align:center;justify-content:center;width:auto;flex:1;position:relative}
+ .nav{flex-direction:column;gap:2px;font-size:10px;padding:8px 2px;text-align:center;justify-content:center;width:auto;min-width:0;flex:1 1 0;position:relative}
  .navbadge{position:absolute;top:2px;right:8px;margin:0}
  .two,.two.wide{grid-template-columns:minmax(0,1fr)}
  .mtop{display:flex!important}
@@ -412,6 +412,7 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 <button class="nav" data-tab="outreach" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg>Outreach<span class="navbadge" id="b-outreach" hidden></span></button>
 <button class="nav" data-tab="calendar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button>
 <button class="nav" data-tab="projects" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Projects</button>
+<button class="nav" data-tab="marketing" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v3a1 1 0 0 0 1 1h3l8 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M18.5 8.5a5 5 0 0 1 0 7"/></svg>Marketing</button>
 <button class="nav" data-tab="messages" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Messages</button>
 <button class="nav" data-tab="analytics" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</button>
 <button class="nav" data-tab="team" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8.2-8 9-4.8-.8-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Team</button>
@@ -531,6 +532,33 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 <div class="msg" id="op-msg" role="status"></div>
 </form>
 <div class="board" id="oboard"></div>
+</section>
+
+<section id="t-marketing" hidden>
+<div class="ph"><div><h1>Marketing</h1><p class="sub">Track each campaign: where it runs, what it costs, and the leads it brings in.</p></div><button class="b primary" id="newm" type="button">New campaign</button></div>
+<div class="stats" id="mk-stats"></div>
+<form class="panel" id="mf" autocomplete="off" hidden style="margin-bottom:16px">
+<h2 id="mftitle">New campaign</h2>
+<div class="fields">
+<div class="full"><label for="mk-name">Campaign name</label><input id="mk-name" required placeholder="e.g. Instagram reels, December offer"></div>
+<div><label for="mk-channel">Channel</label><select id="mk-channel"><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>Google Ads</option><option>WhatsApp</option><option>Email</option><option>Referral</option><option>Events</option><option>Other</option></select></div>
+<div><label for="mk-status">Status</label><select id="mk-status"><option>Planned</option><option selected>Running</option><option>Paused</option><option>Finished</option></select></div>
+<div><label for="mk-budget">Budget (LKR)</label><input id="mk-budget" type="number" min="0" step="any" inputmode="decimal"></div>
+<div><label for="mk-spent">Spent so far (LKR)</label><input id="mk-spent" type="number" min="0" step="any" inputmode="decimal"></div>
+<div><label for="mk-start">Start date</label><input id="mk-start" type="date"></div>
+<div><label for="mk-end">End date</label><input id="mk-end" type="date"></div>
+<div><label for="mk-leads">Leads</label><input id="mk-leads" type="number" min="0" step="1" inputmode="numeric"></div>
+<div><label for="mk-won">Clients won</label><input id="mk-won" type="number" min="0" step="1" inputmode="numeric"></div>
+<div class="full"><label for="mk-notes">Notes</label><textarea id="mk-notes" placeholder="Audience, offer, what worked"></textarea></div>
+</div>
+<div class="row top"><button class="b primary" type="submit">Save campaign</button><button class="b" type="button" id="mk-cancel">Cancel</button></div>
+<div class="msg" id="mk-msg" role="status"></div>
+</form>
+<div class="panel">
+<div class="bar"><h2 style="margin:0">Campaigns</h2><div class="row"><label for="mk-filter" style="position:absolute;left:-9999px">Show</label><select id="mk-filter" style="width:auto"><option value="">All</option><option>Running</option><option>Planned</option><option>Paused</option><option>Finished</option></select></div></div>
+<div class="list" id="mk-list"></div>
+</div>
+<div class="panel" style="margin-top:16px"><h2>Leads and cost by channel</h2><div id="mk-chan"></div></div>
 </section>
 
 <section id="t-calendar" hidden>
@@ -1986,7 +2014,7 @@ function stepsFor(service){
  {k:"care",t:"Offer a care plan",tpl:"Care plan offer",doc:"Website care plan offer"}];
 }
 var ids=["name","business","email","phone","address","project","site","date","propno","inv1","inv2"];
-var db=null,S={clients:[],projects:[],acts:[],tasks:[],events:[],prospects:[],vault:[],expenses:[],audit:[],team:[],assets:[],vmeta:null},activeId=null,editing=null,pedit=null,oedit=null,curId=null,pcur=null,seqFloor=0;
+var db=null,S={clients:[],projects:[],acts:[],tasks:[],events:[],prospects:[],campaigns:[],vault:[],expenses:[],audit:[],team:[],assets:[],vmeta:null},activeId=null,editing=null,pedit=null,oedit=null,curId=null,pcur=null,seqFloor=0;
 var calY=new Date().getFullYear(),calM=new Date().getMonth(),calSel="";
 
 function say(id,t,err){var m=$(id);m.textContent=t;m.className="msg"+(err?" err":"")}
@@ -2054,7 +2082,7 @@ function idsFromProp(p){var m=/^YS-(\d{4})-(\d+)$/i.exec(p||"");return m?{inv1:"
 function propTaken(p,exceptId){return S.clients.some(function(c){return c.id!==exceptId&&(c.propno||"").toUpperCase()===p.toUpperCase()})}
 
 /* routing */
-var TABS=["dashboard","clients","outreach","calendar","projects","messages","analytics","team"];
+var TABS=["dashboard","clients","outreach","calendar","projects","marketing","messages","analytics","team"];
 function show(r){
  if(r.indexOf("c-")===0){if(curId!==r.slice(2))resetItemForm();curId=r.slice(2);TABS.forEach(function(x){$("t-"+x).hidden=true});$("t-project").hidden=true;$("t-client").hidden=false;setTab("clients");renderClientPage()}
  else if(r.indexOf("p-")===0){if(pcur!==r.slice(2))resetItemForm();pcur=r.slice(2);TABS.forEach(function(x){$("t-"+x).hidden=true});$("t-client").hidden=true;$("t-project").hidden=false;setTab("projects");renderProjectPage()}
@@ -2094,7 +2122,7 @@ function rolePerm(r,vault,coll,op,doc){
  if(coll==="vault"||(coll==="settings"&&doc==="vault"))return !!(adm||vault)||(op==="delete"&&adm);
  if(coll==="clients"){if(op==="insert")return adm||r==="manager"||r==="sales";if(op==="delete")return adm;return true}
  if(coll==="projects"){if(op==="delete")return adm||r==="manager";return adm||r==="manager"||r==="developer"||r==="designer"}
- if(coll==="prospects")return adm||r==="manager"||r==="sales";
+ if(coll==="prospects"||coll==="campaigns")return adm||r==="manager"||r==="sales";
  if(coll==="tasks"||coll==="acts"||coll==="events"||coll==="settings"||coll==="assets")return true;
  return adm;
 }
@@ -2240,7 +2268,7 @@ function applyPerms(){
  var r=effRole(),vw=r==="viewer";
  document.body.classList.toggle("viewer",vw);
  if(TM.me){paintAv($("me-av"),TM.me);paintAv($("me-av2"),TM.me);$("me-name").textContent=TM.me.name;$("me-role").textContent=roleLabel(r)+(TM.preview?" (preview)":"")}
- $("newc").hidden=!can("clients","insert");$("newp").hidden=!can("projects","insert");$("newo").hidden=!can("prospects","insert");$("cp-newp").hidden=!can("projects","insert");
+ $("newc").hidden=!can("clients","insert");$("newp").hidden=!can("projects","insert");$("newo").hidden=!can("prospects","insert");$("newm").hidden=!can("campaigns","insert");$("cp-newp").hidden=!can("projects","insert");
  $("cf").hidden=vw;$("cl").hidden=vw;$("as-form").hidden=vw;$("ef").hidden=vw;
  var ro=$("ro");
  if(TM.preview){ro.textContent="Previewing the dashboard as "+roleLabel(TM.preview).toLowerCase()+". Only your screen changes. Pick “myself” under Team to go back.";ro.hidden=false}
@@ -2597,7 +2625,7 @@ function renderHistory(){
 var cmdOpen=false,cmdSel=0,cmdItems=[];
 function cmdAll(){
  var a=[];
- [["Dashboard","dashboard"],["Clients","clients"],["Outreach","outreach"],["Calendar","calendar"],["Projects","projects"],["Messages","messages"],["Team","team"]].forEach(function(p){a.push({g:"Pages",t:"Go to "+p[0],run:function(){show(p[1])}})});
+ [["Dashboard","dashboard"],["Clients","clients"],["Outreach","outreach"],["Calendar","calendar"],["Projects","projects"],["Marketing","marketing"],["Messages","messages"],["Team","team"]].forEach(function(p){a.push({g:"Pages",t:"Go to "+p[0],run:function(){show(p[1])}})});
  a.push({g:"Actions",t:"New client",run:function(){openClientForm(null)}});
  a.push({g:"Actions",t:"New prospect",run:function(){show("outreach");openProspect(null)}});
  a.push({g:"Actions",t:"New project",run:function(){show("projects");$("newp").click()}});
@@ -2701,6 +2729,46 @@ function renderProjectPage(){
 $("pp-notes").oninput=function(){$("pp-notes").dataset.dirty="1"};
 $("pp-notes-save").onclick=function(){var p=cproj();if(!p)return;saveProj(p,{notes:$("pp-notes").value.trim()},"updated the notes on").then(function(){delete $("pp-notes").dataset.dirty;say("pp-msg","Saved.")})};
 
+
+/* marketing: campaigns */
+var mkEdit=null;
+function mkNum(id){var v=Number($(id).value);return isFinite(v)&&v>0?v:0}
+function mkOpen(c){mkEdit=c||null;$("mf").hidden=false;$("mftitle").textContent=c?"Edit campaign":"New campaign";
+ $("mk-name").value=c?c.name:"";$("mk-channel").value=c?c.channel:"Facebook";$("mk-status").value=c?c.status:"Running";
+ $("mk-budget").value=c&&c.budget?c.budget:"";$("mk-spent").value=c&&c.spent?c.spent:"";$("mk-start").value=c?c.start||"":today();$("mk-end").value=c?c.end||"":"";
+ $("mk-leads").value=c&&c.leads?c.leads:"";$("mk-won").value=c&&c.won?c.won:"";$("mk-notes").value=c?c.notes||"":"";say("mk-msg","");$("mk-name").focus()}
+function mkClose(){mkEdit=null;$("mf").hidden=true}
+function renderMarketing(){
+ var can_=can("campaigns","insert");$("newm").hidden=!can_;if(!can_&&!$("mf").hidden)mkClose();
+ var L=S.campaigns,run=L.filter(function(c){return c.status==="Running"}).length,bud=0,sp=0,ld=0,won=0;
+ L.forEach(function(c){bud+=Number(c.budget)||0;sp+=Number(c.spent)||0;ld+=Number(c.leads)||0;won+=Number(c.won)||0});
+ var st=$("mk-stats");st.textContent="";
+ [["Running now",String(run),L.length+" campaign"+(L.length===1?"":"s")+" in total"],["Budget",money(bud),"Across all campaigns"],["Spent",money(sp),bud?Math.round(sp/bud*100)+"% of budget":"No budget set"],["Leads",String(ld),won+" client"+(won===1?"":"s")+" won"],["Cost per lead",ld?money(sp/ld):"None yet",won?money(sp/won)+" per client won":"Add leads to see this"]].forEach(function(x){
+  st.appendChild(el("div",{class:"stat"},[el("div",{class:"k",text:x[0]}),el("div",{class:"v",text:x[1]}),el("div",{class:"d",text:x[2]})]))});
+ var f=$("mk-filter").value,ul=$("mk-list");ul.textContent="";
+ var vis=L.filter(function(c){return !f||c.status===f}).sort(function(a,b){var o={Running:0,Planned:1,Paused:2,Finished:3};return (o[a.status]-o[b.status])||String(b.start||"").localeCompare(String(a.start||""))});
+ if(!vis.length)ul.appendChild(el("div",{class:"empty",text:L.length?"No campaigns with this status.":"No campaigns yet. Add one to start tracking leads and cost."}));
+ vis.forEach(function(c){
+  var acts=[];
+  if(can("campaigns","update")){acts.push(btn("Edit","small",function(){mkOpen(c)}));var d=btn("Delete","small");armDelete(d,function(){db.doc("campaigns/"+c.id).delete().then(function(){logAudit("deleted the campaign "+c.name);toast("Campaign deleted.")}).catch(function(e){toast((e&&e.message)||"Could not delete that.")})},"Delete “"+c.name+"”? This cannot be undone.","Delete this campaign?");acts.push(d)}
+  var cpl=Number(c.leads)>0?money((Number(c.spent)||0)/Number(c.leads))+" per lead":"No leads yet";
+  var meta=[c.channel,c.start?c.start+(c.end?" to "+c.end:""):"",money(c.spent)+(c.budget?" of "+money(c.budget):" spent"),(Number(c.leads)||0)+" lead"+(Number(c.leads)===1?"":"s"),cpl].filter(Boolean).join(" · ");
+  ul.appendChild(el("div",{class:"item"},[el("div",{class:"bar",style:"margin:0"},[el("div",{},[el("div",{class:"n"},[c.name,el("span",{class:"pill "+(c.status==="Running"?"ok":c.status==="Paused"?"warn":""),text:c.status})]),el("div",{class:"m",text:meta}),c.notes?el("div",{class:"m",text:c.notes}):null]),el("div",{class:"row"},acts)])]));
+ });
+ var by={};L.forEach(function(c){var k=c.channel||"Other";by[k]=by[k]||{sp:0,ld:0,won:0};by[k].sp+=Number(c.spent)||0;by[k].ld+=Number(c.leads)||0;by[k].won+=Number(c.won)||0});
+ var ch=$("mk-chan");ch.textContent="";var ks=Object.keys(by).sort(function(a,b){return by[b].ld-by[a].ld});
+ if(!ks.length)ch.appendChild(el("div",{class:"empty",text:"Channels appear here once you add campaigns."}));
+ var mx=1;ks.forEach(function(k){mx=Math.max(mx,by[k].ld)});
+ ks.forEach(function(k){var b=by[k];ch.appendChild(el("div",{style:"margin:0 0 12px"},[el("div",{class:"bar",style:"margin:0 0 4px"},[el("span",{text:k}),el("span",{class:"when",text:b.ld+" lead"+(b.ld===1?"":"s")+" · "+money(b.sp)+(b.ld?" · "+money(b.sp/b.ld)+" per lead":"")})]),el("div",{style:"height:6px;border-radius:3px;background:var(--line)"},[el("div",{style:"height:100%;border-radius:3px;background:var(--accent);width:"+Math.round(b.ld/mx*100)+"%"})])]))});
+}
+$("newm").onclick=function(){mkOpen(null)};$("mk-cancel").onclick=mkClose;$("mk-filter").onchange=renderMarketing;
+$("mf").onsubmit=function(e){e.preventDefault();
+ var base=mkEdit||{created:new Date().toISOString()};
+ var o={name:$("mk-name").value.trim(),channel:$("mk-channel").value,status:$("mk-status").value,budget:mkNum("mk-budget"),spent:mkNum("mk-spent"),start:$("mk-start").value,end:$("mk-end").value,leads:Math.round(mkNum("mk-leads")),won:Math.round(mkNum("mk-won")),notes:$("mk-notes").value.trim(),updated:new Date().toISOString()};
+ if(!o.name){say("mk-msg","Give the campaign a name.",1);return}
+ if(o.start&&o.end&&o.end<o.start){say("mk-msg","The end date is before the start date.",1);return}
+ var was=mkEdit;
+ save("campaigns",was?was.id:null,upd(base,o)).then(function(){logAudit((was?"updated":"added")+" the campaign "+o.name);toast(was?"Campaign updated.":"Campaign added.");mkClose()}).catch(function(x){say("mk-msg",(x&&x.message)||"Could not save that.",1)})};
 /* analytics: revenue comes from project payments, spend from expenses (super admin only) */
 var EXCATS=["Software and tools","Hosting and domains","Contractors and freelancers","Marketing and ads","Equipment","Internet and office","Other"];
 var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -3076,7 +3144,7 @@ function renderVault(){
 
 function renderAll(){
  refreshMembers();fillSelects();fillExProj();
- [applyPerms,renderAnalytics,renderDashboard,renderMyWork,renderTeam,renderClients,renderOutreach,renderCalendar,renderBoard,renderHistory].forEach(function(f){try{f()}catch(e){if(window.console)console.error(f.name,e)}});
+ [applyPerms,renderAnalytics,renderDashboard,renderMyWork,renderTeam,renderClients,renderOutreach,renderMarketing,renderCalendar,renderBoard,renderHistory].forEach(function(f){try{f()}catch(e){if(window.console)console.error(f.name,e)}});
  if(!$("t-client").hidden){try{renderClientPage()}catch(e){if(window.console)console.error("client page",e)}}
  if(!$("t-project").hidden){try{renderProjectPage()}catch(e){if(window.console)console.error("project page",e)}}
  if(!$("oc-text").value)composer();else setWa();
@@ -3087,7 +3155,7 @@ if(window.claude&&claude.use){claude.use("db").then(function(d){
  db=d?wrapDb(d):d;$("nodb").hidden=!!db;if(window.TEAMAPI)window.TEAMAPI.onChange(function(){renderAll()});if(window.PORTALAPI)window.PORTALAPI.onChange(function(){renderAll()});renderAll();if(!db)return;
  function sub(col,key,order){db.collection(col).orderBy(order,"desc").onSnapshot(function(s){S[key]=plain(s);renderAll()},function(){toast("Lost connection to "+col+".")})}
  sub("clients","clients","updated");sub("projects","projects","updated");sub("acts","acts","at");sub("tasks","tasks","created");sub("events","events","created");sub("prospects","prospects","updated");
- sub("audit","audit","at");sub("expenses","expenses","created");sub("assets","assets","at");if(!TM.cloud)sub("team","team","created");
+ sub("audit","audit","at");sub("expenses","expenses","created");sub("campaigns","campaigns","created");sub("assets","assets","at");if(!TM.cloud)sub("team","team","created");
  sub("vault","vault","updated");db.doc("settings/vault").onSnapshot(function(s){S.vmeta=s.exists?s.data():null;vloaded=true;renderAll()});
  db.doc("settings/active").onSnapshot(function(s){activeId=s.exists?s.data().clientId:null;renderAll()});
 },function(){$("nodb").hidden=false})}else{$("nodb").hidden=false}
