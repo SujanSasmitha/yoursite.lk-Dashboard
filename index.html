@@ -296,6 +296,10 @@ var TEAMAPI=window.TEAMAPI={me:null,members:[],
  invite:function(email,name,role,vault){return rpc("team_invite",{p_email:email,p_name:name,p_role:role,p_vault:!!vault}).then(reloadTeam)},
  update:function(id,p){return rpc("team_update",{p_id:id,p_role:p.role==null?null:p.role,p_vault:p.vault==null?null:p.vault,p_status:p.status==null?null:p.status,p_name:p.name==null?null:p.name}).then(reloadTeam)},
  remove:function(id){return rpc("team_remove",{p_id:id}).then(reloadTeam)}};
+var PL=[],psubs=[];
+function reloadPortal(){return sb.from("portal_links").select("*").then(function(r){if(r.error)throw r.error;PL=r.data||[];setTimeout(function(){psubs.slice().forEach(function(f){f()})},0)})}
+window.PORTALAPI={links:function(){return PL},onChange:function(f){psubs.push(f)},
+ manage:function(cid,act){return rpc("portal_manage",{p_ws:ws,p_client:cid,p_action:act}).then(function(t){return reloadPortal().then(function(){return t})})}};
 var BUCKET="client-assets";
 window.FILEAPI={
  workspace:function(){return ws},
@@ -358,7 +362,7 @@ function block(text){
  var o=cover('<div style="background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:center;gap:12px">'+LOGO+'<div style="font-weight:600;font-size:18px">yoursite.lk</div></div><div id="bk-t" style="font-size:14px;line-height:1.5"></div><div class="row"><button class="b primary" type="button" id="bk-out">Sign out</button></div></div>');
  document.getElementById("bk-t").textContent=text;document.getElementById("bk-out").onclick=function(){TEAMAPI.signOut()};
 }
-function refreshAll(){if(document.hidden||!ws)return;Promise.all([load(),reloadTeam()]).then(function(){var me=TEAMAPI.me;if(!me||me.status!=="active")location.reload()}).catch(function(){})}
+function refreshAll(){if(document.hidden||!ws)return;Promise.all([load(),reloadTeam(),reloadPortal().catch(function(){})]).then(function(){var me=TEAMAPI.me;if(!me||me.status!=="active")location.reload()}).catch(function(){})}
 function start(session){
  if(started)return;started=true;user=session.user;
  reloadTeam().then(function(){
@@ -367,6 +371,7 @@ function start(session){
   if(me.status!=="active"){block(me.status==="disabled"?"Your access to this dashboard has been turned off. Ask the admin if this is a mistake.":"Your account is not active yet. Ask the admin.");return}
   ws=me.workspace;
   var o=document.getElementById("authbox");if(o)o.remove();
+  reloadPortal().catch(function(){});
   load().then(function(){resolveReady(db)}).catch(function(){resolveReady(db)});
   setInterval(refreshAll,25000);
   document.addEventListener("visibilitychange",function(){if(!document.hidden)refreshAll()});
@@ -470,6 +475,12 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 </div>
 <div class="stack">
 <div class="panel"><h2>Details</h2><dl class="kv" id="cp-details"></dl></div>
+<div class="panel" id="cp-portal" hidden><h2>Client portal</h2>
+<p class="hint" style="margin:0 0 12px">A private page for this client. They see their project progress, what we need from them, and can upload files. They do not need to sign in, so only send the link to them.</p>
+<div id="cp-portal-body"></div>
+<label for="cp-pmsg" style="margin-top:16px">Welcome message</label>
+<textarea id="cp-pmsg" placeholder="Shown at the top of their portal, like a short hello and what to do first"></textarea>
+<div class="row top"><button class="b small primary" id="cp-pmsg-save" type="button">Save message</button></div><div class="msg" id="cp-pmsg-m" role="status"></div></div>
 <div class="panel"><h2>Client documents</h2>
 <p class="hint" style="margin:0 0 12px">Each file is a copy made for this client. Your original templates are never changed.</p>
 <div class="list" id="cp-files"></div>
@@ -606,6 +617,18 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 <div class="row top"><button class="b" type="submit">Add link</button></div>
 <div class="msg" id="as-msg" role="status"></div>
 </form></div>
+<div class="panel" id="pp-portal" hidden><h2>Shared with the client</h2>
+<p class="hint" style="margin:0 0 12px">Shown on this client's portal page. Internal notes stay private.</p>
+<label for="pp-pnote">Message about this project</label>
+<textarea id="pp-pnote" placeholder="For example: we are waiting for your logo before the design starts"></textarea>
+<div class="row top"><button class="b small primary" id="pp-pnote-save" type="button">Save message</button></div>
+<h3>Progress updates</h3>
+<textarea id="pp-pupd" aria-label="New progress update" placeholder="For example: homepage design is ready for your review"></textarea>
+<div class="row top"><button class="b small primary" id="pp-pupd-add" type="button">Post update</button></div>
+<div class="list" id="pp-pupd-list" style="margin-top:12px"></div>
+<h3>What we need from the client</h3>
+<div class="row"><input id="pp-pask" aria-label="What is needed" placeholder="For example: company logo" style="flex:1;min-width:160px"><select id="pp-pask-kind" aria-label="File type" style="width:auto"></select><button class="b small primary" id="pp-pask-add" type="button">Add</button></div>
+<div class="list" id="pp-pask-list" style="margin-top:12px"></div><div class="msg" id="pp-pmsg" role="status"></div></div>
 <div class="panel"><h2>Project notes</h2>
 <textarea id="pp-notes" aria-label="Project notes" placeholder="Anything the team should know about this build: decisions, links, what is left"></textarea>
 <div class="row top"><button class="b small primary" id="pp-notes-save" type="button">Save notes</button></div><div class="msg" id="pp-msg" role="status"></div></div>
@@ -1059,6 +1082,9 @@ function renderDashboard(){
  S.prospects.filter(function(o){return o.nextDate&&o.nextDate<=t}).forEach(function(o){at.push({go:function(){show("outreach")},blue:1,text:"Time to reach out again: "+(o.business||o.name)+" ("+o.status+")"})});
  S.projects.forEach(function(p){var o=owed(p);if(o.dep)at.push({go:function(){show("p-"+p.id)},text:"Deposit not received: "+p.name+" ("+cname(p.clientId)+"), "+money(o.dep)});if(o.fin)at.push({go:function(){show("p-"+p.id)},text:"Final payment not received: "+p.name+" ("+cname(p.clientId)+"), "+money(o.fin)});
   [["Domain",p.domain],["Hosting",p.hosting]].forEach(function(r){if(r[1]){var d2=dayDiff(r[1],t);if(d2<=30)at.push({go:function(){show("p-"+p.id)},bad:d2<0,text:r[0]+(d2<0?" renewal overdue: ":" renews in "+d2+" days: ")+p.name+" ("+cname(p.clientId)+")"})}})});
+
+ (function(){var cut=Date.now()-3*864e5,by={};S.assets.forEach(function(f){if(f.by==="portal"&&f.at&&new Date(f.at).getTime()>cut){var k=f.projectId||("c:"+f.clientId);by[k]=(by[k]||0)+1}});
+  Object.keys(by).forEach(function(k){var pid=k.indexOf("c:")===0?null:k,pr=pid&&S.projects.filter(function(x){return x.id===pid})[0],cid=pr?pr.clientId:k.slice(2);at.push({go:function(){if(pr)show("p-"+pr.id);else openClient(cid)},blue:1,text:"New from the client portal: "+by[k]+" file"+(by[k]===1?"":"s")+" ("+(pr?pr.name+", ":"")+cname(cid)+")"})})})();
  var a=$("attention");a.textContent="";
  if(!at.length)a.appendChild(el("div",{class:"empty",text:"Nothing needs attention. Overdue follow-ups, unpaid invoices, renewals and outreach reminders show up here."}));
  at.slice(0,10).forEach(function(x){a.appendChild(el("div",{class:"att"+(x.bad?" bad":x.blue?" blue":"")},[el("span",{text:x.text}),btn("Open","small",x.go)]))});
@@ -1171,7 +1197,7 @@ function renderClientPage(){
  var hs=S.acts.filter(function(x){return x.clientId===c.id});
  if(!hs.length)$("cp-hist").appendChild(el("div",{class:"empty",text:"No calls or notes yet."}));
  hs.slice(0,20).forEach(function(x){$("cp-hist").appendChild(actItem(x,true))});
- renderFiles(c);
+ renderFiles(c);renderPortal(c);
 }
 $("cp-newp").onclick=function(){show("projects");openProject(null,curId)};
 $("cf").addEventListener("submit",function(ev){ev.preventDefault();if(!curId)return;save("tasks",null,{title:$("cf-title").value.trim(),clientId:curId,kind:"Follow-up",due:$("cf-due").value,assignee:$("cf-assignee").value,by:myId(),done:false,created:new Date().toISOString()}).then(function(){logAudit("added a follow-up for "+cname(curId)+": "+$("cf-title").value.trim());$("cf-title").value="";$("cf-due").value=""}).catch(function(e){toast("Could not save: "+(e&&e.message||"try again"))})});
@@ -1403,7 +1429,7 @@ function saveProj(p,ch,msg){return save("projects",p.id,upd(p,Object.assign({upd
 function renderProjectPage(){
  var p=cproj(),head=$("pp-head");head.textContent="";
  ["pp-details","pp-pay"].forEach(function(i){$(i).textContent=""});
- if(!p){head.appendChild(el("div",{class:"empty",text:db&&S.projects.length?"This project was not found. It may have been deleted.":"Loading project…"}));$("assets").hidden=true;$("vault").hidden=true;return}
+ if(!p){head.appendChild(el("div",{class:"empty",text:db&&S.projects.length?"This project was not found. It may have been deleted.":"Loading project…"}));$("assets").hidden=true;$("vault").hidden=true;$("pp-portal").hidden=true;return}
  $("assets").hidden=false;
  var c=cl(p.clientId),o=owed(p),canEdit=can("projects","update");
  var del=btn("Delete","small");armDelete(del,function(){deleteProject(p)},"Delete “"+p.name+"”? Its uploaded files and vault details are deleted too. This cannot be undone.","Delete this project?");
@@ -1429,10 +1455,75 @@ function renderProjectPage(){
  var ta=$("pp-notes");
  if(ta.dataset.pid!==p.id||(document.activeElement!==ta&&!ta.dataset.dirty)){ta.value=p.notes||"";ta.dataset.pid=p.id;delete ta.dataset.dirty}
  ta.disabled=!canEdit;$("pp-notes-save").hidden=!canEdit;
- renderAssets(p);renderVault();
+ renderAssets(p);renderProjPortal(p);renderVault();
 }
 $("pp-notes").oninput=function(){$("pp-notes").dataset.dirty="1"};
 $("pp-notes-save").onclick=function(){var p=cproj();if(!p)return;saveProj(p,{notes:$("pp-notes").value.trim()},"updated the notes on").then(function(){delete $("pp-notes").dataset.dirty;say("pp-msg","Saved.")})};
+
+/* client portal */
+function portalUrl(t){return location.origin+location.pathname.replace(/[^\/]*$/,"")+"portal.html?t="+t}
+function portalLink(cid){return window.PORTALAPI?window.PORTALAPI.links().filter(function(x){return x.client_id===cid})[0]:null}
+function portalDo(cid,act,ok){return window.PORTALAPI.manage(cid,act).then(function(){logAudit(ok+" the client portal for "+cname(cid));toast(ok.charAt(0).toUpperCase()+ok.slice(1)+" the client portal.")}).catch(function(e){toast((e&&e.message)||"Could not change the portal.")})}
+function renderPortal(c){
+ var box=$("cp-portal");
+ if(!window.PORTALAPI||!db){box.hidden=true;return}
+ box.hidden=false;
+ var b=$("cp-portal-body");b.textContent="";
+ var l=portalLink(c.id),canM=can("assets","insert");
+ if(!l){b.appendChild(el("div",{class:"empty",text:"No portal yet."}));if(canM)b.appendChild(btn("Create portal link","primary",function(){portalDo(c.id,"create","created")}))}
+ else{
+  var url=portalUrl(l.token),inp=el("input",{type:"text",readonly:"",value:url,"aria-label":"Portal link"});
+  b.appendChild(el("div",{class:"row"},[el("span",{class:"pill "+(l.enabled?"ok":"warn"),style:"margin:0",text:l.enabled?"On":"Off"}),el("span",{class:"when",text:l.last_seen?"Last opened "+new Date(l.last_seen).toLocaleString([], {day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"Not opened yet"})]));
+  if(l.enabled){
+   b.appendChild(el("div",{style:"margin:12px 0"},[inp]));
+   var acts=[btn("Copy link","primary small",function(){copyText(url,inp)}),btn("Open","small",function(){window.open(url,"_blank","noopener")})];
+   if(canM){
+    var off=btn("Turn off","small");armDelete(off,function(){portalDo(c.id,"disable","turned off")},"The link stops working straight away. You can turn it on again later.","Turn off the portal?","Turn off");acts.push(off);
+    var nw=btn("New link","small");armDelete(nw,function(){portalDo(c.id,"regen","replaced the link of")},"The old link stops working straight away. Send the new link to your client.","Replace the link?","Replace link");acts.push(nw);
+   }
+   b.appendChild(el("div",{class:"acts"},acts));
+  }else if(canM)b.appendChild(el("div",{class:"acts",style:"margin-top:12px"},[btn("Turn on","primary small",function(){portalDo(c.id,"create","turned on")})]));
+ }
+ var ta=$("cp-pmsg");
+ if(ta.dataset.cid!==c.id||(document.activeElement!==ta&&!ta.dataset.dirty)){ta.value=c.portalMessage||"";ta.dataset.cid=c.id;delete ta.dataset.dirty}
+ ta.disabled=!can("clients","update");$("cp-pmsg-save").hidden=ta.disabled;
+}
+$("cp-pmsg").oninput=function(){$("cp-pmsg").dataset.dirty="1"};
+$("cp-pmsg-save").onclick=function(){var c=cl(curId);if(!c)return;save("clients",c.id,upd(c,{portalMessage:$("cp-pmsg").value.trim()})).then(function(){delete $("cp-pmsg").dataset.dirty;say("cp-pmsg-m","Saved.")}).catch(function(e){say("cp-pmsg-m",(e&&e.message)||"Could not save.",1)})};
+function pdata(p){var o=p.portal||{};return{note:o.note||"",asks:(o.asks||[]).slice(),updates:(o.updates||[]).slice()}}
+function savePortal(p,mod,msg){var o=pdata(p);mod(o);return saveProj(p,{portal:o},msg)}
+function renderProjPortal(p){
+ var box=$("pp-portal");
+ if(!window.PORTALAPI||!db){box.hidden=true;return}
+ box.hidden=false;
+ var o=pdata(p),canE=can("projects","update"),kind=$("pp-pask-kind");
+ if(!kind.options.length)AKINDS.forEach(function(k){kind.appendChild(el("option",{value:k,text:k}))});
+ var tn=$("pp-pnote");
+ if(tn.dataset.pid!==p.id||(document.activeElement!==tn&&!tn.dataset.dirty)){tn.value=o.note;tn.dataset.pid=p.id;delete tn.dataset.dirty}
+ [tn,$("pp-pupd"),$("pp-pask"),kind].forEach(function(x){x.disabled=!canE});
+ [$("pp-pnote-save"),$("pp-pupd-add"),$("pp-pask-add")].forEach(function(x){x.hidden=!canE});
+ var ul=$("pp-pupd-list");ul.textContent="";
+ o.updates.slice().sort(function(a,b){return String(b.at).localeCompare(String(a.at))}).forEach(function(u){
+  var it=el("div",{class:"item"},[el("div",{class:"when",text:new Date(u.at).toLocaleDateString([], {day:"numeric",month:"short",year:"numeric"})}),el("div",{text:u.text,style:"white-space:pre-line"})]);
+  if(canE){var d=btn("Remove","small");armDelete(d,function(){savePortal(p,function(x){x.updates=x.updates.filter(function(y){return y.id!==u.id})},"removed a client update on")},"This update disappears from the client's portal.","Remove this update?","Remove");it.appendChild(el("div",{class:"acts"},[d]))}
+  ul.appendChild(it);
+ });
+ if(!o.updates.length)ul.appendChild(el("div",{class:"empty",text:"No updates yet. Post one when something moves, like a design ready for review."}));
+ var al=$("pp-pask-list");al.textContent="";
+ o.asks.forEach(function(a){
+  var got=S.assets.filter(function(f){return f.askId===a.id}).length;
+  var it=el("div",{class:"item"},[el("div",{class:"n"},[a.label,el("span",{class:"pill "+(got?"ok":"warn"),text:got?got+" received":"Waiting"})]),el("div",{class:"m",text:a.kind||"Other"})]);
+  if(canE){var d=btn("Remove","small");armDelete(d,function(){savePortal(p,function(x){x.asks=x.asks.filter(function(y){return y.id!==a.id})},"removed a client request on")},"It disappears from the client's portal. Files they already sent are kept.","Remove this request?","Remove");it.appendChild(el("div",{class:"acts"},[d]))}
+  al.appendChild(it);
+ });
+ if(!o.asks.length)al.appendChild(el("div",{class:"empty",text:"Nothing requested yet. Add what you need, like the logo or the page text."}));
+ var c=cl(p.clientId),l=c&&portalLink(c.id);
+ $("pp-pmsg").className="msg";$("pp-pmsg").textContent=l&&l.enabled?"The client portal is on.":"The client portal is off. Create the link on the client page so they can see this.";
+}
+$("pp-pnote").oninput=function(){$("pp-pnote").dataset.dirty="1"};
+$("pp-pnote-save").onclick=function(){var p=cproj();if(!p)return;savePortal(p,function(o){o.note=$("pp-pnote").value.trim()},"updated the client message on").then(function(){delete $("pp-pnote").dataset.dirty;toast("Saved.")})};
+$("pp-pupd-add").onclick=function(){var p=cproj(),t=$("pp-pupd").value.trim();if(!p||!t)return;savePortal(p,function(o){o.updates.unshift({id:"u"+Date.now().toString(36),at:new Date().toISOString(),text:t})},"posted a client update on").then(function(){$("pp-pupd").value="";toast("Update posted.")})};
+$("pp-pask-add").onclick=function(){var p=cproj(),t=$("pp-pask").value.trim();if(!p||!t)return;savePortal(p,function(o){o.asks.push({id:"a"+Date.now().toString(36),label:t,kind:$("pp-pask-kind").value})},"added a client request on").then(function(){$("pp-pask").value=""})};
 
 /* website assets: files go to private storage, links work anywhere */
 var AKINDS=["Logo","Brand colours and fonts","Photos and images","Website text and content","Documents from the client","Other"];
@@ -1470,7 +1561,7 @@ function renderAssets(p){
    if(!a.url)acts.push(btn("Download","small",function(){downloadAsset(a)}));
    if(can("assets","delete")){var d=btn("Delete","small");armDelete(d,function(){removeAsset(a)},"Delete \u201c"+(a.name||"this file")+"\u201d? It is removed for everyone on the team.","Delete this file?");acts.push(d)}
    grid.appendChild(el("div",{class:"asset"},[th,el("div",{class:"bd"},[el("div",{class:"nm",text:a.name||"File"}),
-    el("div",{class:"when",text:[a.url?"":fsize(a.size),m?m.name:"",a.at?new Date(a.at).toLocaleDateString([], {day:"numeric",month:"short"}):""].filter(Boolean).join(" · ")}),
+    el("div",{class:"when",text:[a.url?"":fsize(a.size),a.by==="portal"?"From client":(m?m.name:""),a.at?new Date(a.at).toLocaleDateString([], {day:"numeric",month:"short"}):""].filter(Boolean).join(" · ")}),
     a.note?el("div",{class:"m",style:"font-size:12px",text:a.note}):null,el("div",{class:"acts"},acts)])]));
   });
   list.appendChild(grid);
@@ -1628,7 +1719,7 @@ function renderAll(){
 
 refreshMembers();fill(null);calSel=today();$("ev-date").value=calSel;renderAll();show(location.hash.slice(1)||"dashboard");
 if(window.claude&&claude.use){claude.use("db").then(function(d){
- db=d?wrapDb(d):d;$("nodb").hidden=!!db;if(window.TEAMAPI)window.TEAMAPI.onChange(function(){renderAll()});renderAll();if(!db)return;
+ db=d?wrapDb(d):d;$("nodb").hidden=!!db;if(window.TEAMAPI)window.TEAMAPI.onChange(function(){renderAll()});if(window.PORTALAPI)window.PORTALAPI.onChange(function(){renderAll()});renderAll();if(!db)return;
  function sub(col,key,order){db.collection(col).orderBy(order,"desc").onSnapshot(function(s){S[key]=plain(s);renderAll()},function(){toast("Lost connection to "+col+".")})}
  sub("clients","clients","updated");sub("projects","projects","updated");sub("acts","acts","at");sub("tasks","tasks","created");sub("events","events","created");sub("prospects","prospects","updated");
  sub("audit","audit","at");sub("assets","assets","at");if(!TM.cloud)sub("team","team","created");
