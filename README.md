@@ -66,7 +66,7 @@ Each client gets one private link, so they can follow their website and send you
 - The portal needs the live Supabase site. It does not work in the preview inside Claude.
 
 ### Ant Design look
-The dashboard and the client portal follow Ant Design (v5) styling: its blue (#1677ff), 6px corners, 32px inputs and buttons, tags, a flush full-height side menu, modal confirms, top-centre messages and dropdown menus, in the system font (no Google Fonts needed). Ant Design itself is a React library, so the look is matched in plain CSS rather than installed. The dashboard stays one file with no build step.
+The dashboard and the client portal follow Ant Design (v5) styling: its blue (#1677ff), 6px corners, 32px inputs and buttons, tags, a flush full-height side menu, modal confirms, top-centre messages and dropdown menus, with Poppins for headings, buttons and menus and Inter for fields and data (loaded from Google Fonts). Ant Design itself is a React library, so the look is matched in plain CSS rather than installed. The dashboard stays one file with no build step.
 
 ### Right-click menus
 Right-click a client, project, outreach card or campaign for quick actions (open, edit, move stage or section, WhatsApp, copy phone or email, delete). Right-click empty space for New, Search and Go to. Menus follow each person's role, so a viewer sees no edit or delete items. Hold Shift while right-clicking to get the browser's normal menu. Text fields and selected text keep the normal menu too. Arrow keys, Enter and Esc work.
