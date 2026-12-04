@@ -847,6 +847,8 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 <div class="panel" id="pp-portal" hidden><h2>Shared with the client</h2>
 <p class="hint" style="margin:0 0 12px">Each project has its own private portal link. The client sees this project's progress, your message, updates and requests, and can upload files to it. Internal notes stay private.</p>
 <div id="pp-portal-link" style="margin-bottom:16px"></div>
+<label for="pp-ppreview">Website preview link</label>
+<div class="row" style="margin-bottom:16px"><input id="pp-ppreview" type="text" inputmode="url" placeholder="https://your-preview-site.example" style="flex:1;min-width:200px"><button class="b small primary" id="pp-ppreview-save" type="button">Save link</button></div>
 <label for="pp-pnote">Message about this project</label>
 <textarea id="pp-pnote" placeholder="For example: we are waiting for your logo before the design starts"></textarea>
 <div class="row top"><button class="b small primary" id="pp-pnote-save" type="button">Save message</button></div>
@@ -856,6 +858,7 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 <div class="list" id="pp-pupd-list" style="margin-top:12px"></div>
 <h3>What we need from the client</h3>
 <div class="row"><input id="pp-pask" aria-label="What is needed" placeholder="For example: company logo" style="flex:1;min-width:160px"><select id="pp-pask-kind" aria-label="File type" style="width:auto"></select><button class="b small primary" id="pp-pask-add" type="button">Add</button></div>
+<div class="row top" style="margin-top:8px"><button class="b small" id="pp-pask-std" type="button">Add standard content checklist</button></div>
 <div class="list" id="pp-pask-list" style="margin-top:12px"></div><div class="msg" id="pp-pmsg" role="status"></div></div>
 </div>
 <div class="stack">
@@ -3219,7 +3222,7 @@ function renderPortal(c){
 }
 $("cp-pmsg").oninput=function(){$("cp-pmsg").dataset.dirty="1"};
 $("cp-pmsg-save").onclick=function(){var c=cl(curId);if(!c)return;save("clients",c.id,upd(c,{portalMessage:$("cp-pmsg").value.trim()})).then(function(){delete $("cp-pmsg").dataset.dirty;say("cp-pmsg-m","Saved.")}).catch(function(e){say("cp-pmsg-m",(e&&e.message)||"Could not save.",1)})};
-function pdata(p){var o=p.portal||{};return{note:o.note||"",asks:(o.asks||[]).slice(),updates:(o.updates||[]).slice()}}
+function pdata(p){var o=p.portal||{};return{note:o.note||"",preview:o.preview||"",asks:(o.asks||[]).slice(),updates:(o.updates||[]).slice()}}
 function savePortal(p,mod,msg){var o=pdata(p);mod(o);return saveProj(p,{portal:o},msg)}
 function renderProjPortal(p){
  var box=$("pp-portal");
@@ -3229,7 +3232,9 @@ function renderProjPortal(p){
  if(!kind.options.length)AKINDS.forEach(function(k){kind.appendChild(el("option",{value:k,text:k}))});
  var tn=$("pp-pnote");
  if(tn.dataset.pid!==p.id||(document.activeElement!==tn&&!tn.dataset.dirty)){tn.value=o.note;tn.dataset.pid=p.id;delete tn.dataset.dirty}
- [tn,$("pp-pupd"),$("pp-pask"),kind].forEach(function(x){x.disabled=!canE});
+ var pv=$("pp-ppreview");if(pv.dataset.pid!==p.id||(document.activeElement!==pv&&!pv.dataset.dirty)){pv.value=o.preview;pv.dataset.pid=p.id;delete pv.dataset.dirty}
+ [tn,pv,$("pp-pupd"),$("pp-pask"),kind].forEach(function(x){x.disabled=!canE});
+ [$("pp-ppreview-save"),$("pp-pask-std")].forEach(function(x){x.hidden=!canE});
  [$("pp-pnote-save"),$("pp-pupd-add"),$("pp-pask-add")].forEach(function(x){x.hidden=!canE});
  var ul=$("pp-pupd-list");ul.textContent="";
  o.updates.slice().sort(function(a,b){return String(b.at).localeCompare(String(a.at))}).forEach(function(u){
@@ -3249,6 +3254,10 @@ function renderProjPortal(p){
  portalBlock($("pp-portal-link"),p.clientId,p.id);
 }
 $("pp-pnote").oninput=function(){$("pp-pnote").dataset.dirty="1"};
+$("pp-ppreview").oninput=function(){$("pp-ppreview").dataset.dirty="1"};
+$("pp-ppreview-save").onclick=function(){var p=cproj();if(!p)return;var v=$("pp-ppreview").value.trim();if(v&&!/^https:\/\/[^\s]+$/i.test(v)){toast("The preview link must start with https://");return}savePortal(p,function(o){o.preview=v},"updated the website preview link on").then(function(){delete $("pp-ppreview").dataset.dirty;toast(v?"Preview link saved.":"Preview link removed.")})};
+var STDCHECK=[["Logo","Logo"],["Brand colours and fonts","Brand colours and fonts"],["Photos of your business or products","Photos and images"],["Text for the Home page","Website text and content"],["Text for the About page","Website text and content"],["Services or products list with prices","Website text and content"],["Contact details and opening hours","Website text and content"],["Social media links","Other"],["Any documents or price lists to include","Documents from the client"]];
+$("pp-pask-std").onclick=function(){var p=cproj();if(!p)return;savePortal(p,function(o){STDCHECK.forEach(function(r,i){if(!o.asks.some(function(a){return a.label===r[0]}))o.asks.push({id:"a"+Date.now().toString(36)+i,label:r[0],kind:r[1]})})},"added the content checklist to").then(function(){toast("Content checklist added.")})};
 $("pp-pnote-save").onclick=function(){var p=cproj();if(!p)return;savePortal(p,function(o){o.note=$("pp-pnote").value.trim()},"updated the client message on").then(function(){delete $("pp-pnote").dataset.dirty;toast("Saved.")})};
 $("pp-pupd-add").onclick=function(){var p=cproj(),t=$("pp-pupd").value.trim();if(!p||!t)return;savePortal(p,function(o){o.updates.unshift({id:"u"+Date.now().toString(36),at:new Date().toISOString(),text:t})},"posted a client update on").then(function(){$("pp-pupd").value="";toast("Update posted.")})};
 $("pp-pask-add").onclick=function(){var p=cproj(),t=$("pp-pask").value.trim();if(!p||!t)return;savePortal(p,function(o){o.asks.push({id:"a"+Date.now().toString(36),label:t,kind:$("pp-pask-kind").value})},"added a client request on").then(function(){$("pp-pask").value=""})};
