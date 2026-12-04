@@ -77,6 +77,13 @@ The Marketing tab tracks campaigns (channel, status, budget, spent, leads, clien
 ### QR codes
 Every active portal link (client or project) shows a QR code that is generated in the browser, with no external service. "Download QR" saves a 1000px PNG you can print or send. The code is removed when the link is turned off and changes when you replace the link.
 
+### Portal layout, preview link and content checklist
+The client portal has a side menu (Overview, Website preview, Content checklist, Send files) and a "Hi [first name]" bar at the top. On a phone the menu becomes a row at the top.
+
+- **Website preview**: on a project page, paste the preview address (must start with https://) under "Website preview link" and press Save link. The client sees the link, an Open preview button and a QR code they can scan with a phone.
+- **Content checklist**: it is the list of requests on the project. Press "Add standard content checklist" to add the usual items (logo, colours and fonts, photos, page text, contact details and so on). An item ticks itself when the client uploads a file for it.
+- Database: the `portal_view` function now also returns the preview link. It is already applied to your live Supabase project. A copy is in `sql/portal_view.sql` for a brand-new database.
+
 ### Project portals
 Each project can have its own private portal link too (open the project, then "Client portal"). A project link shows only that project and sends uploads to it. The client-wide link on the client page still shows all of the client's projects. Links are separate, so you can turn one off without touching the other. Deleting a project removes its link.
 
