@@ -200,6 +200,12 @@ a.btn.primary:hover{background:#4096ff;border-color:#4096ff}
 .pvd.desk .pvcam{display:block;left:50%;top:0;width:14%;min-width:60px;height:12px;margin-left:-7%;background:#0b0b0d;border-radius:0 0 8px 8px}
 .pvb{height:0;opacity:0;width:0;background:linear-gradient(#e3e4e8,#b4b6bc);border-radius:0 0 18px 18px;position:relative;margin-top:2px;transition:height .5s cubic-bezier(.65,0,.35,1),opacity .3s,width .5s cubic-bezier(.65,0,.35,1);box-shadow:0 12px 24px rgba(0,0,0,.18)}
 .pvb::after{content:"";position:absolute;left:50%;top:0;width:16%;height:5px;margin-left:-8%;background:#9fa1a7;border-radius:0 0 8px 8px}
+.pvx.pvfull{position:fixed;inset:0;z-index:200;margin:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--panel);display:flex;flex-direction:column}
+.pvx.pvfull .pvs{flex:1;min-height:0;align-items:center;border-radius:12px;padding:16px}
+.pvx.pvfull .pvn{display:none}
+.pvx.pvfull .pvh{margin-bottom:12px}
+.pvr{display:flex;align-items:center;gap:8px}
+body.pvlock{overflow:hidden}
 .pvn{font-size:12px;color:var(--muted);margin:8px 0 0;text-align:center}
 /* UI kit (kt-): shared by the dashboard, the client portal and the campaign page. Uses the host page's colour tokens. */
 :root{--kt-pri:var(--ant,var(--accent,#1677ff));--kt-priH:var(--ant-h,#4096ff);--kt-priBg:var(--ant-bg,#e6f4ff);--kt-priBd:var(--ant-bd,#91caff);--kt-bdr:var(--ant-bdr,#d9d9d9);--kt-hov:var(--ant-fill,rgba(0,0,0,.04));--kt-sh:0 6px 16px rgba(0,0,0,.12);--kt-p:var(--p,Poppins,system-ui,sans-serif);--kt-s:var(--s,Inter,system-ui,sans-serif)}
@@ -1879,7 +1885,7 @@ function asksBlock(){
  return box;
 }
 function pvFrame(p){
- var cur=innerWidth<760?"mobile":"desktop";
+ var cur=innerWidth<760?"mobile":"desktop",full=false,root;
  var seg=el("div"),stage=el("div",{class:"pvs"}),dv=el("div",{class:"pvd ld"}),sc=el("div",{class:"pvc"}),base=el("div",{class:"pvb"}),wrap=el("div",{class:"pvw"});
  var fr=el("iframe",{title:"Preview of "+p.name,src:p.preview,loading:"lazy",referrerpolicy:"no-referrer",sandbox:"allow-scripts allow-same-origin allow-forms allow-popups"});
  sc.appendChild(fr);sc.appendChild(el("div",{class:"pvl",text:"Loading preview"}));
@@ -1891,11 +1897,12 @@ function pvFrame(p){
  var DEV={mobile:{c:"mob",w:393,bz:8,asp:852/393},tablet:{c:"tab",w:834,bz:12,asp:1194/834},desktop:{c:"desk",w:1512,bz:10,asp:982/1512}};
  function fit(){
   if(stage.clientWidth<=0)return;
-  var d=DEV[cur],avail=Math.max(160,stage.clientWidth-32),maxH=Math.min(760,Math.round(innerHeight*.78));
+  var d=DEV[cur],avail=Math.max(160,stage.clientWidth-32),maxH=full?Math.max(200,stage.clientHeight-32):Math.min(760,Math.round(innerHeight*.78));
+  if(cur==="desktop")maxH-=16;
   var iw=Math.min(d.w,avail-2*d.bz-8);
   var ih=Math.round(iw*d.asp);
   if(ih>maxH-2*d.bz){ih=maxH-2*d.bz;iw=Math.round(ih/d.asp)}
-  if(cur==="desktop"){iw=Math.min(d.w,Math.floor((avail-2*d.bz)/1.1));ih=Math.round(iw*d.asp)}
+  if(cur==="desktop"){iw=Math.min(d.w,Math.floor((avail-2*d.bz)/1.1));ih=Math.round(iw*d.asp);if(full&&ih>maxH-2*d.bz){ih=maxH-2*d.bz;iw=Math.round(ih/d.asp)}}
   var k=iw/d.w;
   dv.className="pvd "+d.c+(dv.classList.contains("ld")?" ld":"");
   dv.style.cssText="width:"+iw+"px;height:"+ih+"px;padding:"+(cur==="desktop"?Math.round(d.bz*1.3):d.bz)+"px "+d.bz+"px "+d.bz+"px;--rd:"+(cur==="mobile"?Math.round(iw*.15):cur==="tablet"?Math.round(iw*.045+14):16)+"px;--iw:"+Math.round(iw*.27)+"px;--ih:"+Math.round(iw*.075)+"px;--rt:"+Math.round(iw*.01)+"px;--rb:0px;--rh:"+ih+"px";
@@ -1904,10 +1911,20 @@ function pvFrame(p){
   if(cur==="desktop"){base.style.width=(iw+2*d.bz+Math.round(iw*.08))+"px";base.style.height="13px";base.style.opacity="1"}else{base.style.width="0";base.style.height="0";base.style.opacity="0"}
  }
  function draw(){KT.seg(seg,[["mobile","iPhone"],["tablet","iPad"],["desktop","MacBook"]].map(function(x){return{v:x[0],label:x[1],icon:I[x[0]]}}),cur,function(v){cur=v;draw();fit()},{label:"Preview device"})}
+ var fb=el("button",{type:"button",class:"kt-ib","data-tip":"Full screen"});
+ var EXP='<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',COL='<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>';
+ function icon(){fb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(full?COL:EXP)+"</svg>";var l=full?"Exit full screen":"Full screen";fb.setAttribute("aria-label",l);fb.setAttribute("data-tip",l);fb.setAttribute("aria-pressed",full?"true":"false")}
+ function setFull(on){if(on===full)return;full=on;root.classList.toggle("pvfull",on);document.body.classList.toggle("pvlock",on);icon();
+  if(on){if(root.requestFullscreen)root.requestFullscreen().catch(function(){})}else if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){});
+  setTimeout(fit,30);setTimeout(fit,250)}
+ fb.onclick=function(){setFull(!full)};icon();
+ document.addEventListener("fullscreenchange",function(){if(full&&!document.fullscreenElement)setFull(false)});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&full)setFull(false)});
  draw();
  if(window.ResizeObserver)new ResizeObserver(fit).observe(stage);else window.addEventListener("resize",fit);
  setTimeout(fit,0);
- return el("div",{class:"pvx"},[el("div",{class:"pvh"},[el("h3",{style:"margin:0",text:"Live preview"}),seg]),stage,el("p",{class:"pvn",text:"If the preview stays blank, use Open preview below to see it in a new tab."})]);
+ root=el("div",{class:"pvx"},[el("div",{class:"pvh"},[el("h3",{style:"margin:0",text:"Live preview"}),el("div",{class:"pvr"},[seg,fb])]),stage,el("p",{class:"pvn",text:"If the preview stays blank, use Open preview below to see it in a new tab."})]);
+ return root;
 }
 function previewBlock(){
  var box=el("div",{class:"panel"});box.appendChild(el("h2",{text:"Website preview"}));
