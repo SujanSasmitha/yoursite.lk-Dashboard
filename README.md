@@ -95,3 +95,6 @@ The Analytics tab shows revenue, spend and profit for this month, the last 3 mon
 - **Spend** comes from expenses you add on the Analytics tab: hosting, tools, contractors, ads and so on, with an optional project.
 - **Access:** only the super admin sees the tab and the expense records. The database enforces this, so other roles cannot read or write expenses even by calling the API. Project values and payment ticks remain visible to the roles that already see projects.
 - The tab is hidden on phone-sized screens, like the Team tab.
+
+## UI kit, dark mode and animations
+All three pages share one small kit (no libraries). Each page has a theme switch (Light / System / Dark) and an Animations switch; both are remembered in the browser. The dashboard gained: count-up stats, a notification bell fed by "Needs attention", jump-to-client search, a Cards/Table clients view with sorting, paging, row menu and a quick-view drawer, service chips, date-picker popups on every date field, form hints, Analytics donut and profit line chart, and a collapsible sidebar. The portal gained a step tracker, a progress ring on the checklist, a Common questions section and a loading skeleton. The campaign page gained dark mode, scroll-in motion and a smooth FAQ. Not used: the board, bulk-select table and drag-and-drop pieces of the kit, which do not fit these pages.
