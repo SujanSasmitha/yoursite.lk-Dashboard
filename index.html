@@ -644,7 +644,6 @@ input::placeholder,textarea::placeholder{color:var(--ant-tx3)}
 .kt-side button.link.so{margin-left:auto;padding:0 8px;font-size:12px;height:32px}
 .kt-disp{position:fixed;z-index:60;width:210px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:var(--kt-sh);padding:12px;display:flex;flex-direction:column;gap:12px}.kt-disp[hidden]{display:none}
 .kt-disp .kt-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--ant-tx2)}
-#toasts{top:auto!important;bottom:16px!important;left:50%!important;transform:translateX(-50%)!important}
 .panel{box-shadow:none}.panel{padding:20px}.panel h2{font-size:15px;margin-bottom:12px}
 .panel .empty,#att-panel .empty{text-align:left;font-size:13px;padding:0}
 .sub{font-size:13px}.ph{margin-bottom:20px}
@@ -732,6 +731,20 @@ details.fold>summary:after{content:"Show";font-size:13px;color:var(--ant-tx3)}de
 .kt-pr{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}.kt-pr:first-of-type{border-top:0}
 .kt-pf{display:flex;flex-direction:column;gap:12px}.kt-pf .f{display:flex;flex-direction:column;gap:4px;font-size:13px}.kt-pf .f span{color:var(--ant-tx2)}
 @media(max-width:900px){.kt-ps{grid-template-columns:repeat(2,1fr)}}
+
+/* toast stack */
+#toasts{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(16px + env(safe-area-inset-bottom,0px))!important;transform:translateX(-50%)!important;width:min(420px,calc(100vw - 32px))!important;display:block!important;pointer-events:none;z-index:300;height:0}
+#toasts .ct{position:absolute;left:0;right:0;bottom:0;width:auto;max-width:none;pointer-events:auto;animation:none;
+ transform-origin:50% 100%;transform:translateY(calc(var(--i,0)*-10px)) scale(calc(1 - var(--i,0)*.05));opacity:calc(1 - var(--i,0)*.22);z-index:calc(20 - var(--i,0));
+ transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .3s ease}
+#toasts .ct.pre{transform:translateY(28px) scale(.92);opacity:0}
+#toasts .ct.out{transform:translateY(24px) scale(.94);opacity:0;pointer-events:none;transition:transform .3s ease-in,opacity .25s ease-in}
+#toasts.open .ct:not(.out){transform:translateY(calc(var(--off,0px)*-1)) scale(1);opacity:1}
+#toasts .ct:not(:nth-last-child(-n+3)){visibility:visible}
+#toasts .ct{box-shadow:var(--ant-pop,0 6px 16px rgba(0,0,0,.12))}
+@media(max-width:900px){#toasts{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}}
+:root[data-motion=off] #toasts .ct,:root[data-motion=off] #toasts .ct.pre{transition:none}
+@media (prefers-reduced-motion:reduce){#toasts .ct{transition:none}}
 #kt-view{margin-left:auto}#kt-svcchips{margin:-4px 0 12px}
 #kt-jump{max-width:190px}
 </style>
@@ -2623,15 +2636,26 @@ var calY=new Date().getFullYear(),calM=new Date().getMonth(),calSel="";
 function say(id,t,err){var m=$(id);m.textContent=t;m.className="msg"+(err?" err":"")}
 var ICONS={ok:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="m6.5 10.2 2.3 2.3 4.7-4.9"/></svg>',
  err:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 6v5M10 13.8v.1"/></svg>'};
+function toastLayout(box){
+ var ns=[].slice.call(box.children).filter(function(n){return !n.__out}),off=0,i;
+ for(i=ns.length-1;i>=0;i--){var n=ns[i],k=ns.length-1-i;n.style.setProperty("--i",k);n.style.setProperty("--off",off+"px");off+=n.offsetHeight+8}
+ box.style.height=(ns.length?ns[ns.length-1].offsetHeight:0)+"px";
+}
 function toast(t,kind){
  var bad=kind?kind==="err":/could not|can not|cannot|does not|not allow|view-only|failed|wrong|unavailable|too large|refused|try again/i.test(t);
  var box=$("toasts"),ic=el("span",{class:"ic"});ic.innerHTML=bad?ICONS.err:ICONS.ok;
- var x=el("button",{class:"x",type:"button","aria-label":"Dismiss",text:"×"}),n=el("div",{class:"ct "+(bad?"err":"ok")},[ic,el("div",{class:"tx",text:t}),x]),tm;
- function kill(){clearTimeout(tm);if(n.parentNode)n.parentNode.removeChild(n)}
- function arm(){clearTimeout(tm);tm=setTimeout(kill,bad?6500:3500)}
- x.onclick=kill;n.onmouseenter=function(){clearTimeout(tm)};n.onmouseleave=arm;
- while(box.children.length>=4)box.removeChild(box.firstChild);
- box.appendChild(n);arm();
+ var x=el("button",{class:"x",type:"button","aria-label":"Dismiss",text:"×"}),n=el("div",{class:"ct pre "+(bad?"err":"ok")},[ic,el("div",{class:"tx",text:t}),x]);
+ function kill(){clearTimeout(n.__tm);if(n.__out)return;n.__out=true;n.classList.add("out");toastLayout(box);setTimeout(function(){if(n.parentNode)n.parentNode.removeChild(n);toastLayout(box)},320)}
+ function arm(){clearTimeout(n.__tm);n.__tm=setTimeout(kill,bad?6500:3500)}
+ n.__arm=arm;n.__kill=kill;
+ x.onclick=kill;
+ n.onmouseenter=function(){clearTimeout(box.__lv);box.classList.add("open");[].forEach.call(box.children,function(c){clearTimeout(c.__tm)})};
+ n.onmouseleave=function(){clearTimeout(box.__lv);box.__lv=setTimeout(function(){box.classList.remove("open");[].forEach.call(box.children,function(c){if(c.__arm&&!c.__out)c.__arm()})},120)};
+ var live=[].filter.call(box.children,function(c){return !c.__out});
+ while(live.length>=5){var o=live.shift();o.__kill()}
+ box.appendChild(n);toastLayout(box);
+ requestAnimationFrame(function(){requestAnimationFrame(function(){n.classList.remove("pre")})});
+ if(!box.classList.contains("open"))arm();
 }
 /* dialogs: native <dialog> gives focus trap, Escape and a backdrop */
 function dialog(o){
