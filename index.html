@@ -709,6 +709,29 @@ details.fold>summary:after{content:"Show";font-size:13px;color:var(--ant-tx3)}de
  #kt-view{margin-left:0}
  .bar{flex-wrap:wrap}.bar input[type=search]{flex:1 1 100%;max-width:none}
 }
+
+.kt-prof{display:flex;flex-direction:column;gap:16px}
+.kt-ph{display:flex;gap:12px;align-items:center}.kt-ph .n{font:600 16px var(--p);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kt-ps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kt-ps div{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:2px}
+.kt-ps b{font:600 20px var(--p)}.kt-ps span{font-size:11px;color:var(--ant-tx3)}.kt-ps .bad b{color:var(--bad)}
+.kt-pc h3,.kt-pf h3{font:600 14px var(--p);margin:0 0 10px}
+.kt-pc{border:1px solid var(--line);border-radius:8px;padding:14px}
+.kt-heatw{overflow-x:auto;padding-bottom:4px}
+.kt-hm{display:grid;grid-auto-flow:column;grid-auto-columns:11px;gap:3px;font-size:10px;color:var(--ant-tx3);margin-bottom:4px;height:12px;white-space:nowrap;width:max-content}
+.kt-hm span{overflow:visible}
+.kt-heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,11px);grid-auto-columns:11px;gap:3px;width:max-content}
+.kt-heat i,.kt-hl i{display:block;width:11px;height:11px;border-radius:2px;background:var(--soft2)}
+.kt-heat i.x{background:none}
+.kt-heat i.l1,.kt-hl i.l1{background:color-mix(in srgb,var(--accent) 28%,var(--panel))}
+.kt-heat i.l2,.kt-hl i.l2{background:color-mix(in srgb,var(--accent) 52%,var(--panel))}
+.kt-heat i.l3,.kt-hl i.l3{background:color-mix(in srgb,var(--accent) 76%,var(--panel))}
+.kt-heat i.l4,.kt-hl i.l4{background:var(--accent)}
+.kt-heat i:not(.x):hover{outline:1px solid var(--ant-tx2);outline-offset:1px}
+.kt-hl{display:flex;gap:3px;align-items:center;justify-content:flex-end;font-size:11px;color:var(--ant-tx3);margin-top:8px}.kt-hl span{margin:0 4px}
+.kt-pr{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}.kt-pr:first-of-type{border-top:0}
+.kt-pf{display:flex;flex-direction:column;gap:12px}.kt-pf .f{display:flex;flex-direction:column;gap:4px;font-size:13px}.kt-pf .f span{color:var(--ant-tx2)}
+@media(max-width:900px){.kt-ps{grid-template-columns:repeat(2,1fr)}}
 #kt-view{margin-left:auto}#kt-svcchips{margin:-4px 0 12px}
 #kt-jump{max-width:190px}
 </style>
@@ -2793,7 +2816,7 @@ function renderTeam(){
  var tl=$("team-log");tl.textContent="";if(!S.audit.length)tl.appendChild(el("div",{class:"empty",text:"Nothing yet. Changes made by the team show up here."}));logRows(12).forEach(function(r){tl.appendChild(r)});
  var mc=$("me-card");mc.textContent="";
  if(me){
-  mc.appendChild(el("div",{class:"mrow"},[av(me,"lg"),el("div",{class:"mi"},[el("div",{class:"n"},[me.name,el("span",{class:"pill r-"+me.role,text:roleLabel(me.role)})]),me.email?el("div",{class:"m",text:me.email}):null,el("div",{class:"hint",text:roleHint(me.role)}),el("div",{class:"hint",text:canVault()?"You can open the confidential vault.":"You can not open the confidential vault."})])]));
+  mc.appendChild(el("div",{class:"mrow"},[av(me,"lg"),el("div",{class:"mi"},[el("div",{class:"n"},[me.name,el("span",{class:"pill r-"+me.role,text:roleLabel(me.role)})]),me.email?el("div",{class:"m",text:me.email}):null,el("div",{class:"hint",text:roleHint(me.role)}),el("div",{class:"mctl"},[btn("View my profile","small",function(){ktMemberDrawer(me)})]),el("div",{class:"hint",text:canVault()?"You can open the confidential vault.":"You can not open the confidential vault."})])]));
   if(me.role==="super_admin"){
    var pv=el("select",{id:"prev","aria-label":"Preview the dashboard as another role",style:"max-width:240px"});pv.appendChild(el("option",{value:"",text:"Preview as: myself"}));
    ROLES.forEach(function(r){if(r[0]!=="super_admin")pv.appendChild(el("option",{value:r[0],text:"Preview as: "+r[1]}))});pv.value=TM.preview;
@@ -2821,6 +2844,68 @@ function renderTeam(){
  tb.appendChild(body);var w=el("div",{class:"tscroll"},[tb]);pb.appendChild(w);
  pb.appendChild(el("div",{class:"hint",style:"margin-top:8px",text:"Admins always have vault access. For anyone else, an admin switches it on per person. These rules are enforced by the database, not only by this screen."}));
 }
+
+/* team member profile drawer */
+function ktActivity(id){
+ var map={},tot=0,last="";
+ function add(d){if(!d)return;var k=String(d).slice(0,10);if(!/^\d{4}-\d\d-\d\d$/.test(k))return;map[k]=(map[k]||0)+1;tot++;if(k>last)last=k}
+ S.audit.forEach(function(x){if(x.by===id)add(x.at)});
+ S.acts.forEach(function(x){if(x.by===id)add(x.at)});
+ S.assets.forEach(function(x){if(x.by===id)add(x.at)});
+ S.tasks.forEach(function(x){if(x.by===id)add(x.created||x.at)});
+ return{map:map,total:tot,last:last};
+}
+function ktHeat(host,map){
+ var W=24,end=new Date();end.setHours(0,0,0,0);var dow=(end.getDay()+6)%7;var start=new Date(end.getTime()-((W-1)*7+dow)*864e5);
+ var wrap=el("div",{class:"kt-heatw"}),ml=el("div",{class:"kt-hm"}),g=el("div",{class:"kt-heat",role:"img","aria-label":"Activity over the last "+W+" weeks"});
+ var prevM=-1,vals=Object.keys(map).map(function(k){return map[k]}),mx=Math.max.apply(0,vals.concat([1]));
+ for(var w=0;w<W;w++){var d0=new Date(start.getTime()+w*7*864e5),m=d0.getMonth();ml.appendChild(el("span",{text:m!==prevM?MON[m].slice(0,3):""}));prevM=m;
+  for(var r=0;r<7;r++){var d=new Date(start.getTime()+(w*7+r)*864e5);if(d>end){g.appendChild(el("i",{class:"x"}));continue}
+   var k=fmt(d),n=map[k]||0,lv=!n?0:Math.min(4,1+Math.floor((n-1)/Math.max(1,mx/4)));
+   g.appendChild(el("i",{class:"l"+lv,"data-tip":(n?n+(n===1?" action":" actions"):"No activity")+" on "+d.getDate()+" "+MON[d.getMonth()].slice(0,3)+" "+d.getFullYear()}))}}
+ wrap.appendChild(ml);wrap.appendChild(g);host.appendChild(wrap);
+ host.appendChild(el("div",{class:"kt-hl"},[el("span",{text:"Less"}),el("i",{class:"l0"}),el("i",{class:"l1"}),el("i",{class:"l2"}),el("i",{class:"l3"}),el("i",{class:"l4"}),el("span",{text:"More"})]));
+}
+function ktMemberDrawer(m){
+ var sa=TM.me&&TM.me.role==="super_admin"&&!TM.preview,admin=isAdmin()&&!TM.preview,self=m.id===myId();
+ var adm=m.role==="admin"||m.role==="super_admin";
+ var canName=!!(TM.me&&!m.local||m.local&&m.id!=="owner")&&((self&&TM.cloud)||(admin&&(sa||m.role!=="super_admin")));
+ var canAccess=admin&&!self&&(sa||m.role!=="super_admin")&&!(m.local&&m.id==="owner");
+ var a=ktActivity(m.id),body=el("div",{class:"kt-prof"});
+ var projs=S.projects.filter(function(p){return p.assignee===m.id||(p.team||[]).indexOf(m.id)>-1}),open=S.tasks.filter(function(k){return !k.done&&k.assignee===m.id}),t=today();
+ var late=open.filter(function(k){return k.due&&k.due<t}).length;
+ body.appendChild(el("div",{class:"kt-ph"},[av(m,"lg"),el("div",{},[el("div",{class:"n"},[m.name,el("span",{class:"pill r-"+m.role,text:roleLabel(m.role)})]),m.email?el("div",{class:"m",text:m.email}):null,m.status==="invited"?el("div",{class:"hint",text:"Invited. Waiting for them to sign up."}):m.status==="disabled"?el("div",{class:"hint",text:"Access is off."}):null])]));
+ var st=el("div",{class:"kt-ps"});
+ [[projs.length,"Projects"],[open.length,"Open follow-ups"],[late,"Overdue"],[a.total,"Actions"]].forEach(function(x){st.appendChild(el("div",{class:x[1]==="Overdue"&&x[0]?"bad":""},[el("b",{text:String(x[0])}),el("span",{text:x[1]})]))});body.appendChild(st);
+ var ch=el("div",{class:"kt-pc"});ch.appendChild(el("h3",{text:"Activity, last 24 weeks"}));ktHeat(ch,a.map);
+ ch.appendChild(el("div",{class:"hint",text:a.total?"Last action: "+a.last+". Counts notes, follow-ups, uploads and logged changes.":"Nothing recorded yet. Notes, follow-ups, uploads and changes by this person will show up here."}));body.appendChild(ch);
+ if(projs.length){var pl=el("div",{class:"kt-pc"});pl.appendChild(el("h3",{text:"Projects"}));projs.slice(0,6).forEach(function(p){pl.appendChild(el("div",{class:"kt-pr"},[el("span",{text:p.name||"Project"}),el("span",{class:"hint",text:p.stage||""})]))});body.appendChild(pl)}
+ var f=el("form",{class:"kt-pf",novalidate:""});f.appendChild(el("h3",{text:"Edit info"}));
+ var nm=el("input",{type:"text",id:"kt-pn",value:m.name,maxlength:"60","aria-label":"Name"});nm.disabled=!canName;
+ f.appendChild(el("label",{class:"f"},[el("span",{text:"Name"}),nm]));
+ f.appendChild(el("label",{class:"f"},[el("span",{text:"Email"}),el("input",{type:"text",value:m.email||"",disabled:"","aria-label":"Email"}),el("small",{class:"hint",text:"Email is their sign-in, so it can't be changed here."})]));
+ var rs=el("select",{id:"kt-pr","aria-label":"Role"});ROLES.forEach(function(r){if(r[0]==="super_admin"&&!sa&&m.role!=="super_admin")return;var o=el("option",{value:r[0],text:r[1]});if(r[0]===m.role)o.selected=true;rs.appendChild(o)});rs.disabled=!canAccess;
+ f.appendChild(el("label",{class:"f"},[el("span",{text:"Role"}),rs]));
+ var vc=el("input",{type:"checkbox",id:"kt-pv"});vc.checked=!!m.vault_access||adm;vc.disabled=!canAccess||adm;
+ f.appendChild(el("label",{class:"chk"},[vc,"Vault access"]));
+ var off=m.status==="disabled",ac=el("input",{type:"checkbox",id:"kt-pa"});ac.checked=!off;ac.disabled=!canAccess;
+ f.appendChild(el("label",{class:"chk"},[ac,"Can sign in"]));
+ var msg=el("div",{class:"hint",role:"status",id:"kt-pm"});f.appendChild(msg);
+ var can_=canName||canAccess;
+ var sv=btn("Save changes","primary",null);sv.type="submit";sv.hidden=!can_;f.appendChild(sv);
+ if(!can_)f.appendChild(el("div",{class:"hint",text:m.local&&m.id==="owner"?"This is the owner account.":"Only an admin can edit other people."}));
+ f.onsubmit=function(e){e.preventDefault();var p={},logs=[],nn=nm.value.trim();
+  if(canName&&nn&&nn!==m.name){p.name=nn;logs.push("renamed "+m.name+" to "+nn)}
+  if(canAccess){if(rs.value!==m.role){p.role=rs.value;logs.push("changed "+m.name+" to "+roleLabel(rs.value).toLowerCase())}
+   if(!adm&&rs.value!=="admin"&&rs.value!=="super_admin"&&vc.checked!==!!m.vault_access){p.vault=vc.checked;logs.push((vc.checked?"gave vault access to ":"took vault access from ")+m.name)}
+   if(ac.checked===off){p.status=ac.checked?"active":"disabled";logs.push((ac.checked?"turned access on for ":"turned access off for ")+m.name)}}
+  if(!Object.keys(p).length){msg.textContent="Nothing changed.";return}
+  sv.disabled=true;
+  doTeam(tapi().update(m.id,p),logs.join(", "),"Saved.").then(function(){dr.close();refreshMembers();renderAll()});
+ };
+ body.appendChild(f);
+ var dr=KT.drawer({title:"Team member",body:body,actions:[]});
+}
 function memberCard(m,admin,sa){
  var self=m.id===myId(),canEdit=admin&&!self&&(sa||m.role!=="super_admin");
  var adm=m.role==="admin"||m.role==="super_admin";
@@ -2828,6 +2913,7 @@ function memberCard(m,admin,sa){
   m.status==="invited"?el("span",{class:"pill warn",text:"Invited"}):m.status==="disabled"?el("span",{class:"pill bad",text:"Access off"}):null,
   (m.vault_access&&!adm)?el("span",{class:"pill ok",text:"Vault"}):null,self?el("span",{class:"pill",text:"You"}):null]);
  var info=[top,m.email?el("div",{class:"m",text:m.email}):null];
+ var vp=btn("View profile","small",function(){ktMemberDrawer(m)});
  if(m.status==="invited")info.push(el("div",{class:"hint",text:"Waiting for them to sign up with this email."}));
  if(canEdit){
   var rs=el("select",{class:"mini","aria-label":"Role for "+m.name});
@@ -2835,14 +2921,16 @@ function memberCard(m,admin,sa){
   rs.onchange=function(){doTeam(tapi().update(m.id,{role:rs.value}),"changed "+m.name+" to "+roleLabel(rs.value).toLowerCase(),"Role changed.")};
   var vc=el("input",{type:"checkbox","aria-label":"Vault access for "+m.name});vc.checked=!!m.vault_access||adm;vc.disabled=adm;
   vc.onchange=function(){doTeam(tapi().update(m.id,{vault:vc.checked}),(vc.checked?"gave vault access to ":"took vault access from ")+m.name,"Saved.")};
-  var ctl=[rs,el("label",{class:"chk"},[vc,"Vault access"])];
+  var ctl=[vp,rs,el("label",{class:"chk"},[vc,"Vault access"])];
   var off=m.status==="disabled";
   ctl.push(btn(off?"Turn access on":"Turn access off","small",function(){doTeam(tapi().update(m.id,{status:off?"active":"disabled"}),(off?"turned access on for ":"turned access off for ")+m.name,"Saved.")}));
   var rm=btn("Remove","small");armDelete(rm,function(){doTeam(tapi().remove(m.id),"removed "+m.name+" from the team","Removed.")},"Remove "+m.name+" from the team? They lose access straight away.","Remove this person?","Remove");ctl.push(rm);
   if(m.status==="invited"&&TM.cloud)ctl.push(btn("Copy invite message","small",function(){copyText(inviteText(m))}));
   info.push(el("div",{class:"mctl"},ctl));
  }
- return el("div",{class:"item"},[el("div",{class:"mrow"},[av(m,"lg"),el("div",{class:"mi"},info)])]);
+ if(!canEdit)info.push(el("div",{class:"mctl"},[vp]));
+ var ic=el("div",{class:"item"},[el("div",{class:"mrow"},[av(m,"lg"),el("div",{class:"mi"},info)])]);
+ return ic;
 }
 function applyPerms(){
  var r=effRole(),vw=r==="viewer";
