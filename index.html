@@ -658,6 +658,35 @@ details.fold>summary h2{margin:0}
 details.fold>summary:after{content:"Show";font-size:13px;color:var(--ant-tx3)}details.fold[open]>summary:after{content:"Hide"}
 #signout2{display:none}
 @media(min-width:901px){body.kt-col .navgrp{display:none}body.kt-col .kt-side{flex-direction:column}body.kt-col .kt-side .so{display:none}}
+
+/* mobile */
+.kt-more,.kt-sheet{display:none}
+@media(max-width:900px){
+ .navgrp{display:none}
+ .kt-more{display:flex}
+ .nav svg{width:22px;height:22px}
+ .side .nav{height:auto;font-size:11px;padding:6px 2px}
+ .kt-sheet:not([hidden]){display:flex;flex-wrap:wrap;gap:4px;position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--kt-sh);padding:8px;z-index:30;max-height:70dvh;overflow:auto;animation:kt-pop .18s ease-out}
+ .kt-sheet .nav{display:flex!important;flex:1 1 30%;font-size:12px;padding:10px 4px;height:auto;flex-direction:column;gap:4px}
+ .kt-sheet .nav[hidden]{display:none!important}
+ .kt-sheet #cmd-btn{flex:1 1 100%;flex-direction:row;justify-content:flex-start;gap:8px;font-size:14px}.kt-sheet #cmd-btn .kbd{display:none}
+ .kt-sheet .activebox{display:flex;flex:1 1 100%;order:8}
+ .kt-sheet .me{display:flex!important;flex:1 1 100%;order:9}
+ .kt-sheet .kt-side{display:flex;flex:1 1 100%;order:10;margin:0}.kt-sheet .kt-side button.link.so{display:inline-flex;align-items:center}
+ .kt-sheet .nav[data-tab=team],.kt-sheet .nav[data-tab=analytics]{display:flex!important}
+ .kt-sheet .nav[data-tab=analytics][hidden]{display:none!important}
+ .kt-colbtn{display:none}
+ .kt-disp{bottom:140px!important;left:16px!important}
+ main{padding:16px}
+ .ph{flex-direction:column;align-items:stretch}.ph .row{width:100%}.ph .b.primary{flex:1}
+ .stats{grid-template-columns:1fr 1fr}
+ .stat .v{font-size:20px}
+ .panel{padding:16px}
+ .kt-tw{overflow-x:auto}
+ .kt-drawer{width:100vw}
+ #kt-view{margin-left:0}
+ .bar{flex-wrap:wrap}.bar input[type=search]{flex:1 1 100%;max-width:none}
+}
 #kt-view{margin-left:auto}#kt-svcchips{margin:-4px 0 12px}
 #kt-jump{max-width:190px}
 </style>
@@ -818,7 +847,9 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 <div class="navgrp">Manage</div>
 <button class="nav" data-tab="analytics" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</button>
 <button class="nav" data-tab="team" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8.2-8 9-4.8-.8-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Team</button>
+<button class="nav kt-more" id="kt-more" type="button" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</button>
 <div class="grow"></div>
+<div class="kt-sheet" id="kt-sheet" hidden></div>
 <div class="activebox">Active for documents<b id="activename">None yet</b></div>
 <button class="me" id="mebox" type="button" aria-label="Your access and the team"><span class="av" id="me-av"></span><span class="t"><b id="me-name">You</b><span id="me-role"></span></span></button>
 <button class="link so" id="signout" type="button" hidden>Sign out</button>
@@ -3829,6 +3860,21 @@ KT.initTheme("yoursite-theme");KT.tips();
   var tb=document.createElement("div");tb.id="kt-ctable";tb.hidden=true;$("list").parentNode.insertBefore(tb,$("list").nextSibling);drawView()}
  /* analytics extras */
  var sv=$("an-svc");if(sv){var d=document.createElement("div");d.id="kt-donut";d.style.marginBottom="12px";sv.parentNode.insertBefore(d,sv)}
+})();
+
+(function(){
+ var side=document.querySelector(".side"),sheet=$("kt-sheet"),more=$("kt-more"),mq=window.matchMedia("(max-width:900px)");
+ var moved=["cmd-btn"],tabs=["outreach","marketing","messages","analytics","team"],nodes=[],homes=[];
+ function pick(){var a=[];moved.forEach(function(i){var n=$(i);if(n)a.push(n)});tabs.forEach(function(t){var n=side.querySelector('.nav[data-tab="'+t+'"]');if(n)a.push(n)});return a}
+ function toSheet(){nodes=pick().concat([document.querySelector(".kt-side"),document.querySelector(".activebox"),document.querySelector(".me")]).filter(Boolean);homes=nodes.map(function(n){return{p:n.parentNode,n:n.nextSibling}});nodes.forEach(function(n){sheet.appendChild(n)})}
+ function toSide(){nodes.forEach(function(n,i){var h=homes[i];if(h.n&&h.n.parentNode===h.p)h.p.insertBefore(n,h.n);else h.p.appendChild(n)});nodes=[];homes=[];close()}
+ function close(){side.classList.remove("more-open");sheet.hidden=true;more.setAttribute("aria-expanded","false")}
+ function sync(){if(mq.matches){if(!nodes.length)toSheet()}else if(nodes.length)toSide()}
+ more.onclick=function(e){e.stopPropagation();var o=sheet.hidden;sheet.hidden=!o;side.classList.toggle("more-open",o);more.setAttribute("aria-expanded",o?"true":"false")};
+ sheet.addEventListener("click",function(e){if(e.target.closest(".nav,.so"))close()});
+ document.addEventListener("mousedown",function(e){if(!sheet.hidden&&!sheet.contains(e.target)&&!more.contains(e.target)&&!e.target.closest(".kt-disp"))close()});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
+ (mq.addEventListener?mq.addEventListener("change",sync):mq.addListener(sync));sync();
 })();
 function drawView(){
  KT.seg($("kt-view"),[{v:"list",label:"Cards"},{v:"table",label:"Table"}],ktView,function(v){ktView=v;try{localStorage.setItem("yoursite-clients-view",v)}catch(e){}drawView();renderClients()},{label:"Clients layout"});
