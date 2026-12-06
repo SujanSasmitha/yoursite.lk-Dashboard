@@ -413,6 +413,17 @@ dialog.cdlg::backdrop{background:rgba(0,0,0,.45);backdrop-filter:none}
 }
 /* page flow: even rhythm, divided sub-sections, tidy empty states */
 .panel h2{margin:0 0 16px}
+.ppt{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--ant-line);margin:0 0 16px}
+.ppt::-webkit-scrollbar{display:none}
+.ppt button{flex:none;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:9px 12px;font:inherit;font-size:13px;font-weight:500;color:var(--muted,#667);cursor:pointer;display:inline-flex;gap:6px;align-items:center;white-space:nowrap;transition:color .15s,border-color .2s}
+.ppt button:hover{color:inherit}
+.ppt button[aria-selected=true]{color:inherit;border-bottom-color:var(--ant-primary,#1677ff);font-weight:600}
+.ppt button:focus-visible{outline:2px solid var(--ant-primary,#1677ff);outline-offset:-2px;border-radius:4px}
+.ppt .ct{font-size:11px;min-width:18px;padding:0 6px;border-radius:9px;background:rgba(127,127,127,.18);line-height:18px;text-align:center}
+.ppt .ct:empty{display:none}
+.ppt .ct.hot{background:#faad14;color:#000}
+.pps>h3:first-child{margin-top:0;padding-top:0;border-top:0}
+
 .panel h3{margin:24px 0 12px;padding-top:16px;border-top:1px solid var(--ant-line)}
 .panel h2+h3,.panel>h3:first-child,.panel form>h3:first-child{margin-top:0}
 .panel h2+h3,.panel>h3:first-child{border-top:0;padding-top:0}
@@ -1167,22 +1178,28 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 </form></div>
 <div class="panel" id="pp-portal" hidden><h2>Shared with the client</h2>
 <p class="hint" style="margin:0 0 12px">Each project has its own private portal link. The client sees this project's progress, your message, updates and requests, and can upload files to it. Internal notes stay private.</p>
-<div id="pp-portal-link" style="margin-bottom:16px"></div>
+<div id="pp-portal-link" style="margin-bottom:14px"></div>
+<div class="ppt" role="tablist" aria-label="Client portal sections"><button type="button" role="tab" id="ppt-link" data-t="link" aria-controls="pps-link">Preview<span class="ct" id="ppc-link"></span></button><button type="button" role="tab" id="ppt-msg" data-t="msg" aria-controls="pps-msg">Message<span class="ct" id="ppc-msg"></span></button><button type="button" role="tab" id="ppt-upd" data-t="upd" aria-controls="pps-upd">Updates<span class="ct" id="ppc-upd"></span></button><button type="button" role="tab" id="ppt-fb" data-t="fb" aria-controls="pps-fb">Feedback<span class="ct" id="ppc-fb"></span></button><button type="button" role="tab" id="ppt-ask" data-t="ask" aria-controls="pps-ask">Requests<span class="ct" id="ppc-ask"></span></button></div>
+<div class="pps" id="pps-link" role="tabpanel" aria-labelledby="ppt-link">
 <label for="pp-ppreview">Website preview link</label>
 <div class="row" style="margin-bottom:16px"><input id="pp-ppreview" type="text" inputmode="url" placeholder="https://your-preview-site.example" style="flex:1;min-width:200px"><button class="b small primary" id="pp-ppreview-save" type="button">Save link</button></div>
+</div><div class="pps" id="pps-msg" role="tabpanel" aria-labelledby="ppt-msg" hidden>
 <label for="pp-pnote">Message about this project</label>
 <textarea id="pp-pnote" placeholder="For example: we are waiting for your logo before the design starts"></textarea>
 <div class="row top"><button class="b small primary" id="pp-pnote-save" type="button">Save message</button></div>
+</div><div class="pps" id="pps-upd" role="tabpanel" aria-labelledby="ppt-upd" hidden>
 <h3>Progress updates</h3>
 <textarea id="pp-pupd" aria-label="New progress update" placeholder="For example: homepage design is ready for your review"></textarea>
 <div class="row top"><button class="b small primary" id="pp-pupd-add" type="button">Post update</button></div>
 <div class="list" id="pp-pupd-list" style="margin-top:12px"></div>
+</div><div class="pps" id="pps-fb" role="tabpanel" aria-labelledby="ppt-fb" hidden>
 <h3 id="pp-pfb-h">Client feedback on the preview</h3>
 <div class="list" id="pp-pfb-list" style="margin-bottom:16px"></div>
+</div><div class="pps" id="pps-ask" role="tabpanel" aria-labelledby="ppt-ask" hidden>
 <h3>What we need from the client</h3>
 <div class="row"><input id="pp-pask" aria-label="What is needed" placeholder="For example: company logo" style="flex:1;min-width:160px"><select id="pp-pask-kind" aria-label="File type" style="width:auto"></select><button class="b small primary" id="pp-pask-add" type="button">Add</button></div>
 <div class="row top" style="margin-top:8px"><button class="b small" id="pp-pask-std" type="button">Add standard content checklist</button></div>
-<div class="list" id="pp-pask-list" style="margin-top:12px"></div><div class="msg" id="pp-pmsg" role="status"></div></div>
+<div class="list" id="pp-pask-list" style="margin-top:12px"></div><div class="msg" id="pp-pmsg" role="status"></div></div></div>
 </div>
 <div class="stack">
 <div class="panel"><h2>Details</h2><dl class="kv" id="pp-details"></dl></div>
@@ -3812,6 +3829,15 @@ function renderProjPortal(p){
  });
  if(!o.asks.length)al.appendChild(el("div",{class:"empty",text:"Nothing requested yet. Add what you need, like the logo or the page text."}));
  portalBlock($("pp-portal-link"),p.clientId,p.id);
+ var PPT=window.PPT=window.PPT||["link","msg","upd","fb","ask"];
+ function ppSet(t,anim){PPT.forEach(function(k){var on=k===t;$("ppt-"+k).setAttribute("aria-selected",on);$("ppt-"+k).tabIndex=on?0:-1;var pn=$("pps-"+k);if(pn.hidden===on){pn.hidden=!on;if(on&&anim&&window.KT&&KT.tabIn)KT.tabIn(pn)}});PPT.cur=t}
+ var pend=o.feedback.filter(function(f){return f.kind!=="approve"&&f.status!=="done"}).length,waits=o.asks.filter(function(a){return !S.assets.some(function(f){return f.askId===a.id})}).length;
+ function ct(k,n,hot){var c=$("ppc-"+k);c.textContent=n?String(n):"";c.className="ct"+(hot?" hot":"")}
+ ct("upd",o.updates.length);ct("fb",pend||o.feedback.length,pend);ct("ask",o.asks.length?(waits||o.asks.length):0,waits);ct("msg",o.note?1:0);
+ if(PPT.pid!==p.id){PPT.pid=p.id;ppSet(pend?"fb":"link")}else ppSet(PPT.cur||"link");
+ if(!PPT.on){PPT.on=1;var tl=document.querySelector(".ppt");
+  tl.addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(b)ppSet(b.dataset.t,1)});
+  tl.addEventListener("keydown",function(e){var i=PPT.indexOf(PPT.cur),d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;e.preventDefault();var k=PPT[(i+d+PPT.length)%PPT.length];ppSet(k,1);$("ppt-"+k).focus()})}
 }
 $("pp-pnote").oninput=function(){$("pp-pnote").dataset.dirty="1"};
 $("pp-ppreview").oninput=function(){$("pp-ppreview").dataset.dirty="1"};
