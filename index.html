@@ -910,6 +910,17 @@ button:disabled,button.b:disabled{white-space:nowrap}
 #as-form{max-width:none}
 #as-form>h3{margin:18px 0 8px;font-size:14px}
 #as-form>h3:first-of-type{margin-top:4px}
+
+.pgt{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--ant-line);margin:0 0 16px}
+.pgt::-webkit-scrollbar{display:none}
+.pgt button{flex:none;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:10px 14px;font:inherit;font-size:14px;font-weight:500;color:var(--muted,#667);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pgt button:hover{color:inherit}
+.pgt button[aria-selected=true]{color:inherit;border-bottom-color:var(--ant-primary,#1677ff);font-weight:600}
+.pgt button:focus-visible{outline:2px solid var(--ant-primary,#1677ff);outline-offset:-2px;border-radius:4px}
+.pgt .ct{font-size:11px;min-width:18px;padding:0 6px;border-radius:9px;background:rgba(127,127,127,.18);line-height:18px;text-align:center}
+.pgt .ct:empty{display:none}
+.pgt .ct.hot{background:#faad14;color:#000}
+.pgs[hidden]{display:none}
 </style>
 
 </head>
@@ -1072,12 +1083,12 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 <div class="grow"></div>
 <div class="kt-sheet" id="kt-sheet" hidden></div>
 <div class="activebox">Active for documents<b id="activename">None yet</b></div>
-<button class="me" id="mebox" type="button" aria-label="Your access and the team"><span class="av" id="me-av"></span><span class="t"><b id="me-name">You</b><span id="me-role"></span></span></button>
+<button class="me" id="mebox" type="button" aria-label="Open your profile"><span class="av" id="me-av"></span><span class="t"><b id="me-name">You</b><span id="me-role"></span></span></button>
 <button class="link so" id="signout" type="button" hidden>Sign out</button>
 </aside>
 
 <main>
-<div class="mtop"><div class="logo"><svg viewBox="0 0 91 91" aria-hidden="true"><rect width="91" height="91" fill="#0D81FC"/><path d="M42.48 64.0482L30 76.8862V18.7623L68.8113 59.1104H51.2571L58.1142 75.0522L48.5142 79.5667L42.48 64.0482Z" fill="#F9FAFB"/><rect x="30" y="11" width="19.4057" height="19.4057" fill="#F9FAFB"/></svg></div><b>yoursite.lk</b><button class="avbtn" id="me-btn2" type="button" aria-label="Your access and the team"><span class="av" id="me-av2"></span></button></div>
+<div class="mtop"><div class="logo"><svg viewBox="0 0 91 91" aria-hidden="true"><rect width="91" height="91" fill="#0D81FC"/><path d="M42.48 64.0482L30 76.8862V18.7623L68.8113 59.1104H51.2571L58.1142 75.0522L48.5142 79.5667L42.48 64.0482Z" fill="#F9FAFB"/><rect x="30" y="11" width="19.4057" height="19.4057" fill="#F9FAFB"/></svg></div><b>yoursite.lk</b><button class="avbtn" id="me-btn2" type="button" aria-label="Open your profile"><span class="av" id="me-av2"></span></button></div>
 <div class="banner" id="nodb" hidden>Saving is unavailable in this view. Open the dashboard in claude.ai to use your data.</div>
 <div class="banner" id="ro" hidden>You have view-only access. You can look around, but not change anything. Ask an admin if you need more.</div>
 
@@ -1292,7 +1303,22 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 <section id="t-project" hidden>
 <p><button class="link" id="pback" type="button">← All projects</button></p>
 <div class="panel" id="pp-head" style="margin-bottom:16px"></div>
-<div class="two wide">
+<div class="pgt" id="pg-tabs" role="tablist" aria-label="Project sections"><button type="button" role="tab" id="pgt-ov" data-g="ov" aria-controls="pgs-ov">Overview<span class="ct" id="pgc-ov"></span></button><button type="button" role="tab" id="pgt-as" data-g="as" aria-controls="pgs-as">Assets library<span class="ct" id="pgc-as"></span></button><button type="button" role="tab" id="pgt-pay" data-g="pay" aria-controls="pgs-pay">Payments<span class="ct" id="pgc-pay"></span></button><button type="button" role="tab" id="pgt-fb" data-g="fb" aria-controls="pgs-fb">Feedback<span class="ct" id="pgc-fb"></span></button><button type="button" role="tab" id="pgt-cl" data-g="cl" aria-controls="pgs-cl">Client portal<span class="ct" id="pgc-cl"></span></button></div>
+<div class="pgs" id="pgs-ov" role="tabpanel" aria-labelledby="pgt-ov">
+<div class="two">
+<div class="stack">
+<div class="panel"><h2>Details</h2><dl class="kv" id="pp-details"></dl></div>
+
+</div>
+<div class="stack">
+<div class="panel"><h2>Project notes</h2>
+<textarea id="pp-notes" aria-label="Project notes" placeholder="Anything the team should know about this build: decisions, links, what is left"></textarea>
+<div class="row top"><button class="b small primary" id="pp-notes-save" type="button">Save notes</button></div><div class="msg" id="pp-msg" role="status"></div></div>
+
+</div>
+</div>
+</div>
+<div class="pgs" id="pgs-as" role="tabpanel" aria-labelledby="pgt-as" hidden>
 <div class="stack">
 <div class="panel" id="assets"><div class="ashd"><div><h2>Website assets</h2><p class="hint">Everything needed to build the site: logo, brand colours, photos and the text for each page. Files are private to your team.</p></div><button class="b primary" id="as-open" type="button">Add files or link</button></div>
 <div class="asum" id="as-sum"><span class="pr" id="as-pr"></span><div class="bar2"><i id="as-bar"></i></div><div class="chips" id="as-need"></div></div>
@@ -1315,37 +1341,7 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 <div class="row top"><button class="b primary" type="submit">Add link</button><button class="b" type="button" id="as-done">Done</button></div>
 <div class="msg" id="as-msg" role="status"></div>
 </form>
-<div class="panel" id="pp-portal" hidden><h2>Shared with the client</h2>
-<p class="hint" style="margin:0 0 12px">Each project has its own private portal link. The client sees this project's progress, your message, updates and requests, and can upload files to it. Internal notes stay private.</p>
-<div id="pp-portal-link" style="margin-bottom:14px"></div>
-<div class="ppt" role="tablist" aria-label="Client portal sections"><button type="button" role="tab" id="ppt-link" data-t="link" aria-controls="pps-link">Preview<span class="ct" id="ppc-link"></span></button><button type="button" role="tab" id="ppt-msg" data-t="msg" aria-controls="pps-msg">Message<span class="ct" id="ppc-msg"></span></button><button type="button" role="tab" id="ppt-upd" data-t="upd" aria-controls="pps-upd">Updates<span class="ct" id="ppc-upd"></span></button><button type="button" role="tab" id="ppt-fb" data-t="fb" aria-controls="pps-fb">Feedback<span class="ct" id="ppc-fb"></span></button><button type="button" role="tab" id="ppt-ask" data-t="ask" aria-controls="pps-ask">Requests<span class="ct" id="ppc-ask"></span></button></div>
-<div class="pps" id="pps-link" role="tabpanel" aria-labelledby="ppt-link">
-<label for="pp-ppreview">Website preview link</label>
-<div class="row" style="margin-bottom:16px"><input id="pp-ppreview" type="text" inputmode="url" placeholder="https://your-preview-site.example" style="flex:1;min-width:200px"><button class="b small primary" id="pp-ppreview-save" type="button">Save link</button></div>
-</div><div class="pps" id="pps-msg" role="tabpanel" aria-labelledby="ppt-msg" hidden>
-<label for="pp-pnote">Message about this project</label>
-<textarea id="pp-pnote" placeholder="For example: we are waiting for your logo before the design starts"></textarea>
-<div class="row top"><button class="b small primary" id="pp-pnote-save" type="button">Save message</button></div>
-</div><div class="pps" id="pps-upd" role="tabpanel" aria-labelledby="ppt-upd" hidden>
-<h3>Progress updates</h3>
-<textarea id="pp-pupd" aria-label="New progress update" placeholder="For example: homepage design is ready for your review"></textarea>
-<div class="row top"><button class="b small primary" id="pp-pupd-add" type="button">Post update</button></div>
-<div class="list" id="pp-pupd-list" style="margin-top:12px"></div>
-</div><div class="pps" id="pps-fb" role="tabpanel" aria-labelledby="ppt-fb" hidden>
-<h3 id="pp-pfb-h">Client feedback on the preview</h3>
-<div class="list" id="pp-pfb-list" style="margin-bottom:16px"></div>
-</div><div class="pps" id="pps-ask" role="tabpanel" aria-labelledby="ppt-ask" hidden>
-<h3>What we need from the client</h3>
-<div class="row"><input id="pp-pask" aria-label="What is needed" placeholder="For example: company logo" style="flex:1;min-width:160px"><select id="pp-pask-kind" aria-label="File type" style="width:auto"></select><button class="b small primary" id="pp-pask-add" type="button">Add</button></div>
-<div class="row top" style="margin-top:8px"><button class="b small" id="pp-pask-std" type="button">Add standard content checklist</button></div>
-<div class="list" id="pp-pask-list" style="margin-top:12px"></div><div class="msg" id="pp-pmsg" role="status"></div></div></div>
-</div>
-<div class="stack">
-<div class="panel"><h2>Details</h2><dl class="kv" id="pp-details"></dl></div>
-<div class="panel"><h2>Payments</h2><div class="list" id="pp-pay"></div></div>
-<div class="panel"><h2>Project notes</h2>
-<textarea id="pp-notes" aria-label="Project notes" placeholder="Anything the team should know about this build: decisions, links, what is left"></textarea>
-<div class="row top"><button class="b small primary" id="pp-notes-save" type="button">Save notes</button></div><div class="msg" id="pp-msg" role="status"></div></div>
+
 <div class="panel" id="vault" hidden>
 <h2>Confidential access and handover</h2>
 <p class="hint" style="margin:0 0 12px">Domain, hosting and website logins for this project are encrypted in your browser with your vault passphrase before they are saved. Nobody else can read them, including Claude. The passphrase is never stored, so keep it safe: it cannot be recovered. Only people with vault access see this panel; share the passphrase with them yourself.</p>
@@ -1376,6 +1372,40 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 <h3>Handover checklist</h3>
 <div class="list" id="v-hand"></div>
 </div>
+</div>
+</div>
+<div class="pgs" id="pgs-pay" role="tabpanel" aria-labelledby="pgt-pay" hidden>
+<div class="stack">
+<div class="panel"><h2>Payments</h2><div class="list" id="pp-pay"></div></div>
+
+</div>
+</div>
+<div class="pgs" id="pgs-fb" role="tabpanel" aria-labelledby="pgt-fb" hidden>
+<div class="stack"><div class="panel"><h2>Client feedback</h2><p class="hint" style="margin:0 0 12px">What the client said about the website preview. Mark requests done once they are handled.</p><div class="list" id="pp-pfb-list"></div></div></div>
+</div>
+<div class="pgs" id="pgs-cl" role="tabpanel" aria-labelledby="pgt-cl" hidden>
+<div class="stack">
+<div class="panel" id="pp-portal" hidden><h2>Shared with the client</h2>
+<p class="hint" style="margin:0 0 12px">Each project has its own private portal link. The client sees this project's progress, your message, updates and requests, and can upload files to it. Internal notes stay private.</p>
+<div id="pp-portal-link" style="margin-bottom:14px"></div>
+<div class="ppt" role="tablist" aria-label="Client portal sections"><button type="button" role="tab" id="ppt-link" data-t="link" aria-controls="pps-link">Preview<span class="ct" id="ppc-link"></span></button><button type="button" role="tab" id="ppt-msg" data-t="msg" aria-controls="pps-msg">Message<span class="ct" id="ppc-msg"></span></button><button type="button" role="tab" id="ppt-upd" data-t="upd" aria-controls="pps-upd">Updates<span class="ct" id="ppc-upd"></span></button><button type="button" role="tab" id="ppt-ask" data-t="ask" aria-controls="pps-ask">Requests<span class="ct" id="ppc-ask"></span></button></div>
+<div class="pps" id="pps-link" role="tabpanel" aria-labelledby="ppt-link">
+<label for="pp-ppreview">Website preview link</label>
+<div class="row" style="margin-bottom:16px"><input id="pp-ppreview" type="text" inputmode="url" placeholder="https://your-preview-site.example" style="flex:1;min-width:200px"><button class="b small primary" id="pp-ppreview-save" type="button">Save link</button></div>
+</div><div class="pps" id="pps-msg" role="tabpanel" aria-labelledby="ppt-msg" hidden>
+<label for="pp-pnote">Message about this project</label>
+<textarea id="pp-pnote" placeholder="For example: we are waiting for your logo before the design starts"></textarea>
+<div class="row top"><button class="b small primary" id="pp-pnote-save" type="button">Save message</button></div>
+</div><div class="pps" id="pps-upd" role="tabpanel" aria-labelledby="ppt-upd" hidden>
+<h3>Progress updates</h3>
+<textarea id="pp-pupd" aria-label="New progress update" placeholder="For example: homepage design is ready for your review"></textarea>
+<div class="row top"><button class="b small primary" id="pp-pupd-add" type="button">Post update</button></div>
+<div class="list" id="pp-pupd-list" style="margin-top:12px"></div>
+</div><div class="pps" id="pps-ask" role="tabpanel" aria-labelledby="ppt-ask" hidden>
+<h3>What we need from the client</h3>
+<div class="row"><input id="pp-pask" aria-label="What is needed" placeholder="For example: company logo" style="flex:1;min-width:160px"><select id="pp-pask-kind" aria-label="File type" style="width:auto"></select><button class="b small primary" id="pp-pask-add" type="button">Add</button></div>
+<div class="row top" style="margin-top:8px"><button class="b small" id="pp-pask-std" type="button">Add standard content checklist</button></div>
+<div class="list" id="pp-pask-list" style="margin-top:12px"></div><div class="msg" id="pp-pmsg" role="status"></div></div></div>
 </div>
 </div>
 </section>
@@ -3204,8 +3234,9 @@ function applyPerms(){
  $("signout").hidden=!TM.cloud;$("signout2").hidden=!TM.cloud;
  if(!canVault()&&vkey)lockVault();
 }
-$("mebox").onclick=function(){show("team")};
-$("me-btn2").onclick=function(){show("team")};
+function openMe(){if(TM.me&&typeof ktMemberDrawer==="function")ktMemberDrawer(TM.me);else show("team")}
+$("mebox").onclick=openMe;
+$("me-btn2").onclick=openMe;
 function doSignOut(){if(window.TEAMAPI)window.TEAMAPI.signOut()}
 $("signout").onclick=doSignOut;$("signout2").onclick=doSignOut;
 $("inv-open").onclick=function(){$("inv").hidden=false;$("inv-name").focus();say("inv-msg","")};
@@ -3701,6 +3732,7 @@ function renderProjectPage(){
  var p=cproj(),head=$("pp-head");head.textContent="";
  ["pp-details","pp-pay"].forEach(function(i){$(i).textContent=""});
  if(!p){head.appendChild(el("div",{class:"empty",text:db&&S.projects.length?"This project was not found. It may have been deleted.":"Loading project…"}));$("assets").hidden=true;$("vault").hidden=true;$("pp-portal").hidden=true;return}
+ if(PG.pid!==p.id){PG.pid=p.id;pgSet("ov")}else pgSet(PG.cur||"ov");
  $("assets").hidden=false;
  var c=cl(p.clientId),o=owed(p),canEdit=can("projects","update");
  var del=btn("Delete","small");armDelete(del,function(){deleteProject(p)},"Delete “"+p.name+"”? Its uploaded files and vault details are deleted too. This cannot be undone.","Delete this project?");
@@ -4036,6 +4068,12 @@ $("cp-pmsg").oninput=function(){$("cp-pmsg").dataset.dirty="1"};
 $("cp-pmsg-save").onclick=function(){var c=cl(curId);if(!c)return;save("clients",c.id,upd(c,{portalMessage:$("cp-pmsg").value.trim()})).then(function(){delete $("cp-pmsg").dataset.dirty;say("cp-pmsg-m","Saved.")}).catch(function(e){say("cp-pmsg-m",(e&&e.message)||"Could not save.",1)})};
 function pdata(p){var o=p.portal||{};return{note:o.note||"",preview:o.preview||"",asks:(o.asks||[]).slice(),updates:(o.updates||[]).slice(),feedback:(o.feedback||[]).slice()}}
 function savePortal(p,mod,msg){var o=pdata(p);mod(o);return saveProj(p,{portal:o},msg)}
+var PG=["ov","as","pay","fb","cl"];
+function pgSet(t,anim){PG.forEach(function(k){var on=k===t,b=$("pgt-"+k),pn=$("pgs-"+k);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;if(pn.hidden===on){pn.hidden=!on;if(on&&anim&&window.KT&&KT.tabIn)KT.tabIn(pn)}});PG.cur=t}
+function pgct(k,n,hot){var c=$("pgc-"+k);if(!c)return;c.textContent=n?String(n):"";c.className="ct"+(hot?" hot":"")}
+(function(){var tl=$("pg-tabs");
+ tl.addEventListener("click",function(e){var b=e.target.closest("button[data-g]");if(b)pgSet(b.dataset.g,1)});
+ tl.addEventListener("keydown",function(e){var i=PG.indexOf(PG.cur),d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;e.preventDefault();var k=PG[(i+d+PG.length)%PG.length];pgSet(k,1);$("pgt-"+k).focus()})})();
 function renderProjPortal(p){
  var box=$("pp-portal");
  if(!window.PORTALAPI||!db){box.hidden=true;return}
@@ -4074,12 +4112,12 @@ function renderProjPortal(p){
  });
  if(!o.asks.length)al.appendChild(el("div",{class:"empty",text:"Nothing requested yet. Add what you need, like the logo or the page text."}));
  portalBlock($("pp-portal-link"),p.clientId,p.id);
- var PPT=window.PPT=window.PPT||["link","msg","upd","fb","ask"];
+ var PPT=window.PPT=window.PPT||["link","msg","upd","ask"];
  function ppSet(t,anim){PPT.forEach(function(k){var on=k===t;$("ppt-"+k).setAttribute("aria-selected",on);$("ppt-"+k).tabIndex=on?0:-1;var pn=$("pps-"+k);if(pn.hidden===on){pn.hidden=!on;if(on&&anim&&window.KT&&KT.tabIn)KT.tabIn(pn)}});PPT.cur=t}
  var pend=o.feedback.filter(function(f){return f.kind!=="approve"&&f.status!=="done"}).length,waits=o.asks.filter(function(a){return !S.assets.some(function(f){return f.askId===a.id})}).length;
  function ct(k,n,hot){var c=$("ppc-"+k);c.textContent=n?String(n):"";c.className="ct"+(hot?" hot":"")}
- ct("upd",o.updates.length);ct("fb",pend||o.feedback.length,pend);ct("ask",o.asks.length?(waits||o.asks.length):0,waits);ct("msg",o.note?1:0);
- if(PPT.pid!==p.id){PPT.pid=p.id;ppSet(pend?"fb":"link")}else ppSet(PPT.cur||"link");
+ ct("upd",o.updates.length);pgct("fb",pend||o.feedback.length,pend);ct("ask",o.asks.length?(waits||o.asks.length):0,waits);ct("msg",o.note?1:0);
+ if(PPT.pid!==p.id){PPT.pid=p.id;ppSet("link")}else ppSet(PPT.cur||"link");
  if(!PPT.on){PPT.on=1;var tl=document.querySelector(".ppt");
   tl.addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(b)ppSet(b.dataset.t,1)});
   tl.addEventListener("keydown",function(e){var i=PPT.indexOf(PPT.cur),d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;e.preventDefault();var k=PPT[(i+d+PPT.length)%PPT.length];ppSet(k,1);$("ppt-"+k).focus()})}
