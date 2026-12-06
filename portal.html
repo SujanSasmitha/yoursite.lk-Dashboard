@@ -210,6 +210,8 @@ body.pvlock{overflow:hidden}
 .tr-act .skip:hover{color:var(--text,inherit);text-decoration:underline}
 .tr-act button.nx,.tr-act button.bk{min-height:40px;padding:0 16px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer}
 .tr-act .nx{background:var(--kt-pri,#1677ff);border:1px solid var(--kt-pri,#1677ff);color:#fff}
+.tr-card .never{display:block;margin:6px auto 0;background:none;border:0;font:inherit;font-size:12px;color:var(--muted);cursor:pointer;padding:6px 8px;min-height:32px}
+.tr-card .never:hover{color:inherit;text-decoration:underline}
 .tr-act .bk{background:transparent;border:1px solid var(--line);color:inherit}
 @media(max-width:640px){.tr-card{left:12px!important;right:12px;width:auto;max-width:none}}
 /* UI kit (kt-): shared by the dashboard, the client portal and the campaign page. Uses the host page's colour tokens. */
@@ -2047,12 +2049,14 @@ function navBtn(i){return document.querySelectorAll("#nav button")[i]||null}
 var tourOn=false;
 function tget(){try{return localStorage.getItem("yslk-tour")}catch(e){return null}}
 function tset(){try{localStorage.setItem("yslk-tour","1")}catch(e){}}
+function tsess(){try{sessionStorage.setItem("yslk-tour","1")}catch(e){}}
+function tseen(){try{return sessionStorage.getItem("yslk-tour")}catch(e){return null}}
 function tour(start){
  if(tourOn||!data)return;tourOn=true;var i=start||0,keep=view;
  var ov=el("div",{class:"tr-ov",role:"dialog","aria-modal":"true","aria-label":"Portal tour"}),hole=el("div",{class:"tr-hole none"}),card=el("div",{class:"tr-card"});
- var n=el("div",{class:"n"}),h=el("h3"),p=el("p"),dots=el("div",{class:"tr-dots"}),skip=el("button",{type:"button",class:"skip",text:"Skip tour"}),bk=el("button",{type:"button",class:"bk",text:"Back"}),nx=el("button",{type:"button",class:"nx"});
+ var never=el("button",{type:"button",class:"never",text:"Don't show again"}),n=el("div",{class:"n"}),h=el("h3"),p=el("p"),dots=el("div",{class:"tr-dots"}),skip=el("button",{type:"button",class:"skip",text:"Skip tour"}),bk=el("button",{type:"button",class:"bk",text:"Back"}),nx=el("button",{type:"button",class:"nx"});
  TOUR.forEach(function(){dots.appendChild(el("i"))});
- card.appendChild(n);card.appendChild(h);card.appendChild(p);card.appendChild(dots);card.appendChild(el("div",{class:"tr-act"},[skip,bk,nx]));
+ card.appendChild(n);card.appendChild(h);card.appendChild(p);card.appendChild(dots);card.appendChild(el("div",{class:"tr-act"},[skip,bk,nx]));card.appendChild(never);
  ov.appendChild(hole);ov.appendChild(card);document.body.appendChild(ov);
  var tgt=null;
  function place(){
@@ -2072,19 +2076,19 @@ function tour(start){
    if(st.view&&view!==st.view)setView(st.view);
    n.textContent="Step "+(i+1)+" of "+TOUR.length;h.textContent=st.t;p.textContent=st.x;
    [].forEach.call(dots.children,function(d,k){d.classList.toggle("on",k===i)});
-   bk.style.display=i?"":"none";nx.textContent=i===TOUR.length-1?"Done":i===0?"Start tour":"Next";skip.style.display=i===TOUR.length-1?"none":"";
+   bk.style.display=i?"":"none";nx.textContent=i===TOUR.length-1?"Done":i===0?"Start tour":"Next";skip.style.display=never.style.display=i===TOUR.length-1?"none":"";
    tgt=st.sel?st.sel():null;if(tgt&&tgt.scrollIntoView)tgt.scrollIntoView({block:"center",behavior:"auto"});
    setTimeout(function(){place();card.classList.remove("sw");nx.focus()},60);
   },first?0:160);
  }
- function end(){tset();tourOn=false;removeEventListener("resize",place);document.removeEventListener("keydown",key,true);ov.remove();setView(keep)}
+ function end(perm){if(perm===true||i>=TOUR.length-1)tset();else tsess();tourOn=false;removeEventListener("resize",place);document.removeEventListener("keydown",key,true);ov.remove();setView(keep)}
  function go(d){var k=i+d;if(k<0)return;if(k>=TOUR.length){end();return}i=k;show()}
- function key(e){if(e.key==="Escape"){e.preventDefault();e.stopPropagation();end()}else if(e.key==="ArrowRight")go(1);else if(e.key==="ArrowLeft")go(-1);else if(e.key==="Tab"){var f=[skip,bk,nx].filter(function(b){return b.offsetParent});var a=document.activeElement,ix=f.indexOf(a);e.preventDefault();f[(ix+(e.shiftKey?-1:1)+f.length)%f.length].focus()}}
- skip.onclick=end;bk.onclick=function(){go(-1)};nx.onclick=function(){go(1)};
+ function key(e){if(e.key==="Escape"){e.preventDefault();e.stopPropagation();end(false)}else if(e.key==="ArrowRight")go(1);else if(e.key==="ArrowLeft")go(-1);else if(e.key==="Tab"){var f=[skip,bk,nx,never].filter(function(b){return b.offsetParent});var a=document.activeElement,ix=f.indexOf(a);e.preventDefault();f[(ix+(e.shiftKey?-1:1)+f.length)%f.length].focus()}}
+ skip.onclick=function(){end(false)};never.onclick=function(){end(true)};bk.onclick=function(){go(-1)};nx.onclick=function(){go(1)};
  addEventListener("resize",place);document.addEventListener("keydown",key,true);
  show(true);
 }
-function tourAuto(){if(!tget()&&!tourOn)setTimeout(function(){if(!tget())tour(0)},900)}
+function tourAuto(){if(!tget()&&!tseen()&&!tourOn)setTimeout(function(){if(!tget()&&!tseen())tour(0)},900)}
 ["tour-b","tour-b2"].forEach(function(id){var b=$(id);if(b)b.onclick=function(){tour(0)}});
 if(!token||!CONFIG.url||!CONFIG.key)invalid();else load();
 })();
