@@ -1177,6 +1177,8 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 <textarea id="pp-pupd" aria-label="New progress update" placeholder="For example: homepage design is ready for your review"></textarea>
 <div class="row top"><button class="b small primary" id="pp-pupd-add" type="button">Post update</button></div>
 <div class="list" id="pp-pupd-list" style="margin-top:12px"></div>
+<h3 id="pp-pfb-h">Client feedback on the preview</h3>
+<div class="list" id="pp-pfb-list" style="margin-bottom:16px"></div>
 <h3>What we need from the client</h3>
 <div class="row"><input id="pp-pask" aria-label="What is needed" placeholder="For example: company logo" style="flex:1;min-width:160px"><select id="pp-pask-kind" aria-label="File type" style="width:auto"></select><button class="b small primary" id="pp-pask-add" type="button">Add</button></div>
 <div class="row top" style="margin-top:8px"><button class="b small" id="pp-pask-std" type="button">Add standard content checklist</button></div>
@@ -2491,7 +2493,7 @@ KT.tabIn=function(n){if(!n||KT.reduced())return;n.classList.remove("kt-tabin");v
 KT.dragger=function(o){o=o||{};var inp=E("input",{type:"file","aria-hidden":"true",tabindex:"-1"});if(o.multiple!==false)inp.multiple=true;if(o.accept)inp.accept=o.accept;inp.style.display="none";
  var ic=E("div",{class:"ic","aria-hidden":"true"});ic.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>';
  var t=E("div",{class:"t"});t.innerHTML=o.title||"Drop files here or <b>choose files</b>";var h=E("div",{class:"h",text:o.hint||""});
- var z=E("div",{class:"kt-dz",tabindex:"0",role:"button","aria-label":o.label||"Choose files to upload"},[ic,t,o.hint?h:null,inp]);var d=0;
+ var z=E("div",{class:"kt-dz"+(o.art?" has-art":""),tabindex:"0",role:"button","aria-label":o.label||"Choose files to upload"},[o.art||null,o.art?null:ic,t,o.hint?h:null,inp]);var d=0;
  function go(f){f=[].slice.call(f);if(f.length&&o.onFiles)o.onFiles(f)}
  z.onclick=function(e){if(e.target!==inp)inp.click()};z.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();inp.click()}};
  inp.onchange=function(){go(inp.files);inp.value=""};
@@ -3065,6 +3067,7 @@ function renderDashboard(){
  if(!rows.length)nu.appendChild(el("div",{class:"empty",text:S.clients.length?"Every client has finished onboarding.":"No clients yet. Add one under Clients, or win one from Outreach."}));
  rows.slice(0,8).forEach(function(r){nu.appendChild(el("div",{class:"item"},[el("div",{class:"n"},[r.c.business||r.c.name,el("span",{class:"pill",text:r.p.done+" of "+r.p.total})]),el("div",{class:"m",text:"Next: "+r.p.next.t}),el("div",{class:"acts"},[btn("Open client","primary small",function(){openClient(r.c.id)})])]))});
  var at=[];
+ S.projects.forEach(function(p){var n=((p.portal||{}).feedback||[]).filter(function(f){return f.kind==="changes"&&f.status!=="done"}).length;if(n)at.push({go:function(){show("p-"+p.id)},bad:1,text:"Client asked for changes: "+p.name+" ("+cname(p.clientId)+", "+n+" open)"});var ap=((p.portal||{}).feedback||[]).filter(function(f){return f.kind==="approve"&&Date.now()-new Date(f.at).getTime()<6048e5}).length;if(ap&&!n)at.push({go:function(){show("p-"+p.id)},blue:1,text:"Client approved the preview: "+p.name+" ("+cname(p.clientId)+")"})});
  S.tasks.filter(function(k){return !k.done&&k.due&&k.due<t}).forEach(function(k){at.push({go:function(){openClient(k.clientId)},bad:1,text:"Overdue: "+k.title+" ("+cname(k.clientId)+", due "+k.due+")"})});
  S.prospects.filter(function(o){return o.nextDate&&o.nextDate<=t}).forEach(function(o){at.push({go:function(){show("outreach")},blue:1,text:"Time to reach out again: "+(o.business||o.name)+" ("+o.status+")"})});
  S.projects.forEach(function(p){var o=owed(p);if(o.dep)at.push({go:function(){show("p-"+p.id)},text:"Deposit not received: "+p.name+" ("+cname(p.clientId)+"), "+money(o.dep)});if(o.fin)at.push({go:function(){show("p-"+p.id)},text:"Final payment not received: "+p.name+" ("+cname(p.clientId)+"), "+money(o.fin)});
@@ -3224,7 +3227,7 @@ function renderBoard(){
   var ps=S.projects.filter(function(p){return p.stage===s&&pmatchP($("pfilter").value,p)}),col=el("div",{class:"col","data-stage":s},[el("h4",{},[el("span",{text:s}),el("span",{text:String(ps.length)})])]);
   if(!ps.length)col.appendChild(el("div",{class:"empty",style:"font-size:12px",text:"Drop a project here"}));
   ps.forEach(function(p){
-   var o=owed(p),flags=[];if(o.dep)flags.push(el("span",{class:"pill warn",text:"Deposit due"}));if(o.fin)flags.push(el("span",{class:"pill warn",text:"Final due"}));
+   var o=owed(p),flags=[];var fbn=((p.portal||{}).feedback||[]).filter(function(f){return f.kind==="changes"&&f.status!=="done"}).length;if(fbn)flags.push(el("span",{class:"pill warn",text:"Changes requested"}));else if(((p.portal||{}).feedback||[]).some(function(f){return f.kind==="approve"}))flags.push(el("span",{class:"pill ok",text:"Preview approved"}));if(o.dep)flags.push(el("span",{class:"pill warn",text:"Deposit due"}));if(o.fin)flags.push(el("span",{class:"pill warn",text:"Final due"}));
    var late=p.due&&p.due<today()&&STAGES.indexOf(p.stage)<7;
    var sel=el("select",{"aria-label":"Move project to stage"});STAGES.forEach(function(x){var op=el("option",{value:x,text:x});if(x===p.stage)op.selected=true;sel.appendChild(op)});
    sel.onchange=function(){var to=sel.value;save("projects",p.id,upd(p,{stage:to,updated:new Date().toISOString()})).then(function(){logAudit("moved project "+p.name+" to "+to)}).catch(function(e){sel.value=p.stage;toast((e&&e.message)||"Could not move that project.")})};
@@ -3769,7 +3772,7 @@ function renderPortal(c){
 }
 $("cp-pmsg").oninput=function(){$("cp-pmsg").dataset.dirty="1"};
 $("cp-pmsg-save").onclick=function(){var c=cl(curId);if(!c)return;save("clients",c.id,upd(c,{portalMessage:$("cp-pmsg").value.trim()})).then(function(){delete $("cp-pmsg").dataset.dirty;say("cp-pmsg-m","Saved.")}).catch(function(e){say("cp-pmsg-m",(e&&e.message)||"Could not save.",1)})};
-function pdata(p){var o=p.portal||{};return{note:o.note||"",preview:o.preview||"",asks:(o.asks||[]).slice(),updates:(o.updates||[]).slice()}}
+function pdata(p){var o=p.portal||{};return{note:o.note||"",preview:o.preview||"",asks:(o.asks||[]).slice(),updates:(o.updates||[]).slice(),feedback:(o.feedback||[]).slice()}}
 function savePortal(p,mod,msg){var o=pdata(p);mod(o);return saveProj(p,{portal:o},msg)}
 function renderProjPortal(p){
  var box=$("pp-portal");
@@ -3790,6 +3793,16 @@ function renderProjPortal(p){
   ul.appendChild(it);
  });
  if(!o.updates.length)ul.appendChild(el("div",{class:"empty",text:"No updates yet. Post one when something moves, like a design ready for review."}));
+ var fl=$("pp-pfb-list");fl.textContent="";
+ var fbs=o.feedback.slice().reverse(),DLB={mobile:"Mobile",tablet:"Tablet",desktop:"Desktop"};
+ fbs.forEach(function(f){
+  var ok=f.kind==="approve",pend=!ok&&f.status!=="done";
+  var it=el("div",{class:"item"},[el("div",{class:"n"},[ok?"Approved the preview":"Asked for changes",el("span",{class:"pill "+(ok?"ok":pend?"warn":""),text:ok?"Approved":pend?"New":"Done"}),f.device&&DLB[f.device]?el("span",{class:"pill",text:DLB[f.device]}):null]),el("div",{class:"m",text:new Date(f.at).toLocaleString([],{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})})]);
+  if(f.note)it.appendChild(el("div",{style:"white-space:pre-line;margin-top:6px;overflow-wrap:anywhere",text:f.note}));
+  if(canE&&!ok){var tg=btn(pend?"Mark done":"Reopen","small"+(pend?" primary":""));tg.onclick=function(){savePortal(p,function(x){x.feedback=x.feedback.map(function(y){return y.id===f.id?Object.assign({},y,{status:pend?"done":"new"}):y})},(pend?"marked client feedback done on":"reopened client feedback on")).then(function(){toast(pend?"Marked done. The client sees it as done.":"Reopened.")})};it.appendChild(el("div",{class:"acts"},[tg]))}
+  fl.appendChild(it);
+ });
+ if(!fbs.length)fl.appendChild(el("div",{class:"empty",text:"Nothing yet. When the client approves the preview or asks for changes, it shows up here."}));
  var al=$("pp-pask-list");al.textContent="";
  o.asks.forEach(function(a){
   var got=S.assets.filter(function(f){return f.askId===a.id}).length;
