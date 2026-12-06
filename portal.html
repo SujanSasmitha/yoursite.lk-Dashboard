@@ -214,6 +214,25 @@ body.pvlock{overflow:hidden}
 .tr-card .never:hover{color:inherit;text-decoration:underline}
 .tr-act .bk{background:transparent;border:1px solid var(--line);color:inherit}
 @media(max-width:640px){.tr-card{left:12px!important;right:12px;width:auto;max-width:none}}
+.fbx{margin:0 0 20px;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.fbx h3{margin:0 0 4px}
+.fbx .fb-sub{margin:0 0 14px;color:var(--muted);font-size:14px}
+.fbx .fb-act{display:flex;gap:8px;flex-wrap:wrap}
+.fbx .fb-act button{min-height:40px;padding:0 18px}
+.fbx .fb-form{margin-top:14px;display:grid;gap:10px;animation:kt-tab .3s cubic-bezier(.2,.8,.2,1)}
+.fbx .fb-form label{font-size:13px;color:var(--muted)}
+.fbx .fb-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fbx .fb-err{color:#cf1322;font-size:13px;min-height:0}
+.fbx .fb-ok{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--okbg,#f6ffed);color:var(--ok,#389e0d);font-size:14px;margin-bottom:12px}
+.fbx .fb-ok svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.fbx .fb-hist{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
+.fbx .fb-it{padding:10px 0;border-bottom:1px solid var(--line);display:grid;gap:4px}
+.fbx .fb-it:last-child{border-bottom:0}
+.fbx .fb-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.fbx .fb-top b{color:var(--fg);font-weight:500}
+.fbx .fb-note{font-size:14px;white-space:pre-line;overflow-wrap:anywhere}
+.fbx .fb-new{animation:kt-tab .4s cubic-bezier(.2,.8,.2,1)}
+.fbx textarea,.fbx select{background:var(--panel);color:var(--fg)}
 /* UI kit (kt-): shared by the dashboard, the client portal and the campaign page. Uses the host page's colour tokens. */
 :root{--kt-pri:var(--ant,var(--accent,#1677ff));--kt-priH:var(--ant-h,#4096ff);--kt-priBg:var(--ant-bg,#e6f4ff);--kt-priBd:var(--ant-bd,#91caff);--kt-bdr:var(--ant-bdr,#d9d9d9);--kt-hov:var(--ant-fill,rgba(0,0,0,.04));--kt-sh:0 6px 16px rgba(0,0,0,.12);--kt-p:var(--p,Poppins,system-ui,sans-serif);--kt-s:var(--s,Inter,system-ui,sans-serif)}
 @keyframes kt-up{from{opacity:0;transform:translateY(10px)}}
@@ -1927,7 +1946,64 @@ function pvFrame(p){
  if(window.ResizeObserver)new ResizeObserver(fit).observe(stage);else window.addEventListener("resize",fit);
  setTimeout(fit,0);
  root=el("div",{class:"pvx"},[el("div",{class:"pvh"},[el("h3",{style:"margin:0",text:"Live preview"}),el("div",{class:"pvr"},[seg,fb])]),stage,el("p",{class:"pvn",text:"If the preview stays blank, use Open preview below to see it in a new tab."})]);
+
+ root._dev=function(){return cur};
  return root;
+}
+function fbBlock(p,getDev){
+ var box=el("div",{class:"fbx"}),mode="",busy=false,fresh="";
+ var DL={mobile:"Mobile",tablet:"Tablet",desktop:"Desktop"};
+ function fd(t){try{return new Date(t).toLocaleDateString([],{day:"numeric",month:"short",year:"numeric"})}catch(e){return ""}}
+ function send(kind,note,dev,errEl,btns){
+  if(busy)return;busy=true;btns.forEach(function(b){b.disabled=true});errEl.textContent="";
+  rpc("portal_feedback",{p_token:token,p_project:p.id,p_kind:kind,p_device:dev,p_note:note}).then(function(list){
+   p.feedback=list||[];fresh=p.feedback.length?p.feedback[p.feedback.length-1].id:"";mode="";busy=false;draw();
+  }).catch(function(e){busy=false;btns.forEach(function(b){b.disabled=false});errEl.textContent=(e&&e.message)||"Could not send that. Please try again."});
+ }
+ function draw(){
+  box.textContent="";
+  var list=(p.feedback||[]).slice().reverse(),last=list[0];
+  box.appendChild(el("h3",{text:"Review this preview"}));
+  box.appendChild(el("p",{class:"fb-sub",text:"Happy with how it looks? Approve it. Want something different? Tell us what to change and we will take care of it."}));
+  if(last&&last.kind==="approve"){var ok=el("div",{class:"fb-ok"});ok.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';ok.appendChild(el("span",{text:"You approved this preview on "+fd(last.at)+". Thank you!"}));box.appendChild(ok)}
+  var act=el("div",{class:"fb-act"});
+  var ap=el("button",{type:"button",class:"primary",text:"Approve preview"}),ch=el("button",{type:"button",text:"Request changes"});
+  if(!(last&&last.kind==="approve"))act.appendChild(ap);act.appendChild(ch);box.appendChild(act);
+  ap.onclick=function(){mode=mode==="approve"?"":"approve";draw()};
+  ch.onclick=function(){mode=mode==="changes"?"":"changes";draw()};
+  if(mode==="approve"){
+   var f=el("div",{class:"fb-form"}),er=el("div",{class:"fb-err",role:"alert"});
+   var y=el("button",{type:"button",class:"primary",text:"Yes, approve"}),c=el("button",{type:"button",text:"Cancel"});
+   f.appendChild(el("div",{text:"Approve this version of your website? We will move ahead with it."}));
+   f.appendChild(el("div",{class:"fb-row"},[y,c]));f.appendChild(er);box.appendChild(f);
+   y.onclick=function(){send("approve","",getDev(),er,[y,c])};c.onclick=function(){mode="";draw()};
+  }
+  if(mode==="changes"){
+   var f2=el("div",{class:"fb-form"}),er2=el("div",{class:"fb-err",role:"alert"});
+   var ta=el("textarea",{id:"fb-note-"+p.id,maxlength:"1500",placeholder:"For example: make the logo bigger on the home page, and change the second photo.","aria-label":"What would you like changed?"});
+   var sel=el("select",{id:"fb-dev-"+p.id,"aria-label":"Which screen is this about?"});
+   [["","All screens"],["mobile","Mobile"],["tablet","Tablet"],["desktop","Desktop"]].forEach(function(o){sel.appendChild(el("option",{value:o[0],text:o[1]}))});sel.value=getDev();
+   var go=el("button",{type:"button",class:"primary",text:"Send to our team"}),c2=el("button",{type:"button",text:"Cancel"});
+   f2.appendChild(el("label",{for:ta.id,text:"What would you like changed?"}));f2.appendChild(ta);
+   f2.appendChild(el("label",{for:sel.id,text:"Which screen is this about?"}));f2.appendChild(sel);
+   f2.appendChild(el("div",{class:"fb-row"},[go,c2]));f2.appendChild(er2);box.appendChild(f2);
+   go.onclick=function(){var t=ta.value.trim();if(t.length<3){er2.textContent="Please tell us what you would like changed.";ta.focus();return}send("changes",t,sel.value,er2,[go,c2])};
+   c2.onclick=function(){mode="";draw()};
+   setTimeout(function(){try{ta.focus({preventScroll:true})}catch(e){}},50);
+  }
+  if(list.length){
+   var h=el("div",{class:"fb-hist"});
+   list.forEach(function(x){
+    var it=el("div",{class:"fb-it"+(x.id===fresh?" fb-new":"")});
+    it.appendChild(el("div",{class:"fb-top"},[el("b",{text:x.kind==="approve"?"Approved":"Changes requested"}),el("span",{text:fd(x.at)}),x.device&&DL[x.device]?el("span",{class:"tag",text:DL[x.device]}):null,x.kind==="changes"?el("span",{class:"tag"+(x.status==="done"?" ok":""),text:x.status==="done"?"Done":"Received"}):null]));
+    if(x.note)it.appendChild(el("div",{class:"fb-note",text:x.note}));
+    h.appendChild(it);
+   });
+   box.appendChild(h);
+  }
+  fresh="";
+ }
+ draw();return box;
 }
 function previewBlock(){
  var box=el("div",{class:"panel"});box.appendChild(el("h2",{text:"Website preview"}));
@@ -1940,7 +2016,7 @@ function previewBlock(){
   var cp=el("button",{type:"button",text:"Copy link"});
   cp.onclick=function(){var done=function(){cp.textContent="Copied";setTimeout(function(){cp.textContent="Copy link"},1800)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(p.preview).then(done,function(){});else{var t=document.createElement("textarea");t.value=p.preview;document.body.appendChild(t);t.select();try{document.execCommand("copy");done()}catch(e){}t.remove()}};
   wrap.appendChild(el("div",{},[list.length>1?el("h3",{text:p.name}):null,el("div",{class:"muted",text:"Open this link to see your website while we build it. Scan the code with your phone to see how it looks on mobile."}),el("div",{class:"url mono",text:p.preview}),el("div",{style:"display:flex;gap:8px;flex-wrap:wrap"},[el("a",{class:"btn primary",href:p.preview,target:"_blank",rel:"noopener noreferrer",text:"Open preview"}),cp]),el("p",{class:"meta",style:"margin:12px 0 0",text:"This is a work in progress. Tell us what you would like changed."})]));
-  var grp=el("div",{style:i?"margin-top:24px;padding-top:24px;border-top:1px solid #f0f0f0":""},[pvFrame(p),wrap]);box.appendChild(grp);
+  var pf=pvFrame(p);var grp=el("div",{style:i?"margin-top:24px;padding-top:24px;border-top:1px solid #f0f0f0":""},[pf,fbBlock(p,function(){return pf._dev()}),wrap]);box.appendChild(grp);
  });
  return box;
 }
@@ -2039,7 +2115,7 @@ token=m?m[1]:"";
 var TOUR=[
  {t:"Welcome to your portal",x:"A 30 second tour of where everything is. You can skip it any time and replay it later with the help button."},
  {t:"Overview",x:"Follow your website step by step, see our progress updates and the planned launch date.",view:"overview",sel:function(){return navBtn(0)}},
- {t:"Website preview",x:"Watch your site while we build it. Switch between mobile, tablet and desktop, go full screen, or scan the QR code on your phone.",view:"preview",sel:function(){return navBtn(1)}},
+ {t:"Website preview",x:"Watch your site while we build it. Switch between mobile, tablet and desktop, go full screen, then approve it or ask for changes right below.",view:"preview",sel:function(){return navBtn(1)}},
  {t:"Content checklist",x:"The things we need from you, like your logo, text and photos. The number shows how many are still open.",view:"checklist",sel:function(){return navBtn(2)}},
  {t:"Send us your files",x:"Drop images, documents or zip files here and we get them straight away.",view:"files",sel:function(){return document.querySelector(".sec:not([hidden]) .kt-dz")||navBtn(3)}},
  {t:"Make it yours",x:"Switch between light and dark mode, and turn animations on or off.",view:"overview",sel:function(){var a=$("kt-disp-b"),b=$("kt-disp-b2");return a&&a.offsetParent?a:b}},
