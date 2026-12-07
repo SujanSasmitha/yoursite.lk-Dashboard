@@ -543,6 +543,17 @@ button.kt-sw[aria-checked=true]{background:var(--kt-pri);border-color:var(--kt-p
 @keyframes okin{from{opacity:0;transform:translateY(20px) scale(.94)}}
 @keyframes okfall{10%{opacity:1}100%{opacity:0;transform:translateY(190px) rotate(calc(var(--r) + 300deg))}}
 @media(prefers-reduced-motion:reduce){.okdlg{animation:none}.okart i{display:none}}
+
+/* side nav: floating card like the dashboard drawer */
+@media(min-width:761px){
+ .side{top:12px;height:calc(100vh - 24px);height:calc(100dvh - 24px);margin:12px 0 12px 12px;align-self:flex-start;border:1px solid var(--line,#eee);border-radius:20px;padding:12px;background:var(--panel,#fff);box-shadow:0 24px 60px -12px rgba(15,23,42,.18),0 2px 8px rgba(15,23,42,.05)}
+ .side nav button{border-radius:12px}
+}
+/* approval popup: fit the screen, no white tile in dark mode */
+.okdlg{box-sizing:border-box;margin:auto;width:min(380px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto}
+:root[data-theme="dark"] .okart img{background:#eaf2ff;border-radius:24px;padding:8px;box-sizing:content-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .okart img{background:#eaf2ff;border-radius:24px;padding:8px;box-sizing:content-box}}
+.okart{height:auto;margin-bottom:14px}.okart img{height:216px}
 </style>
 </head>
 <body>
