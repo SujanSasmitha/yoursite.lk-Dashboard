@@ -932,6 +932,15 @@ button:disabled,button.b:disabled{white-space:nowrap}
 #toasts .ct{background:color-mix(in srgb,var(--panel,#fff) 80%,transparent);-webkit-backdrop-filter:blur(8px) saturate(1.15);backdrop-filter:blur(8px) saturate(1.15);border:1px solid color-mix(in srgb,var(--ant-line,#e5e5e5) 70%,transparent)}
 .ct .tx .tt{display:block;font-weight:600}
 .ct .tx .td{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:var(--ant-tx3,#667)}
+
+/* side nav: floating card like the drawer */
+@media(min-width:901px){
+ .app{grid-template-columns:244px minmax(0,1fr)}
+ body.kt-col .app{grid-template-columns:76px minmax(0,1fr)}
+ .side{top:12px;height:calc(100vh - 24px);height:calc(100dvh - 24px);margin:12px 0 12px 12px;border:1px solid var(--line,#eee);border-radius:20px;padding:12px;box-shadow:0 24px 60px -12px rgba(15,23,42,.18),0 2px 8px rgba(15,23,42,.05)}
+ .side .nav{border-radius:12px}
+ body.kt-col .side{padding:12px 8px}
+}
 </style>
 
 </head>
