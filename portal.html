@@ -563,7 +563,7 @@ button.kt-sw[aria-checked=true]{background:var(--kt-pri);border-color:var(--kt-p
 @media(min-width:761px){.side{box-shadow:none}}
 
 /* approved popup: just the transparent image */
-.okart{display:flex;justify-content:center;margin:0 0 12px}
+.okart{position:relative;display:flex;justify-content:center;margin:0 0 12px}
 .okart img{height:216px;width:auto}
 .okdlg h2,.okdlg p,.okdlg button{animation:okup .45s .12s cubic-bezier(.2,.8,.2,1) both}
 .okdlg p{animation-delay:.18s}.okdlg button{animation-delay:.24s}
@@ -572,6 +572,14 @@ button.kt-sw[aria-checked=true]{background:var(--kt-pri);border-color:var(--kt-p
 /* hero: no decorative circles; no top bar on desktop */
 .hero::before,.hero::after{display:none}
 @media(min-width:761px){.bar{display:none}}
+
+/* approved popup: spotlight transition on the backdrop */
+@property --sp{syntax:"<length-percentage>";inherits:true;initial-value:0%}
+.okdlg::backdrop{background:radial-gradient(circle at 50% 50%,transparent var(--sp),rgba(4,8,20,.78) calc(var(--sp) + 22%));backdrop-filter:none;animation:okspotb 1.1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes okspotb{from{--sp:0%}to{--sp:130%}}
+.okdlg{animation:okin .7s .15s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes okin{from{opacity:0;transform:scale(.86)}}
+@media(prefers-reduced-motion:reduce){.okdlg::backdrop{animation:none;background:rgba(0,0,0,.5)}.okdlg{animation:none}.okart i{display:none}}
 </style>
 </head>
 <body>
@@ -2022,6 +2030,7 @@ function pvFrame(p){
 function winPop(){
  if(document.querySelector(".okdlg"))return;
  var d=el("dialog",{class:"okdlg","aria-labelledby":"okt"}),art=el("div",{class:"okart","aria-hidden":"true"});
+ for(var i=0;i<14;i++){var c=el("i");c.style.setProperty("--x",(Math.random()*100).toFixed(0)+"%");c.style.setProperty("--d",(Math.random()*.5).toFixed(2)+"s");c.style.setProperty("--c",["#0d81fc","#fbbf24","#34d399","#f472b6","#60a5fa"][i%5]);c.style.setProperty("--r",Math.round(Math.random()*360)+"deg");art.appendChild(c)}
  art.appendChild(el("img",{alt:"",width:"197",height:"216",src:ART_WIN}));
  var ok=el("button",{type:"button",class:"primary",text:t("Done")});
  d.appendChild(art);d.appendChild(el("h2",{id:"okt",text:t("Your website is approved!")}));
