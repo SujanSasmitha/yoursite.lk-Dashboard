@@ -927,6 +927,11 @@ button:disabled,button.b:disabled{white-space:nowrap}
 .payrow .rcp .rn b{font-weight:500;font-size:13px}
 .payrow .rcp .acts{display:flex;gap:6px;flex-wrap:wrap}
 .payrow.paid{border-color:rgba(82,196,26,.45)}
+
+/* toast: soft frosted glass and a two-line description */
+#toasts .ct{background:color-mix(in srgb,var(--panel,#fff) 80%,transparent);-webkit-backdrop-filter:blur(8px) saturate(1.15);backdrop-filter:blur(8px) saturate(1.15);border:1px solid color-mix(in srgb,var(--ant-line,#e5e5e5) 70%,transparent)}
+.ct .tx .tt{display:block;font-weight:600}
+.ct .tx .td{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:var(--ant-tx3,#667)}
 </style>
 
 </head>
@@ -2863,10 +2868,23 @@ function toastLayout(box){
  for(i=ns.length-1;i>=0;i--){var n=ns[i],k=ns.length-1-i;n.style.setProperty("--i",k);n.style.setProperty("--off",off+"px");off+=n.offsetHeight+8}
  box.style.height=(ns.length?ns[ns.length-1].offsetHeight:0)+"px";
 }
-function toast(t,kind){
+var TD={"Saved.":"Your changes are stored and visible to the team.","Copied.":"It is on your clipboard, ready to paste.","Done.":"The change is saved.","Update posted.":"The client can now read it in their portal.","Content checklist added.":"The standard items now show in the client's portal.","QR code downloaded.":"A PNG of the portal link was saved to your downloads.","CSV downloaded.":"The file was saved to your downloads.","Expense added.":"It now counts towards spend in Analytics.","Expense deleted.":"It no longer counts towards spend in Analytics.","Project deleted.":"Its uploaded files and vault details were removed too.","Campaign deleted.":"It is gone from Marketing for everyone on the team.","Campaign added.":"It now shows on the Marketing page.","Campaign updated.":"The new details are on the Marketing page.","Payment confirmed.":"It now counts as revenue in Analytics.","Saved and encrypted.":"The login details are locked in your vault with your passphrase.","Vault created and unlocked.":"Add logins and handover details. They stay encrypted.","Added to your calendar.":"It shows on the Calendar page on its date.","You have view-only access.":"Ask an admin if you need to make changes.","Could not save that.":"Check your connection and try again.","Could not save that step.":"Check your connection and try again.","Could not open that file.":"Try again, or download it instead.","Could not set the active client.":"Check your connection and try again.","That file is empty.":"Choose a file that has content in it.","That file is too large (25 MB limit).":"Compress it or send a smaller version."};
+function toastParts(t,desc){
+ var m;if(desc)return[t.replace(/\.$/,""),desc];
+ if(TD[t])return[t.replace(/\.$/,""),TD[t]];
+ if(m=/^(.+) moved to (.+)\.$/.exec(t))return[t.replace(/\.$/,""),"The board and the project page now show the new stage."];
+ if(m=/^(.+) was deleted\.$/.exec(t))return[t.replace(/\.$/,""),"Their files were removed too. This cannot be undone."];
+ if(m=/^(.+) was added\.$/.exec(t))return[t.replace(/\.$/,""),"They now appear on the Team page."];
+ if(m=/^(\d+) files? uploaded/.exec(t))return[t.replace(/\.$/,""),"They are in this project's Assets library."];
+ if(m=/^Downloaded /.exec(t))return[t.replace(/\.$/,""),"Saved to your downloads."];
+ if(m=/^Lost connection to /.exec(t))return[t.replace(/\.$/,""),"Recent changes may not appear until you reload the page."];
+ if(m=/^([^.]{3,70}\.) (.{8,})$/.exec(t))return[m[1].replace(/\.$/,""),m[2]];
+ return[t,""];
+}
+function toast(t,kind,desc){
  var bad=kind?kind==="err":/could not|can not|cannot|does not|not allow|view-only|failed|wrong|unavailable|too large|refused|try again/i.test(t);
  var box=$("toasts"),ic=el("span",{class:"ic"});ic.innerHTML=bad?ICONS.err:ICONS.ok;
- var x=el("button",{class:"x",type:"button","aria-label":"Dismiss",text:"×"}),n=el("div",{class:"ct pre "+(bad?"err":"ok")},[ic,el("div",{class:"tx",text:t}),x]);
+ var x=el("button",{class:"x",type:"button","aria-label":"Dismiss",text:"×"}),n=el("div",{class:"ct pre "+(bad?"err":"ok")},[ic,el("div",{class:"tx"},(function(){var pr=toastParts(t,desc);return[el("b",{class:"tt",text:pr[0]})].concat(pr[1]?[el("span",{class:"td",text:pr[1]})]:[])})()),x]);
  function kill(){clearTimeout(n.__tm);if(n.__out)return;n.__out=true;n.classList.add("out");toastLayout(box);setTimeout(function(){if(n.parentNode)n.parentNode.removeChild(n);toastLayout(box)},320)}
  function arm(){clearTimeout(n.__tm);n.__tm=setTimeout(kill,bad?6500:3500)}
  n.__arm=arm;n.__kill=kill;
@@ -3243,7 +3261,11 @@ function applyPerms(){
 function openMe(){if(TM.me&&typeof ktMemberDrawer==="function")ktMemberDrawer(TM.me);else show("team")}
 $("mebox").onclick=openMe;
 $("me-btn2").onclick=openMe;
-function doSignOut(){if(window.TEAMAPI)window.TEAMAPI.signOut()}
+function doSignOut(){
+ if(!window.TEAMAPI)return;
+ var up=typeof uploading!=="undefined"&&uploading>0;
+ dialog({title:"Sign out of yoursite.lk?",text:"You will be signed out of the dashboard on this device. Everything you have done is already saved. Sign in with your email to come back."+(up?" A file is still uploading, and signing out now will cancel it.":""),ok:"Sign out",cancel:"Stay signed in",danger:up}).then(function(y){if(y)window.TEAMAPI.signOut()});
+}
 $("signout").onclick=doSignOut;$("signout2").onclick=doSignOut;
 $("inv-open").onclick=function(){$("inv").hidden=false;$("inv-name").focus();say("inv-msg","")};
 $("inv-cancel").onclick=function(){$("inv").hidden=true};
