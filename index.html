@@ -921,6 +921,12 @@ button:disabled,button.b:disabled{white-space:nowrap}
 .pgt .ct:empty{display:none}
 .pgt .ct.hot{background:#faad14;color:#000}
 .pgs[hidden]{display:none}
+
+.payrow .rcp{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;padding:8px 10px;border:1px solid var(--ant-line);border-radius:8px}
+.payrow .rcp .rn{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.payrow .rcp .rn b{font-weight:500;font-size:13px}
+.payrow .rcp .acts{display:flex;gap:6px;flex-wrap:wrap}
+.payrow.paid{border-color:rgba(82,196,26,.45)}
 </style>
 
 </head>
@@ -3728,6 +3734,45 @@ function deleteProject(p){
  db.doc("projects/"+p.id).delete().then(function(){logAudit("deleted project "+p.name);toast("Project deleted.");if(pcur===p.id)show("projects")}).catch(function(e){toast((e&&e.message)||"Could not delete that project.")});
 }
 function saveProj(p,ch,msg){return save("projects",p.id,upd(p,Object.assign({updated:new Date().toISOString()},ch))).then(function(){if(msg)logAudit(msg+" "+p.name)}).catch(function(e){toast((e&&e.message)||"Could not save that.")})}
+/* payments: upload the receipt, then confirm the payment */
+function payReceipts(p,k){return S.assets.filter(function(a){return a.projectId===p.id&&a.pay===k}).sort(function(a,b){return String(b.at).localeCompare(String(a.at))})}
+function uploadReceipt(p,k,label,f,b){
+ var c=cl(p.clientId);if(!c||!window.FILEAPI||!db||!f)return;
+ if(!can("assets","insert")){toast("You have view-only access.");return}
+ if(f.size>26214400){toast("That file is too large (25 MB limit).","err");return}
+ if(!f.size){toast("That file is empty.","err");return}
+ var path=window.FILEAPI.workspace()+"/"+c.id+"/"+p.id+"/"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)+"-"+safeName(f.name);
+ var old=b.textContent;b.disabled=true;b.textContent="Uploading 0%";uploading++;
+ window.FILEAPI.upload(path,f,function(x){b.textContent="Uploading "+Math.round(x*100)+"%"}).then(function(){
+  return save("assets",null,{clientId:c.id,projectId:p.id,kind:"Payment receipt",pay:k,name:f.name,path:path,size:f.size,type:f.type||"",by:myId(),at:new Date().toISOString()}).catch(function(e){window.FILEAPI.remove([path]).catch(function(){});throw e})
+ }).then(function(){logAudit("uploaded a receipt for the "+label.toLowerCase()+" on "+p.name);toast("Receipt uploaded. Confirm the payment when you have checked it.","ok")})
+ .catch(function(e){toast((e&&e.message)||"Could not upload that receipt.","err")}).then(function(){uploading--;b.disabled=false;b.textContent=old});
+}
+function payRow(p,pay,r,v,canEdit){
+ var k=r[0],label=r[1],done=!!p[k],at=p[k+"At"],recs=payReceipts(p,k);
+ var pill=done?el("span",{class:"pill ok",text:"Confirmed"+(at?" "+new Date(at+"T00:00:00").toLocaleDateString([], {day:"numeric",month:"short"}):"")}):recs.length?el("span",{class:"pill warn",text:"Receipt uploaded"}):r[3]?el("span",{class:"pill warn",text:"Due now"}):el("span",{class:"pill",text:"Not paid yet"});
+ var it=el("div",{class:"item payrow"+(done?" paid":"")},[el("div",{class:"n"},[label,pill]),el("div",{class:"m",text:v?money(r[2]):"Set the total fee to see amounts"})]);
+ recs.forEach(function(a){
+  var acts=[btn("View","small",function(){openAsset(a)}),btn("Download","small",function(){downloadAsset(a)})];
+  if(can("assets","delete")&&!done){var d=btn("Remove","small");armDelete(d,function(){removeAsset(a)},"Remove this receipt? The file is deleted.","Remove this receipt?","Remove");acts.push(d)}
+  it.appendChild(el("div",{class:"rcp"},[el("div",{class:"rn"},[el("b",{text:a.name||"Receipt"}),el("span",{class:"m",text:[fsize(a.size),a.at?new Date(a.at).toLocaleDateString([], {day:"numeric",month:"short"}):""].filter(Boolean).join(" \u00b7 ")})]),el("div",{class:"acts"},acts)]));
+ });
+ if(!canEdit)return pay.appendChild(it);
+ var acts=el("div",{class:"row top",style:"margin-top:10px"});
+ if(window.FILEAPI&&can("assets","insert")){
+  var fi=el("input",{type:"file",accept:"image/*,application/pdf",hidden:"",tabindex:"-1","aria-hidden":"true"}),ub=btn(recs.length?"Upload another":"Upload receipt","small",function(){fi.click()});
+  fi.onchange=function(){var f=fi.files&&fi.files[0];fi.value="";if(f)uploadReceipt(p,k,label,f,ub)};
+  acts.appendChild(fi);acts.appendChild(ub);
+ }
+ if(done){
+  var un=btn("Undo","small");un.onclick=function(){dialog({title:"Mark as not received?",text:"The "+label.toLowerCase()+" goes back to unpaid. Uploaded receipts are kept.",ok:"Mark not received",cancel:"Cancel"}).then(function(y){if(!y)return;var ch={};ch[k]=false;ch[k+"At"]="";saveProj(p,ch,"marked the "+label.toLowerCase()+" as not received for")})};
+  acts.appendChild(un);
+ }else{
+  var cf=btn("Confirm payment","small primary");cf.onclick=function(){dialog({title:"Confirm this payment?",text:"Mark the "+label.toLowerCase()+(v?" of "+money(r[2]):"")+" as received"+(recs.length?", with the uploaded receipt on file.":". No receipt is attached yet; you can still upload one later."),ok:"Confirm payment",cancel:"Cancel"}).then(function(y){if(!y)return;var ch={};ch[k]=true;ch[k+"At"]=today();saveProj(p,ch,"confirmed the "+label.toLowerCase()+" as received for").then(function(){toast("Payment confirmed.","ok")})})};
+  acts.appendChild(cf);
+ }
+ it.appendChild(acts);pay.appendChild(it);
+}
 function renderProjectPage(){
  var p=cproj(),head=$("pp-head");head.textContent="";
  ["pp-details","pp-pay"].forEach(function(i){$(i).textContent=""});
@@ -3750,11 +3795,7 @@ function renderProjectPage(){
  var kv=$("pp-details"),team=(p.team||[]).map(mem).filter(Boolean).map(function(m){return m.name});
  [["Client",c?(c.business||c.name)+" ("+c.name+")":"None"],["Service",(SERVICES[p.service]||SERVICES.new).label],["Project lead",(mem(p.assignee)||{}).name],["Team",team.join(", ")],["Total fee",p.value?money(p.value):""],["Launch date",p.due],["Domain renews",p.domain],["Hosting renews",p.hosting],["Website",c&&c.site]].forEach(function(r){kv.appendChild(el("dt",{text:r[0]}));kv.appendChild(el("dd",{text:r[1]||"Not set"}))});
  var pay=$("pp-pay"),v=Number(p.value)||0;
- [["dep","Deposit (30%)",v*0.3,o.dep],["fin","Final payment (70%)",v*0.7,o.fin]].forEach(function(r){
-  var cb=el("input",{type:"checkbox","aria-label":r[1]+" received"});cb.checked=!!p[r[0]];cb.disabled=!canEdit;
-  cb.onchange=function(){var ch={};ch[r[0]]=cb.checked;ch[r[0]+"At"]=cb.checked?today():"";saveProj(p,ch,(cb.checked?"marked the "+r[1].toLowerCase()+" as received for":"marked the "+r[1].toLowerCase()+" as not received for"))};
-  pay.appendChild(el("div",{class:"item"},[el("div",{class:"n"},[r[1],r[3]?el("span",{class:"pill warn",text:"Due now"}):null]),el("div",{class:"m",text:v?money(r[2]):"Set the total fee to see amounts"}),el("label",{class:"chk"},[cb,"Received"])]));
- });
+ [["dep","Deposit (30%)",v*0.3,o.dep],["fin","Final payment (70%)",v*0.7,o.fin]].forEach(function(r){payRow(p,pay,r,v,canEdit)});
  var ta=$("pp-notes");
  if(ta.dataset.pid!==p.id||(document.activeElement!==ta&&!ta.dataset.dirty)){ta.value=p.notes||"";ta.dataset.pid=p.id;delete ta.dataset.dirty}
  ta.disabled=!canEdit;$("pp-notes-save").hidden=!canEdit;
@@ -4147,7 +4188,7 @@ function openAsset(a,dl){
 }
 var asTab="all";
 function renderAssets(p){
- var list=$("as-list"),need=$("as-need"),tabs=$("as-tabs"),mine=S.assets.filter(function(a){return a.projectId?a.projectId===p.id:a.clientId===p.clientId});
+ var list=$("as-list"),need=$("as-need"),tabs=$("as-tabs"),mine=S.assets.filter(function(a){return !a.pay&&(a.projectId?a.projectId===p.id:a.clientId===p.clientId)});
  list.textContent="";need.textContent="";tabs.textContent="";
  var has={},cnt={};mine.forEach(function(a){has[a.kind]=1;cnt[a.kind]=(cnt[a.kind]||0)+1});
  var got=ANEED.filter(function(k){return has[k]}).length;
