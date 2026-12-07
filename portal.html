@@ -562,19 +562,16 @@ button.kt-sw[aria-checked=true]{background:var(--kt-pri);border-color:var(--kt-p
 /* side nav: no shadow */
 @media(min-width:761px){.side{box-shadow:none}}
 
-/* approved popup: spotlight reveal */
-@property --sr{syntax:"<length-percentage>";inherits:true;initial-value:0%}
-.okart{position:relative;height:240px;margin:0 0 16px;border-radius:18px;background:#0a1020;overflow:hidden;display:flex;justify-content:center;align-items:flex-end;animation:okspot 1.5s .15s cubic-bezier(.2,.7,.2,1) both}
-.okart::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 58%,#f4f8ff 0,#c4dcff calc(var(--sr)*.5),rgba(96,165,250,.35) calc(var(--sr)*.8),transparent var(--sr))}
-.okart::after{content:"";position:absolute;left:0;right:0;top:0;height:100%;background:linear-gradient(to bottom,rgba(255,255,255,.4),transparent 78%);clip-path:polygon(42% 0,58% 0,92% 100%,8% 100%);opacity:0;animation:okbeam 1.5s .1s ease-out both;pointer-events:none}
-.okart img{position:relative;z-index:1;height:216px;width:auto;margin-bottom:12px;-webkit-mask-image:radial-gradient(circle at 50% 52%,#000 calc(var(--sr)*.6),transparent var(--sr));mask-image:radial-gradient(circle at 50% 52%,#000 calc(var(--sr)*.6),transparent var(--sr))}
-.okart i{z-index:2}
-@keyframes okspot{from{--sr:0%}to{--sr:110%}}
-@keyframes okbeam{0%{opacity:0}35%{opacity:1}100%{opacity:.18}}
-@keyframes okup{from{opacity:0;transform:translateY(10px)}}
-.okdlg h2,.okdlg p,.okdlg button{animation:okup .5s .95s cubic-bezier(.2,.8,.2,1) both}
-.okdlg p{animation-delay:1.05s}.okdlg button{animation-delay:1.15s}
-@media(prefers-reduced-motion:reduce){.okart{animation:none;--sr:110%}.okart::after{animation:none;opacity:.18}.okdlg h2,.okdlg p,.okdlg button{animation:none}}
+/* approved popup: just the transparent image */
+.okart{display:flex;justify-content:center;margin:0 0 12px}
+.okart img{height:216px;width:auto}
+.okdlg h2,.okdlg p,.okdlg button{animation:okup .45s .12s cubic-bezier(.2,.8,.2,1) both}
+.okdlg p{animation-delay:.18s}.okdlg button{animation-delay:.24s}
+@keyframes okup{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.okdlg h2,.okdlg p,.okdlg button{animation:none}}
+/* hero: no decorative circles; no top bar on desktop */
+.hero::before,.hero::after{display:none}
+@media(min-width:761px){.bar{display:none}}
 </style>
 </head>
 <body>
@@ -2025,7 +2022,6 @@ function pvFrame(p){
 function winPop(){
  if(document.querySelector(".okdlg"))return;
  var d=el("dialog",{class:"okdlg","aria-labelledby":"okt"}),art=el("div",{class:"okart","aria-hidden":"true"});
- for(var i=0;i<14;i++){var c=el("i");c.style.setProperty("--x",(Math.random()*100).toFixed(0)+"%");c.style.setProperty("--d",(Math.random()*.5).toFixed(2)+"s");c.style.setProperty("--c",["#0d81fc","#fbbf24","#34d399","#f472b6","#60a5fa"][i%5]);c.style.setProperty("--r",Math.round(Math.random()*360)+"deg");art.appendChild(c)}
  art.appendChild(el("img",{alt:"",width:"197",height:"216",src:ART_WIN}));
  var ok=el("button",{type:"button",class:"primary",text:t("Done")});
  d.appendChild(art);d.appendChild(el("h2",{id:"okt",text:t("Your website is approved!")}));
