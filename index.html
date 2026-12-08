@@ -3527,12 +3527,12 @@ $("pf").addEventListener("submit",function(ev){
  var o={clientId:$("pf-client").value,name:$("pf-name").value.trim(),service:$("pf-service").value,stage:$("pf-stage").value,value:Number($("pf-value").value)||0,due:$("pf-due").value,domain:$("pf-domain").value,hosting:$("pf-hosting").value,dep:$("pf-dep").checked,fin:$("pf-fin").checked,notes:$("pf-notes").value.trim(),assignee:$("pf-lead").value,team:[].slice.call($("pf-team").querySelectorAll("input:checked")).map(function(x){return x.value}),updated:new Date().toISOString()};
  var exP=pedit?S.projects.filter(function(x){return x.id===pedit})[0]:null;
  o.depAt=o.dep?((exP&&exP.dep&&exP.depAt)||today()):"";o.finAt=o.fin?((exP&&exP.fin&&exP.finAt)||today()):"";
- if(exP)o=upd(exP,o);
+ if(exP)o=upd(exP,withNotice(exP,o));
  save("projects",pedit,o).then(function(){logAudit((pedit?"updated project ":"added project ")+o.name);$("pf").hidden=true;pedit=null}).catch(function(e){say("pf-msg","Could not save: "+(e&&e.message||"try again"),1)});
 });
 function moveProject(p,to){
  if(p.stage===to)return;
- save("projects",p.id,upd(p,{stage:to,updated:new Date().toISOString()})).then(function(){logAudit("moved project "+p.name+" to "+to);toast(p.name+" moved to "+to+".")}).catch(function(e){toast((e&&e.message)||"Could not move that project.")});
+ save("projects",p.id,upd(p,withNotice(p,{stage:to,updated:new Date().toISOString()}))).then(function(){logAudit("moved project "+p.name+" to "+to);toast(p.name+" moved to "+to+".","ok",hasPortal(p)?"The client gets a popup and a notification in their portal.":"")}).catch(function(e){toast((e&&e.message)||"Could not move that project.")});
 }
 function renderBoard(){
  var b=$("board");b.textContent="";
@@ -3544,7 +3544,7 @@ function renderBoard(){
    var o=owed(p),flags=[];var fbn=((p.portal||{}).feedback||[]).filter(function(f){return f.kind==="changes"&&f.status!=="done"}).length;if(fbn)flags.push(el("span",{class:"pill warn",text:"Changes requested"}));else if(((p.portal||{}).feedback||[]).some(function(f){return f.kind==="approve"}))flags.push(el("span",{class:"pill ok",text:"Preview approved"}));if(o.dep)flags.push(el("span",{class:"pill warn",text:"Deposit due"}));if(o.fin)flags.push(el("span",{class:"pill warn",text:"Final due"}));
    var late=p.due&&p.due<today()&&STAGES.indexOf(p.stage)<7;
    var sel=el("select",{"aria-label":"Move project to stage"});STAGES.forEach(function(x){var op=el("option",{value:x,text:x});if(x===p.stage)op.selected=true;sel.appendChild(op)});
-   sel.onchange=function(){var to=sel.value;save("projects",p.id,upd(p,{stage:to,updated:new Date().toISOString()})).then(function(){logAudit("moved project "+p.name+" to "+to)}).catch(function(e){sel.value=p.stage;toast((e&&e.message)||"Could not move that project.")})};
+   sel.onchange=function(){var to=sel.value;save("projects",p.id,upd(p,withNotice(p,{stage:to,updated:new Date().toISOString()}))).then(function(){logAudit("moved project "+p.name+" to "+to)}).catch(function(e){sel.value=p.stage;toast((e&&e.message)||"Could not move that project.")})};
    var del=btn("Delete","small");armDelete(del,function(){deleteProject(p)},"Delete \u201c"+p.name+"\u201d? Its uploaded files and vault details are deleted too. This cannot be undone.","Delete this project?");
    var pgrip=el("div",{class:"grip",text:"Drag to move"});var pcard=el("div",{class:"card"},[pgrip,el("div",{class:"t",text:p.name}),el("div",{class:"row"},[svc(p.service)]),projPeople(p),el("div",{class:"m",text:cname(p.clientId)}),el("div",{class:"m",text:money(p.value)+(p.due?" · launch "+p.due:"")}),late?el("span",{class:"pill bad",text:"Past launch date"}):null,flags.length?el("div",{},flags):null,sel,el("div",{class:"acts"},[btn("Open","primary small",function(){show("p-"+p.id)}),btn("Edit","small",function(){openProject(p)}),del])]);
    pcard.__ctx=function(){return projectCtx(p)};
@@ -3786,7 +3786,16 @@ function deleteProject(p){
  db.doc("vault/"+p.id).delete();
  db.doc("projects/"+p.id).delete().then(function(){logAudit("deleted project "+p.name);toast("Project deleted.");if(pcur===p.id)show("projects")}).catch(function(e){toast((e&&e.message)||"Could not delete that project.")});
 }
-function saveProj(p,ch,msg){return save("projects",p.id,upd(p,Object.assign({updated:new Date().toISOString()},ch))).then(function(){if(msg)logAudit(msg+" "+p.name)}).catch(function(e){toast((e&&e.message)||"Could not save that.")})}
+function hasPortal(p){try{return !!(window.PORTALAPI&&PORTALAPI.links().some(function(l){return l.enabled&&l.client_id===p.clientId&&(!l.project_id||l.project_id===p.id)}))}catch(e){return false}}
+function withNotice(p,ch){
+ var po=p.portal||{},n=(po.notices||[]).slice(),add=[],now=new Date().toISOString();
+ if(ch.stage&&ch.stage!==p.stage)add.push({kind:"stage",stage:ch.stage});
+ if(ch.portal){var np=ch.portal.preview||"",op=po.preview||"";if(np&&np!==op)add.push({kind:"preview",updated:!!op});var nd=(ch.portal.designs||[]).length,od=(po.designs||[]).length;if(nd>od)add.push({kind:"design",n:nd-od})}
+ if(!add.length)return ch;
+ add.forEach(function(a){a.id="n"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);a.at=now;n.push(a)});
+ var out=Object.assign({},ch);out.portal=Object.assign({},ch.portal||po,{notices:n.slice(-20)});return out;
+}
+function saveProj(p,ch,msg){return save("projects",p.id,upd(p,Object.assign({updated:new Date().toISOString()},withNotice(p,ch)))).then(function(){if(msg)logAudit(msg+" "+p.name)}).catch(function(e){toast((e&&e.message)||"Could not save that.")})}
 /* payments: upload the receipt, then confirm the payment */
 function payReceipts(p,k){return S.assets.filter(function(a){return a.projectId===p.id&&a.pay===k}).sort(function(a,b){return String(b.at).localeCompare(String(a.at))})}
 function uploadReceipt(p,k,label,f,b){
@@ -3945,7 +3954,7 @@ function clientCtx(c){var wa=waLink(c.phone),out=[];
 function projectCtx(p){var out=[];
  out.push({label:"Open project",fn:function(){show("p-"+p.id)}});
  if(can("projects","update")){out.push({label:"Edit project",fn:function(){openProject(p)}});
-  out.push({label:"Move to stage",sub:STAGES.map(function(x){return{label:x,hint:x===p.stage?"Current":"",disabled:x===p.stage,fn:function(){save("projects",p.id,upd(p,{stage:x,updated:new Date().toISOString()})).then(function(){logAudit("moved project "+p.name+" to "+x)}).catch(function(e){toast((e&&e.message)||"Could not move that project.")})}}})})}
+  out.push({label:"Move to stage",sub:STAGES.map(function(x){return{label:x,hint:x===p.stage?"Current":"",disabled:x===p.stage,fn:function(){save("projects",p.id,upd(p,withNotice(p,{stage:x,updated:new Date().toISOString()}))).then(function(){logAudit("moved project "+p.name+" to "+x)}).catch(function(e){toast((e&&e.message)||"Could not move that project.")})}}})})}
  if(cl(p.clientId))out.push({label:"Open client",fn:function(){openClient(p.clientId)}});
  if(p.domain)out.push(copyItem("Copy domain",p.domain));
  if(can("projects","delete")){out.push("-");out.push({label:"Delete project",danger:true,fn:function(){dialog({title:"Delete this project?",text:"Delete “"+p.name+"”? Its uploaded files and vault details are deleted too. This cannot be undone.",ok:"Delete",cancel:"Cancel",danger:true}).then(function(y){if(y)deleteProject(p)})}})}
@@ -4160,7 +4169,7 @@ function renderPortal(c){
 }
 $("cp-pmsg").oninput=function(){$("cp-pmsg").dataset.dirty="1"};
 $("cp-pmsg-save").onclick=function(){var c=cl(curId);if(!c)return;save("clients",c.id,upd(c,{portalMessage:$("cp-pmsg").value.trim()})).then(function(){delete $("cp-pmsg").dataset.dirty;say("cp-pmsg-m","Saved.")}).catch(function(e){say("cp-pmsg-m",(e&&e.message)||"Could not save.",1)})};
-function pdata(p){var o=p.portal||{};return{note:o.note||"",preview:o.preview||"",designs:(o.designs||[]).slice(),asks:(o.asks||[]).slice(),updates:(o.updates||[]).slice(),feedback:(o.feedback||[]).slice()}}
+function pdata(p){var o=p.portal||{};return{note:o.note||"",preview:o.preview||"",designs:(o.designs||[]).slice(),notices:(o.notices||[]).slice(),asks:(o.asks||[]).slice(),updates:(o.updates||[]).slice(),feedback:(o.feedback||[]).slice()}}
 function savePortal(p,mod,msg){var o=pdata(p);mod(o);return saveProj(p,{portal:o},msg)}
 var PG=["ov","as","pay","fb","cl"];
 function pgSet(t,anim){PG.forEach(function(k){var on=k===t,b=$("pgt-"+k),pn=$("pgs-"+k);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;if(pn.hidden===on){pn.hidden=!on;if(on&&anim&&window.KT&&KT.tabIn)KT.tabIn(pn)}});PG.cur=t}
@@ -4262,7 +4271,7 @@ function renderProjPortal(p){
 }
 $("pp-pnote").oninput=function(){$("pp-pnote").dataset.dirty="1"};
 $("pp-ppreview").oninput=function(){$("pp-ppreview").dataset.dirty="1"};
-$("pp-ppreview-save").onclick=function(){var p=cproj();if(!p)return;var v=$("pp-ppreview").value.trim();if(v&&!/^https:\/\/[^\s]+$/i.test(v)){toast("The preview link must start with https://");return}savePortal(p,function(o){o.preview=v},"updated the website preview link on").then(function(){delete $("pp-ppreview").dataset.dirty;toast(v?"Preview link saved.":"Preview link removed.")})};
+$("pp-ppreview-save").onclick=function(){var p=cproj();if(!p)return;var v=$("pp-ppreview").value.trim();if(v&&!/^https:\/\/[^\s]+$/i.test(v)){toast("The preview link must start with https://");return}savePortal(p,function(o){o.preview=v},"updated the website preview link on").then(function(){delete $("pp-ppreview").dataset.dirty;toast(v?"Preview link saved.":"Preview link removed.","ok",v&&hasPortal(p)?"The client gets a popup and a notification in their portal.":"")})};
 var STDCHECK=[["Logo","Logo"],["Brand colours and fonts","Brand colours and fonts"],["Photos of your business or products","Photos and images"],["Text for the Home page","Website text and content"],["Text for the About page","Website text and content"],["Services or products list with prices","Website text and content"],["Contact details and opening hours","Website text and content"],["Social media links","Other"],["Any documents or price lists to include","Documents from the client"]];
 $("pp-pask-std").onclick=function(){var p=cproj();if(!p)return;savePortal(p,function(o){STDCHECK.forEach(function(r,i){if(!o.asks.some(function(a){return a.label===r[0]}))o.asks.push({id:"a"+Date.now().toString(36)+i,label:r[0],kind:r[1]})})},"added the content checklist to").then(function(){toast("Content checklist added.")})};
 $("pp-pnote-save").onclick=function(){var p=cproj();if(!p)return;savePortal(p,function(o){o.note=$("pp-pnote").value.trim()},"updated the client message on").then(function(){delete $("pp-pnote").dataset.dirty;toast("Saved.")})};
