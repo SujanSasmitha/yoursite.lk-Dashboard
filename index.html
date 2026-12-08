@@ -949,6 +949,14 @@ button:disabled,button.b:disabled{white-space:nowrap}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 html.kt-spot::view-transition-new(root){animation:kt-spot .95s cubic-bezier(.4,0,.2,1) both;-webkit-mask-image:radial-gradient(circle at var(--tx) var(--ty),#000 var(--tr),transparent calc(var(--tr) + 160px));mask-image:radial-gradient(circle at var(--tx) var(--ty),#000 var(--tr),transparent calc(var(--tr) + 160px))}
 @keyframes kt-spot{from{--tr:0px}to{--tr:2800px}}
+
+/* mobile: tighter page margins */
+@media(max-width:900px){
+ .app{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-top:8px}
+ main{padding:8px 12px 16px}
+ .panel{padding:14px}.stat{padding:14px 16px}
+ .stats,.kt-ps{gap:8px}
+}
 </style>
 
 </head>
