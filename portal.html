@@ -2026,7 +2026,6 @@ function stageBlock(p){
  box.appendChild(el("div",{class:"top"},[el("h2",{text:p.name||t("Your website"),style:"margin:0"}),el("span",{class:"stage"},[el("span",{class:"dot"}),t(LABEL[STAGES[i]]||p.stage)])]));
  var tr=el("div");KT.stepper(tr,STAGES.map(function(x){return t(LABEL[x]||x)}),i);tr.style.margin="12px 0 8px";box.appendChild(tr);
  box.appendChild(el("div",{class:"labels"},[el("span",{text:t("Step {i} of {n}",{i:i+1,n:STAGES.length})}),el("span",{text:i<STAGES.length-1?t("Next: {x}",{x:t(LABEL[STAGES[i+1]]||STAGES[i+1])}):t("All steps complete")})]));
- if(STAGES[i]==="Design")box.appendChild(el("img",{class:"dsgart",alt:"",width:"640",height:"439",src:ART_DSG}));
  if(p.due)box.appendChild(el("p",{class:"meta",style:"margin:12px 0 0",text:t("Planned launch: {d}",{d:fdate(p.due)})}));
  if(p.note)box.appendChild(el("div",{class:"note",text:p.note}));
  var ups=(p.updates||[]).slice().sort(function(a,b){return String(b.at).localeCompare(String(a.at))});
