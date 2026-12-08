@@ -586,6 +586,12 @@ button.kt-sw[aria-checked=true]{background:var(--kt-pri);border-color:var(--kt-p
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 html.kt-spot::view-transition-new(root){animation:kt-spot .95s cubic-bezier(.4,0,.2,1) both;-webkit-mask-image:radial-gradient(circle at var(--tx) var(--ty),#000 var(--tr),transparent calc(var(--tr) + 160px));mask-image:radial-gradient(circle at var(--tx) var(--ty),#000 var(--tr),transparent calc(var(--tr) + 160px))}
 @keyframes kt-spot{from{--tr:0px}to{--tr:2800px}}
+
+/* mobile: tighter page margins */
+@media(max-width:760px){
+ .wrap{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));padding-top:12px}
+ .panel{padding:14px}.hero{padding:16px}
+}
 </style>
 </head>
 <body>
