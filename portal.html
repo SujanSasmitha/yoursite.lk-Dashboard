@@ -550,7 +550,7 @@ button.kt-sw[aria-checked=true]{background:var(--kt-pri);border-color:var(--kt-p
 
 /* greeting: a hero on the overview only */
 .loaded .bar h1{display:none}
-.hero{grid-column:1/-1;position:relative;overflow:hidden;border-radius:20px;padding:28px 32px;margin-bottom:20px;border:1px solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 14%,var(--panel)) 0%,var(--panel) 70%)}
+.hero{grid-column:1/-1;position:relative;overflow:hidden;border-radius:20px;padding:28px 32px;margin-bottom:20px;border:1px solid var(--line);background:var(--panel)}
 .hero::after{content:"";position:absolute;right:-48px;top:-48px;width:200px;height:200px;border-radius:50%;background:color-mix(in srgb,var(--accent) 12%,transparent);pointer-events:none}
 .hero::before{content:"";position:absolute;right:72px;bottom:-60px;width:120px;height:120px;border-radius:50%;background:color-mix(in srgb,var(--accent) 8%,transparent);pointer-events:none}
 .hero h1{position:relative;margin:0 0 8px;font-size:30px;line-height:1.2;letter-spacing:-.01em}
@@ -598,9 +598,9 @@ html.kt-spot::view-transition-new(root){animation:kt-spot .95s cubic-bezier(.4,0
 .dsgs{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;justify-content:center;transition:opacity .25s ease}
 .dsgs.sw{opacity:0}
 .dsgf{width:100%;background:var(--panel);overflow:hidden;box-sizing:border-box}
-.dsgf.mob{max-width:390px;border:6px solid #1a1a1a;border-radius:30px}
-.dsgf.tab{max-width:760px;border:8px solid #1a1a1a;border-radius:22px}
-.dsgf.desk{max-width:1100px;border:1px solid var(--line);border-radius:10px}
+.dsgf.mob{max-width:390px;border-radius:12px}
+.dsgf.tab{max-width:760px;border-radius:12px}
+.dsgf.desk{max-width:1100px;border-radius:12px}
 .dsgf figure{margin:0}
 .dsgf figure+figure{border-top:1px solid var(--line)}
 .dsgf img{display:block;width:100%;height:auto;cursor:zoom-in;background:var(--soft);min-height:120px}
@@ -618,6 +618,33 @@ html.kt-spot::view-transition-new(root){animation:kt-spot .95s cubic-bezier(.4,0
 .hero h1,.hero p,.hero .hchips{max-width:calc(100% - 200px)}
 .dsgart{display:block;width:100%;max-width:420px;height:auto;margin:16px auto 4px;pointer-events:none;user-select:none}
 @media(max-width:760px){.hero .hart{right:10px;max-height:104px}.hero h1,.hero p,.hero .hchips{max-width:calc(100% - 96px)}.hero{min-height:120px}}
+
+/* file previews */
+.files li{align-items:center}
+.files .fl{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.fth{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none;border:1px solid var(--line);background:var(--soft);display:block}
+.fext{width:44px;height:44px;border-radius:8px;flex:none;border:1px solid var(--line);background:var(--soft);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:uppercase}
+/* updates */
+.kt-ib{position:relative}
+.nb{position:absolute;top:1px;right:1px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#e11d48;color:#fff;font-size:10px;font-weight:600;line-height:16px;text-align:center;box-sizing:border-box}
+.ntdlg{border:1px solid var(--line);border-radius:16px;padding:22px;width:min(420px,calc(100vw - 32px));max-height:86vh;overflow:auto;background:var(--panel);color:var(--fg);box-shadow:0 24px 60px -12px rgba(15,23,42,.35);box-sizing:border-box}
+.ntdlg::backdrop{background:rgba(15,23,42,.4);backdrop-filter:blur(3px)}
+.ntdlg h2{margin:0 0 4px;font-size:18px}
+.ntdlg .ntl{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ntdlg .ntl li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.ntdlg .ntl li.nw{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
+.ntdlg .ntl i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:7px;background:var(--line)}
+.ntdlg .ntl li.nw i{background:var(--accent)}
+.ntdlg .ntl .tx{min-width:0;overflow-wrap:anywhere}
+.ntdlg .ntl .mt{font-size:12px;color:var(--muted);margin-top:2px}
+.ntdlg .ntb{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.ntdlg .ntb button{min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer;font:inherit}
+.ntdlg .ntb button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.ntdlg .ntbell{width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--accent);display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.ntdlg .ntbell svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ntdlg.in{animation:ntin .22s ease}
+@keyframes ntin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.ntdlg.in{animation:none}}
 </style>
 </head>
 <body>
@@ -625,12 +652,12 @@ html.kt-spot::view-transition-new(root){animation:kt-spot .95s cubic-bezier(.4,0
 <aside class="side" id="side" aria-label="Portal menu">
 <div class="brand"><svg viewBox="0 0 91 91" aria-hidden="true"><rect width="91" height="91" fill="#0D81FC"/><path d="M42.48 64.0482L30 76.8862V18.7623L68.8113 59.1104H51.2571L58.1142 75.0522L48.5142 79.5667L42.48 64.0482Z" fill="#F9FAFB"/><rect x="30" y="11" width="19.4057" height="19.4057" fill="#F9FAFB"/></svg><div><b>yoursite.lk</b></div></div>
 <nav id="nav" aria-label="Sections"></nav>
-<div class="kt-side"><button type="button" class="kt-ib" id="lang-b" aria-label="Language" data-tip="Language" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></button><button type="button" class="kt-ib" id="kt-disp-b" aria-label="Display" data-tip="Display"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg></button><button type="button" class="kt-ib" id="tour-b" aria-label="Take the tour" data-tip="Take the tour"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.8.6-1.5 1-1.5 2M12 17h.01"/></svg></button></div>
+<div class="kt-side"><button type="button" class="kt-ib" id="bell-b" aria-label="Updates" data-tip="Updates"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0112 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 004 0"/></svg></button><button type="button" class="kt-ib" id="lang-b" aria-label="Language" data-tip="Language" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></button><button type="button" class="kt-ib" id="kt-disp-b" aria-label="Display" data-tip="Display"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg></button><button type="button" class="kt-ib" id="tour-b" aria-label="Take the tour" data-tip="Take the tour"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.8.6-1.5 1-1.5 2M12 17h.01"/></svg></button></div>
 <div class="kt-disp" id="kt-disp" hidden><div data-kt-theme="icons"></div></div>
 <div class="help"><a href="mailto:help@yoursite.lk">help@yoursite.lk</a><br>0778770095</div>
 </aside>
 <div class="col">
-<div class="bar"><h1 id="ptitle">Client portal</h1><span id="biz"></span><button type="button" class="kt-ib kt-ib2" id="lang-b2" aria-label="Language" data-tip="Language" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></button><button type="button" class="kt-ib kt-ib2" id="kt-disp-b2" aria-label="Display" data-tip="Display"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg></button><button type="button" class="kt-ib kt-ib2" id="tour-b2" aria-label="Take the tour" data-tip="Take the tour"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.8.6-1.5 1-1.5 2M12 17h.01"/></svg></button></div>
+<div class="bar"><h1 id="ptitle">Client portal</h1><span id="biz"></span><button type="button" class="kt-ib kt-ib2" id="bell-b2" aria-label="Updates" data-tip="Updates"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0112 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 004 0"/></svg></button><button type="button" class="kt-ib kt-ib2" id="lang-b2" aria-label="Language" data-tip="Language" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></button><button type="button" class="kt-ib kt-ib2" id="kt-disp-b2" aria-label="Display" data-tip="Display"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg></button><button type="button" class="kt-ib kt-ib2" id="tour-b2" aria-label="Take the tour" data-tip="Take the tour"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.8.6-1.5 1-1.5 2M12 17h.01"/></svg></button></div>
 <main id="root" aria-live="polite"><div class="center muted" id="kt-load">Loading your portal…</div></main>
 <footer id="foot">This page is private to you. Please do not share the link. Questions? <a href="mailto:help@yoursite.lk">help@yoursite.lk</a> · 0778770095</footer>
 </div>
@@ -1992,7 +2019,7 @@ function rpc(fn,args){return fetch(CONFIG.url+"/rest/v1/rpc/"+fn,{method:"POST",
 var redraw=null;
 function invalid(){redraw=invalid;clear();root.appendChild(el("div",{class:"center"},[el("h1",{text:t("This link is not active")}),el("p",{class:"muted",text:t("The portal link may have been turned off or replaced. Please ask us for a new one at help@yoursite.lk.")})]))}
 function loadErr(){redraw=loadErr;clear();root.appendChild(el("div",{class:"center"},[el("h1",{text:t("Could not load your portal")}),el("p",{class:"muted",text:t("Check your internet connection and reload the page.")})]))}
-function load(){return rpc("portal_view",{p_token:token}).then(function(d){if(!d){invalid();return}data=d;render();tourAuto()}).catch(loadErr)}
+function load(){return rpc("portal_view",{p_token:token}).then(function(d){if(!d){invalid();return}data=d;render();tourAuto();if(window.nBoot&&!window.__nb){window.__nb=1;nBoot()}}).catch(loadErr)}
 function stageBlock(p){
  var i=STAGES.indexOf(p.stage);if(i<0)i=0;
  var box=el("div",{class:"panel"});
@@ -2222,7 +2249,10 @@ function filesBlock(){
  var box=el("div",{class:"panel"});box.appendChild(el("h2",{text:t("Files you have sent")}));
  if(!data.files.length){box.appendChild(el("p",{class:"muted",style:"margin:0",text:t("Nothing yet. Files you send will be listed here.")}));return box}
  var ul=el("ul",{class:"files"});
- data.files.forEach(function(f){ul.appendChild(el("li",{},[el("div",{class:"n"},[el("div",{text:f.name}),el("div",{class:"meta",text:(f.kind?t(f.kind):t("File"))+" · "+fsize(f.size)})]),el("span",{class:"meta",text:fdate(f.at)})]))});
+ data.files.forEach(function(f){
+  var ex=(String(f.name||"").match(/\.([A-Za-z0-9]{1,5})$/)||[0,"file"])[1].toLowerCase();
+  var pv=/^data:image\/(webp|jpeg|png);base64,/.test(f.thumb||"")?el("img",{class:"fth",alt:"",width:"44",height:"44",src:f.thumb}):el("div",{class:"fext","aria-hidden":"true",text:ex.slice(0,4)});
+  ul.appendChild(el("li",{},[el("div",{class:"fl"},[pv,el("div",{class:"n"},[el("div",{text:f.name}),el("div",{class:"meta",text:(f.kind?t(f.kind):t("File"))+" · "+fsize(f.size)})])]),el("span",{class:"meta",text:fdate(f.at)})]))});
  box.appendChild(ul);return box;
 }
 var VIEWS=[["overview","Overview",'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>'],["preview","Website preview",'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 21h8"/></svg>'],["checklist","Content checklist",'<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>'],["files","Send files",'<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg>']];
@@ -2269,6 +2299,13 @@ function putFile(path,file,onp){return new Promise(function(res,rej){
  x.onload=function(){if(x.status>=200&&x.status<300){onp(1);res()}else{var m=t("Upload failed");try{m=JSON.parse(x.responseText).message||m}catch(e){}rej({message:/row-level|policy|unauthorized/i.test(m)?t("This link is no longer active"):m})}};
  x.onerror=function(){rej({message:t("Network problem")})};x.send(file)})}
 window.addEventListener("beforeunload",function(e){if(uploading>0){e.preventDefault();e.returnValue=""}});
+function makeThumb(f){
+ return new Promise(function(res){
+  if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type||"")||f.size>15728640)return res("");
+  var u=URL.createObjectURL(f),im=new Image(),done=function(v){try{URL.revokeObjectURL(u)}catch(e){}res(v)};
+  var to=setTimeout(function(){done("")},6000);
+  im.onload=function(){clearTimeout(to);try{var S=96,c=document.createElement("canvas");c.width=c.height=S;var g=c.getContext("2d"),m=Math.min(im.naturalWidth,im.naturalHeight);if(!m)return done("");g.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,S,S);var d=c.toDataURL("image/webp",.72);if(d.indexOf("data:image/webp")!==0)d=c.toDataURL("image/jpeg",.72);done(d.length<15000?d:"")}catch(e){done("")}};
+  im.onerror=function(){clearTimeout(to);done("")};im.src=u})}
 function send(files,o){
  if(!files.length)return;
  var prog=$("prog"),chain=Promise.resolve(),n=0,bad=0;
@@ -2279,7 +2316,7 @@ function send(files,o){
    if(!f.size){ur.fail(t("Empty file"));bad++;return}
    uploading++;ur.set(0);
    var path=data.prefix+Date.now().toString(36)+Math.random().toString(36).slice(2,5)+"-"+safeName(f.name);
-   return putFile(path,f,ur.set).then(function(){return rpc("portal_register",{p_token:token,p_path:path,p_name:f.name,p_size:f.size,p_type:f.type||"",p_kind:o.kind,p_note:o.note,p_project:o.project||"",p_ask:o.ask||""})})
+   return makeThumb(f).then(function(th){return putFile(path,f,ur.set).then(function(){return rpc("portal_register",{p_token:token,p_path:path,p_name:f.name,p_size:f.size,p_type:f.type||"",p_kind:o.kind,p_note:o.note,p_project:o.project||"",p_ask:o.ask||"",p_thumb:th})})})
     .then(function(){n++;ur.done()}).catch(function(e){bad++;ur.fail((e&&e.message)||t("Failed"))}).then(function(){uploading--});
   });
  });
@@ -2293,14 +2330,14 @@ function applyStatic(){
  if(lang!=="en"&&!$("lang-font")){var lk=document.createElement("link");lk.id="lang-font";lk.rel="stylesheet";lk.href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600&display=swap";document.head.appendChild(lk)}
  document.title=t("Client portal")+" · yoursite.lk";
  $("side").setAttribute("aria-label",t("Portal menu"));$("nav").setAttribute("aria-label",t("Sections"));
- [["lang-b","Language"],["lang-b2","Language"],["kt-disp-b","Display"],["kt-disp-b2","Display"],["tour-b","Take the tour"],["tour-b2","Take the tour"]].forEach(function(x){var b=$(x[0]);if(b){b.setAttribute("aria-label",t(x[1]));b.setAttribute("data-tip",t(x[1]))}});
+ [["bell-b","Updates"],["bell-b2","Updates"],["lang-b","Language"],["lang-b2","Language"],["kt-disp-b","Display"],["kt-disp-b2","Display"],["tour-b","Take the tour"],["tour-b2","Take the tour"]].forEach(function(x){var b=$(x[0]);if(b){b.setAttribute("aria-label",t(x[1]));b.setAttribute("data-tip",t(x[1]))}});
  var f=$("foot");f.textContent="";f.appendChild(document.createTextNode(t("This page is private to you. Please do not share the link. Questions?")+" "));var a=document.createElement("a");a.href="mailto:help@yoursite.lk";a.textContent="help@yoursite.lk";f.appendChild(a);f.appendChild(document.createTextNode(" · 0778770095"));
  KT.setTheme(document.documentElement.getAttribute("data-theme")||"system",false);
  if(lp){lp.textContent="";lp.setAttribute("role","menu");lp.setAttribute("aria-label",t("Language"));LANGS.forEach(function(L){var b=el("button",{type:"button",role:"menuitemradio","aria-checked":L[0]===lang?"true":"false","data-lang":L[0],lang:L[0]},[el("span",{text:L[1]})]);var c=document.createElement("span");c.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';b.appendChild(c.firstChild);b.onclick=function(){KT.vis(lp,false);setLang(L[0])};lp.appendChild(b)})}
 }
 function setLang(l){
  if(l===lang||!I18N[l]&&l!=="en")return;lang=l;try{localStorage.setItem(LKEY,l)}catch(e){}
- applyStatic();buildNavSafe();if(data){render()}else if(redraw)redraw();
+ applyStatic();buildNavSafe();if(data){render()}else if(redraw)redraw();if(window.nBoot)nPaint();
  var cur=document.querySelector(".sec:not([hidden])");if(cur)KT.tabIn(cur);
 }
 function buildNavSafe(){if(data)buildNav()}
@@ -2320,6 +2357,7 @@ token=m?m[1]:"";
 /* tour */
 Object.assign(I18N.si,{"Your website is approved!": "ඔබේ වෙබ් අඩවිය අනුමත විය!", "Thank you. We will take it from here and keep you posted here in your portal.": "ස්තූතියි. අපි ඉතිරි කටයුතු බලා ගන්නෙමු, ඔබේ පෝර්ටලය මගින් ඔබට දැනුම් දෙන්නෙමු.", "A short tour of where everything is and the small features that save you time. You can skip it any time and replay it later with the help button.": "සියල්ල ඇති තැන් සහ ඔබේ කාලය ඉතිරි කරන කුඩා පහසුකම් පිළිබඳ කෙටි සංචාරයක්. ඕනෑම වේලාවක මඟ හැර, පසුව උදව් බොත්තමෙන් නැවත බලන්න.", "Where your project stands": "ඔබේ ව්‍යාපෘතිය කොතැනදැයි", "The highlighted step shows where we are now. Updates and messages from us appear here too.": "උද්දීපනය කළ පියවරෙන් අප දැන් සිටින තැන පෙනේ. අපගේ යාවත්කාලීන සහ පණිවිඩද මෙහි දිස්වේ.", "Common questions": "නිතර අසන ප්‍රශ්න", "Quick answers about files, changes, payments and launch. Tap a question to open it.": "ගොනු, වෙනස්කම්, ගෙවීම් සහ දියත් කිරීම ගැන ඉක්මන් පිළිතුරු. විවෘත කිරීමට ප්‍රශ්නයක් ස්පර්ශ කරන්න.", "Watch your site while we build it, then approve it or ask for changes right below.": "අප සාදන අතරතුර ඔබේ අඩවිය නරඹා, පහතින්ම අනුමත කරන්න හෝ වෙනස්කම් ඉල්ලන්න.", "See it on any screen": "ඕනෑම තිරයක බලන්න", "Switch between mobile, tablet and desktop to check how your site looks on each.": "ඔබේ අඩවිය එකක් එකක් මත පෙනෙන ආකාරය බැලීමට ජංගම, ටැබ්ලට් සහ ඩෙස්ක්ටොප් අතර මාරු වන්න.", "Full screen": "සම්පූර්ණ තිරය", "Use the full screen button for a bigger view. Press Esc to come back.": "විශාල දසුනක් සඳහා සම්පූර්ණ තිර බොත්තම භාවිතා කරන්න. ආපසු එන්න Esc ඔබන්න.", "Approve or ask for changes": "අනුමත කරන්න හෝ වෙනස්කම් ඉල්ලන්න", "Happy with it? Tap Approve preview. Want something different? Choose Request changes and tell us what to fix. We read every message.": "සෑහීමකට පත්ද? පෙරදසුන අනුමත කරන්න ඔබන්න. වෙනසක් අවශ්‍යද? වෙනස්කම් ඉල්ලන්න තෝරා අප කළ යුතු දේ කියන්න. අපි සියලු පණිවිඩ කියවමු.", "Open it on your phone": "ඔබේ දුරකථනයෙන් විවෘත කරන්න", "Copy the link, open it in a new tab, or scan the QR code with your phone to see the real mobile version.": "සබැඳිය පිටපත් කරන්න, නව ටැබයක විවෘත කරන්න, නැතහොත් සැබෑ ජංගම අනුවාදය බැලීමට QR කේතය ඔබේ දුරකථනයෙන් ස්කෑන් කරන්න.", "Upload straight from the list": "ලැයිස්තුවෙන්ම උඩුගත කරන්න", "Tap Upload next to an item. It is ticked as soon as we receive your file, and Add more lets you send extra.": "අයිතමයක් අසල උඩුගත කරන්න ස්පර්ශ කරන්න. ඔබේ ගොනුව ලැබූ වහාම එය සලකුණු වේ; තවත් එක් කරන්න මගින් අමතර ගොනු යැවිය හැක.", "Drag files here or tap to choose them. Images, PDFs, documents and zip files up to 25 MB each.": "ගොනු මෙතැනට ඇද දමන්න හෝ තේරීමට ස්පර්ශ කරන්න. රූප, PDF, ලේඛන සහ zip ගොනු, එක් ගොනුවකට 25 MB දක්වා.", "Say what it is": "එය කුමක්දැයි කියන්න", "Pick what the file is and add a short note, like where it goes on the site. It helps us place it correctly.": "ගොනුව කුමක්දැයි තෝරා, අඩවියේ එය යා යුතු තැන වැනි කෙටි සටහනක් එක් කරන්න. එය නිවැරදිව යෙදීමට අපට උපකාරී වේ.", "Read this portal in English, Sinhala or Tamil. Your choice is remembered.": "මෙම පෝර්ටලය ඉංග්‍රීසි, සිංහල හෝ දෙමළ භාෂාවෙන් කියවන්න. ඔබේ තේරීම මතක තබා ගනී.", "Replay this tour": "මෙම සංචාරය නැවත බලන්න", "Tap the help button any time to see this tour again.": "මෙම සංචාරය නැවත බැලීමට ඕනෑම වේලාවක උදව් බොත්තම ස්පර්ශ කරන්න.", "Questions or changes? Email help@yoursite.lk or call 0778770095.": "ප්‍රශ්න හෝ වෙනස්කම්? help@yoursite.lk වෙත ඊමේල් කරන්න හෝ 0778770095 අමතන්න."});Object.assign(I18N.ta,{"Your website is approved!": "உங்கள் இணையதளம் அங்கீகரிக்கப்பட்டது!", "Thank you. We will take it from here and keep you posted here in your portal.": "நன்றி. மீதியை நாங்கள் பார்த்துக்கொள்கிறோம், உங்கள் போர்ட்டலில் தகவல் தெரிவிப்போம்.", "A short tour of where everything is and the small features that save you time. You can skip it any time and replay it later with the help button.": "எல்லாம் எங்கே உள்ளது என்பதையும் நேரத்தைச் சேமிக்கும் சிறு வசதிகளையும் காட்டும் சிறு சுற்றுப்பயணம். எப்போது வேண்டுமானாலும் தவிர்க்கலாம்; பின்னர் உதவி பொத்தானில் மீண்டும் பார்க்கலாம்.", "Where your project stands": "உங்கள் திட்டம் எங்கே உள்ளது", "The highlighted step shows where we are now. Updates and messages from us appear here too.": "முன்னிலைப்படுத்தப்பட்ட படி நாங்கள் இப்போது இருக்கும் நிலையைக் காட்டுகிறது. எங்கள் புதுப்பிப்புகளும் செய்திகளும் இங்கே தோன்றும்.", "Common questions": "அடிக்கடி கேட்கப்படும் கேள்விகள்", "Quick answers about files, changes, payments and launch. Tap a question to open it.": "கோப்புகள், மாற்றங்கள், கட்டணம், வெளியீடு பற்றிய விரைவான பதில்கள். திறக்க ஒரு கேள்வியைத் தொடவும்.", "Watch your site while we build it, then approve it or ask for changes right below.": "நாங்கள் உருவாக்கும்போதே உங்கள் தளத்தைப் பாருங்கள்; கீழேயே அங்கீகரிக்கவும் அல்லது மாற்றங்களைக் கேட்கவும்.", "See it on any screen": "எந்தத் திரையிலும் பாருங்கள்", "Switch between mobile, tablet and desktop to check how your site looks on each.": "ஒவ்வொன்றிலும் உங்கள் தளம் எப்படித் தெரிகிறது என்று பார்க்க மொபைல், டேப்லெட், டெஸ்க்டாப் இடையே மாறுங்கள்.", "Full screen": "முழுத்திரை", "Use the full screen button for a bigger view. Press Esc to come back.": "பெரிய காட்சிக்கு முழுத்திரை பொத்தானைப் பயன்படுத்துங்கள். திரும்ப Esc அழுத்தவும்.", "Approve or ask for changes": "அங்கீகரிக்கவும் அல்லது மாற்றம் கேளுங்கள்", "Happy with it? Tap Approve preview. Want something different? Choose Request changes and tell us what to fix. We read every message.": "திருப்தியா? முன்னோட்டத்தை அங்கீகரி என்பதைத் தொடவும். வேறு வேண்டுமா? மாற்றங்களைக் கோரு என்பதைத் தேர்ந்து என்ன சரிசெய்ய வேண்டும் என்று சொல்லுங்கள். ஒவ்வொரு செய்தியையும் படிக்கிறோம்.", "Open it on your phone": "உங்கள் தொலைபேசியில் திறக்கவும்", "Copy the link, open it in a new tab, or scan the QR code with your phone to see the real mobile version.": "இணைப்பை நகலெடுக்கவும், புதிய தாவலில் திறக்கவும், அல்லது உண்மையான மொபைல் பதிப்பைக் காண QR குறியீட்டை உங்கள் தொலைபேசியில் ஸ்கேன் செய்யவும்.", "Upload straight from the list": "பட்டியலிலிருந்தே பதிவேற்றுங்கள்", "Tap Upload next to an item. It is ticked as soon as we receive your file, and Add more lets you send extra.": "ஒரு உருப்படியின் அருகே பதிவேற்று என்பதைத் தொடவும். உங்கள் கோப்பு கிடைத்ததும் அது டிக் செய்யப்படும்; மேலும் சேர் மூலம் கூடுதலாக அனுப்பலாம்.", "Drag files here or tap to choose them. Images, PDFs, documents and zip files up to 25 MB each.": "கோப்புகளை இங்கே இழுத்து விடுங்கள் அல்லது தேர்ந்தெடுக்கத் தொடவும். படங்கள், PDF, ஆவணங்கள், zip கோப்புகள்; ஒவ்வொன்றும் 25 MB வரை.", "Say what it is": "அது என்ன என்று சொல்லுங்கள்", "Pick what the file is and add a short note, like where it goes on the site. It helps us place it correctly.": "கோப்பு என்ன என்பதைத் தேர்ந்து, தளத்தில் அது எங்கே செல்ல வேண்டும் போன்ற சிறு குறிப்பைச் சேர்க்கவும். சரியாக வைக்க இது உதவும்.", "Read this portal in English, Sinhala or Tamil. Your choice is remembered.": "இந்த போர்ட்டலை ஆங்கிலம், சிங்களம் அல்லது தமிழில் படிக்கலாம். உங்கள் தேர்வு நினைவில் வைக்கப்படும்.", "Replay this tour": "இந்தச் சுற்றுப்பயணத்தை மீண்டும் பாருங்கள்", "Tap the help button any time to see this tour again.": "இந்தச் சுற்றுப்பயணத்தை மீண்டும் காண எப்போது வேண்டுமானாலும் உதவி பொத்தானைத் தொடவும்.", "Questions or changes? Email help@yoursite.lk or call 0778770095.": "கேள்விகள் அல்லது மாற்றங்கள்? help@yoursite.lk க்கு மின்னஞ்சல் அனுப்புங்கள் அல்லது 0778770095 அழைக்கவும்."});
 Object.assign(I18N.si,{"Design preview": "නිර්මාණ පෙරදසුන", "Design": "නිර්මාණය", "Live site": "සජීවී අඩවිය", "Close": "වසන්න", "This image could not be loaded.": "මෙම රූපය පූරණය කළ නොහැකි විය.", "These are design images, not the working website yet. Tap an image to see it larger.": "මේවා නිර්මාණ රූප වන අතර තවම ක්‍රියාත්මක වෙබ් අඩවිය නොවේ. විශාලව බැලීමට රූපයක් ඔබන්න.", "Design images": "නිර්මාණ රූප", "While we design your website, you will see our design images here. Switch between mobile, tablet and desktop, and tap an image to see it larger.": "අපි ඔබේ වෙබ් අඩවිය නිර්මාණය කරන අතරතුර, අපගේ නිර්මාණ රූප මෙහි දිස්වේ. ජංගම, ටැබ්ලට් සහ ඩෙස්ක්ටොප් අතර මාරු වී, විශාලව බැලීමට රූපයක් ඔබන්න."});Object.assign(I18N.ta,{"Design preview": "வடிவமைப்பு முன்னோட்டம்", "Design": "வடிவமைப்பு", "Live site": "நேரடி தளம்", "Close": "மூடு", "This image could not be loaded.": "இந்தப் படத்தை ஏற்ற முடியவில்லை.", "These are design images, not the working website yet. Tap an image to see it larger.": "இவை வடிவமைப்புப் படங்கள், இன்னும் செயல்படும் இணையதளம் அல்ல. பெரிதாகப் பார்க்க படத்தைத் தட்டவும்.", "Design images": "வடிவமைப்புப் படங்கள்", "While we design your website, you will see our design images here. Switch between mobile, tablet and desktop, and tap an image to see it larger.": "உங்கள் இணையதளத்தை வடிவமைக்கும் போது, எங்கள் வடிவமைப்புப் படங்கள் இங்கே தோன்றும். மொபைல், டேப்லெட், டெஸ்க்டாப் இடையே மாறி, பெரிதாகப் பார்க்க படத்தைத் தட்டவும்."});
+Object.assign(I18N.si,{"Updates": "යාවත්කාලීන", "Update on your website": "ඔබේ වෙබ් අඩවිය පිළිබඳ යාවත්කාලීනයක්", "Your website moved to: {stage}": "ඔබේ වෙබ් අඩවිය මෙම පියවරට ගියේය: {stage}", "Your website preview link was updated.": "ඔබේ වෙබ් අඩවි පෙරදසුන් සබැඳිය යාවත්කාලීන කරන ලදී.", "Your website preview link is ready.": "ඔබේ වෙබ් අඩවි පෙරදසුන් සබැඳිය සූදානම්.", "{n} new design images are ready to review.": "නව නිර්මාණ රූප {n}ක් සමාලෝචනයට සූදානම්.", "A new design image is ready to review.": "නව නිර්මාණ රූපයක් සමාලෝචනයට සූදානම්.", "See what's new": "අලුත් දේ බලන්න", "No updates yet. We will let you know here when something changes.": "තවම යාවත්කාලීන නැත. යමක් වෙනස් වූ විට අපි මෙහි දන්වමු.", "Turn on alerts on this device": "මෙම උපාංගයේ දැනුම්දීම් සක්‍රිය කරන්න", "Alerts are on for this device.": "මෙම උපාංගයේ දැනුම්දීම් සක්‍රියයි.", "New": "නව"});Object.assign(I18N.ta,{"Updates": "புதுப்பிப்புகள்", "Update on your website": "உங்கள் இணையதளம் குறித்த புதுப்பிப்பு", "Your website moved to: {stage}": "உங்கள் இணையதளம் இந்த நிலைக்கு நகர்ந்தது: {stage}", "Your website preview link was updated.": "உங்கள் இணையதள முன்னோட்ட இணைப்பு புதுப்பிக்கப்பட்டது.", "Your website preview link is ready.": "உங்கள் இணையதள முன்னோட்ட இணைப்பு தயார்.", "{n} new design images are ready to review.": "{n} புதிய வடிவமைப்புப் படங்கள் மதிப்பாய்வுக்குத் தயார்.", "A new design image is ready to review.": "ஒரு புதிய வடிவமைப்புப் படம் மதிப்பாய்வுக்குத் தயார்.", "See what's new": "புதியவற்றைப் பார்க்க", "No updates yet. We will let you know here when something changes.": "இன்னும் புதுப்பிப்புகள் இல்லை. ஏதேனும் மாறினால் இங்கே தெரிவிப்போம்.", "Turn on alerts on this device": "இந்தச் சாதனத்தில் அறிவிப்புகளை இயக்கு", "Alerts are on for this device.": "இந்தச் சாதனத்தில் அறிவிப்புகள் இயக்கத்தில் உள்ளன.", "New": "புதிது"});
 var TOUR0=[
  {t:"Welcome to your portal",x:"A short tour of where everything is and the small features that save you time. You can skip it any time and replay it later with the help button."},
  {t:"Overview",x:"Follow your website step by step, see our progress updates and the planned launch date.",view:"overview",sel:function(){return navBtn(0)}},
@@ -2383,6 +2421,77 @@ function tour(start){
  skip.onclick=function(){end(false)};never.onclick=function(){end(true)};bk.onclick=function(){go(-1)};nx.onclick=function(){go(1)};
  addEventListener("resize",place);addEventListener("scroll",place,true);document.addEventListener("keydown",key,true);
  show(true);
+}
+/* updates: popup, bell, polling */
+var NK="yslk-seen-"+(token||"x").slice(0,16),ntTimer=0,ntOpen=null;
+function nGet(){try{return localStorage.getItem(NK)}catch(e){return null}}
+function nSet(v){try{localStorage.setItem(NK,v)}catch(e){}}
+function nAll(d){var a=[];((d||data||{}).projects||[]).forEach(function(p){(p.notices||[]).forEach(function(n){a.push(Object.assign({pname:p.name},n))})});a.sort(function(x,y){return String(x.at).localeCompare(String(y.at))});return a}
+function nText(n){
+ if(n.kind==="stage")return t("Your website moved to: {stage}",{stage:t(LABEL[n.stage]||n.stage)});
+ if(n.kind==="preview")return n.updated?t("Your website preview link was updated."):t("Your website preview link is ready.");
+ var k=Number(n.n)||1;return k>1?t("{n} new design images are ready to review.",{n:k}):t("A new design image is ready to review.")}
+function nUnread(d){var s=nGet();if(s===null)return [];return nAll(d).filter(function(n){return String(n.at)>s})}
+function nMark(d){var a=nAll(d);nSet(a.length?String(a[a.length-1].at):(nGet()||"0"))}
+function nBase(){return t("Client portal")+" \u00b7 yoursite.lk"}
+function nPaint(){
+ var n=nUnread().length;
+ ["bell-b","bell-b2"].forEach(function(id){var b=$(id);if(!b)return;var o=b.querySelector(".nb");if(!n){if(o)o.remove();return}if(!o){o=el("span",{class:"nb","aria-hidden":"true"});b.appendChild(o)}o.textContent=n>9?"9+":String(n)});
+ document.title=(n?"("+n+") ":"")+nBase();
+}
+var NBELL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0112 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 004 0"/></svg>';
+function nDialog(title,list,fresh,go){
+ if(ntOpen){try{ntOpen.close()}catch(e){}ntOpen.remove();ntOpen=null}
+ var d=el("dialog",{class:"ntdlg in","aria-labelledby":"ntt"}),multi=data.projects.length>1;
+ var ic=el("div",{class:"ntbell"});ic.innerHTML=NBELL;d.appendChild(ic);d.appendChild(el("h2",{id:"ntt",text:title}));
+ var ul=el("ul",{class:"ntl"});
+ if(!list.length)ul.appendChild(el("li",{},[el("div",{class:"tx muted",text:t("No updates yet. We will let you know here when something changes.")})]));
+ list.forEach(function(n){var isNew=fresh.indexOf(n.id)>=0;ul.appendChild(el("li",{class:isNew?"nw":""},[el("i"),el("div",{class:"tx"},[el("div",{text:nText(n)}),el("div",{class:"mt",text:(multi?n.pname+" \u00b7 ":"")+fdate(n.at)+(isNew?" \u00b7 "+t("New"):"")})])]))});
+ d.appendChild(ul);
+ var bar=el("div",{class:"ntb"});
+ if(window.Notification&&Notification.permission==="default"&&!go){var al=el("button",{type:"button",text:t("Turn on alerts on this device")});al.onclick=function(){Notification.requestPermission().then(function(r){if(r==="granted"){al.textContent=t("Alerts are on for this device.");al.disabled=true}})};bar.appendChild(al)}
+ var cl=el("button",{type:"button",text:t("Close")});bar.appendChild(cl);
+ var gb=null;if(go){gb=el("button",{type:"button",class:"primary",text:t("See what's new")});bar.appendChild(gb)}
+ d.appendChild(bar);
+ function close(then){d.classList.remove("in");try{d.close()}catch(e){}d.remove();if(ntOpen===d)ntOpen=null;nPaint();if(then)then()}
+ cl.onclick=function(){close(go?go.after:null)};if(gb)gb.onclick=function(){close(function(){go.after&&go.after();go.run&&go.run()})};
+ d.addEventListener("cancel",function(e){e.preventDefault();close(go?go.after:null)});d.addEventListener("click",function(e){if(e.target===d)close(go?go.after:null)});
+ document.body.appendChild(d);ntOpen=d;if(d.showModal)d.showModal();else d.setAttribute("open","");(gb||cl).focus();
+}
+function nBell(){var all=nAll(),un=nUnread().map(function(n){return n.id});nDialog(t("Updates"),all.slice(-20).reverse(),un,null);nMark();nPaint()}
+["bell-b","bell-b2"].forEach(function(id){var b=$(id);if(b)b.onclick=nBell});
+function nBusy(){return tourOn||ntOpen||document.querySelector("dialog[open]")||uploading>0}
+function nSafeRender(){var ta=document.querySelector(".fbx textarea");if(uploading>0||(ta&&ta.value.trim()))return;render()}
+function nShow(d,quiet){
+ var un=nUnread(d);if(!un.length)return false;
+ var last=un[un.length-1],ids=un.map(function(n){return n.id});
+ var after=function(){data=d;nMark(d);nSafeRender();nPaint()};
+ nMark(d);
+ if(!quiet)nDialog(t("Update on your website"),un.slice(-5).reverse(),ids,{after:after,run:function(){setView(nView(last));window.scrollTo(0,0)}});
+ if(document.hidden&&window.Notification&&Notification.permission==="granted"){try{new Notification(t("Update on your website"),{body:un.map(nText).join("\n"),tag:"yslk-update"})}catch(e){}}
+ return true}
+function nView(n){return n.kind==="stage"?"overview":"preview"}
+function nBoot(){
+ if(nGet()===null){var a=nAll();nSet(a.length?String(a[a.length-1].at):"0")}
+ nPaint();
+ setTimeout(function(){if(nBusy())return;nShow(data)},1300);
+ if(!ntTimer)ntTimer=setInterval(nPoll,60000);
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)nPoll()});
+}
+window.nBoot=nBoot;
+function nPoll(){
+ if(!data||!token)return;
+ rpc("portal_view",{p_token:token}).then(function(d){
+  if(!d)return;
+  var old={};nAll().forEach(function(n){old[n.id]=1});
+  var fresh=nAll(d).filter(function(n){return !old[n.id]});
+  if(!fresh.length)return;
+  if(nBusy()){data=d;nPaint();return}
+  var un=nUnread(d);
+  if(!un.length){data=d;nSafeRender();return}
+  nShow(d)||(data=d);
+  data=d;nPaint();
+ }).catch(function(){});
 }
 function tourAuto(){if(!tget()&&!tseen()&&!tourOn)setTimeout(function(){if(!tget()&&!tseen())tour(0)},900)}
 ["tour-b","tour-b2"].forEach(function(id){var b=$(id);if(b)b.onclick=function(){tour(0)}});
