@@ -1030,7 +1030,10 @@ window.FILEAPI={
   });
  },
  url:function(path,dl){return sb.storage.from(BUCKET).createSignedUrl(path,3600,dl?{download:true}:undefined).then(function(r){if(r.error)throw r.error;return r.data.signedUrl})},
- remove:function(paths){return sb.storage.from(BUCKET).remove(paths).then(function(r){if(r.error)throw r.error;return r.data})}};
+ remove:function(paths){return sb.storage.from(BUCKET).remove(paths).then(function(r){if(r.error)throw r.error;return r.data})},
+ designUpload:function(path,file){return sb.storage.from("design-previews").upload(path,file,{contentType:file.type,upsert:false,cacheControl:"31536000"}).then(function(r){if(r.error)throw r.error;return r.data})},
+ designUrl:function(path){return sb.storage.from("design-previews").getPublicUrl(path).data.publicUrl},
+ designRemove:function(paths){return sb.storage.from("design-previews").remove(paths).then(function(r){if(r.error)throw r.error;return r.data})}};
 function copy(o){return o===undefined?undefined:JSON.parse(JSON.stringify(o))}
 function notify(){setTimeout(function(){subs.slice().forEach(function(f){f()})},0)}
 function snapDoc(path){var p=path.split("/"),o=(cache[p[0]]||{})[p[1]],c=copy(o);return{id:p[1],exists:!!o,data:function(){return c}}}
@@ -1428,6 +1431,7 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 <div class="pps" id="pps-link" role="tabpanel" aria-labelledby="ppt-link">
 <label for="pp-ppreview">Website preview link</label>
 <div class="row" style="margin-bottom:16px"><input id="pp-ppreview" type="text" inputmode="url" placeholder="https://your-preview-site.example" style="flex:1;min-width:200px"><button class="b small primary" id="pp-ppreview-save" type="button">Save link</button></div>
+<div id="pp-designs" hidden><label>Design images (from Figma)</label><p class="hint" style="margin:0 0 10px">For the design stage. Export one image per screen from Figma (PNG, JPG or WebP, up to 15 MB) and add it under the device it is for. The client sees them in their Website preview, with a Mobile, Tablet and Desktop switch.</p><div class="list" id="pp-designs-list"></div></div>
 </div><div class="pps" id="pps-msg" role="tabpanel" aria-labelledby="ppt-msg" hidden>
 <label for="pp-pnote">Message about this project</label>
 <textarea id="pp-pnote" placeholder="For example: we are waiting for your logo before the design starts"></textarea>
@@ -3778,6 +3782,7 @@ function cproj(){return S.projects.filter(function(x){return x.id===pcur})[0]}
 function deleteProject(p){
  if(!db)return;
  S.assets.filter(function(a){return a.projectId===p.id}).forEach(function(a){if(a.path&&window.FILEAPI)window.FILEAPI.remove([a.path]).catch(function(){});db.doc("assets/"+a.id).delete()});
+ if(window.FILEAPI&&FILEAPI.designRemove){var dz=((p.portal||{}).designs||[]).map(function(x){return x.path}).filter(Boolean);if(dz.length)FILEAPI.designRemove(dz).catch(function(){})}
  db.doc("vault/"+p.id).delete();
  db.doc("projects/"+p.id).delete().then(function(){logAudit("deleted project "+p.name);toast("Project deleted.");if(pcur===p.id)show("projects")}).catch(function(e){toast((e&&e.message)||"Could not delete that project.")});
 }
@@ -4155,7 +4160,7 @@ function renderPortal(c){
 }
 $("cp-pmsg").oninput=function(){$("cp-pmsg").dataset.dirty="1"};
 $("cp-pmsg-save").onclick=function(){var c=cl(curId);if(!c)return;save("clients",c.id,upd(c,{portalMessage:$("cp-pmsg").value.trim()})).then(function(){delete $("cp-pmsg").dataset.dirty;say("cp-pmsg-m","Saved.")}).catch(function(e){say("cp-pmsg-m",(e&&e.message)||"Could not save.",1)})};
-function pdata(p){var o=p.portal||{};return{note:o.note||"",preview:o.preview||"",asks:(o.asks||[]).slice(),updates:(o.updates||[]).slice(),feedback:(o.feedback||[]).slice()}}
+function pdata(p){var o=p.portal||{};return{note:o.note||"",preview:o.preview||"",designs:(o.designs||[]).slice(),asks:(o.asks||[]).slice(),updates:(o.updates||[]).slice(),feedback:(o.feedback||[]).slice()}}
 function savePortal(p,mod,msg){var o=pdata(p);mod(o);return saveProj(p,{portal:o},msg)}
 var PG=["ov","as","pay","fb","cl"];
 function pgSet(t,anim){PG.forEach(function(k){var on=k===t,b=$("pgt-"+k),pn=$("pgs-"+k);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;if(pn.hidden===on){pn.hidden=!on;if(on&&anim&&window.KT&&KT.tabIn)KT.tabIn(pn)}});PG.cur=t}
@@ -4163,6 +4168,49 @@ function pgct(k,n,hot){var c=$("pgc-"+k);if(!c)return;c.textContent=n?String(n):
 (function(){var tl=$("pg-tabs");
  tl.addEventListener("click",function(e){var b=e.target.closest("button[data-g]");if(b)pgSet(b.dataset.g,1)});
  tl.addEventListener("keydown",function(e){var i=PG.indexOf(PG.cur),d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;e.preventDefault();var k=PG[(i+d+PG.length)%PG.length];pgSet(k,1);$("pgt-"+k).focus()})})();
+var DSGDEV=[["mobile","Mobile","about 390 px wide"],["tablet","Tablet","about 820 px wide"],["desktop","Desktop","about 1440 px wide"]];
+function renderDesigns(p,o,canE){
+ var box=$("pp-designs"),list=$("pp-designs-list");
+ if(!window.FILEAPI||!FILEAPI.designUpload){box.hidden=true;return}
+ box.hidden=false;list.textContent="";
+ DSGDEV.forEach(function(d){
+  var items=o.designs.filter(function(x){return x.device===d[0]});
+  var th=el("div",{style:"display:flex;gap:10px;flex-wrap:wrap"});
+  items.forEach(function(x){
+   var im=el("img",{src:FILEAPI.designUrl(x.path),alt:x.label||d[1],loading:"lazy",style:"width:84px;height:84px;object-fit:cover;object-position:top;border-radius:8px;border:1px solid var(--line);display:block;background:var(--bg)"});
+   var cell=el("div",{style:"display:flex;flex-direction:column;gap:6px;width:84px"},[im,el("div",{class:"hint",style:"margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap",text:x.label||"Image"})]);
+   if(canE){var rm=btn("Remove","small");armDelete(rm,function(){return FILEAPI.designRemove([x.path]).catch(function(){}).then(function(){return savePortal(p,function(q){q.designs=q.designs.filter(function(y){return y.id!==x.id})},"removed a "+d[0]+" design image from")}).then(function(){toast("Design image removed.")})},"The client no longer sees this image in their portal.","Remove this image?","Remove");cell.appendChild(rm)}
+   th.appendChild(cell);
+  });
+  if(!items.length)th.appendChild(el("div",{class:"hint",style:"margin:0",text:"No "+d[1].toLowerCase()+" image yet."}));
+  var it=el("div",{class:"item"},[el("div",{class:"n"},[d[1],el("span",{class:"pill"+(items.length?" ok":""),text:items.length?items.length+(items.length===1?" image":" images"):"None"}),el("span",{class:"hint",style:"margin:0 0 0 8px",text:d[2]})]),th]);
+  if(canE){
+   var inp=el("input",{type:"file",accept:"image/png,image/jpeg,image/webp",multiple:"",hidden:"",tabindex:"-1","aria-label":"Add "+d[1].toLowerCase()+" images"}),add=btn("Add "+d[1].toLowerCase()+" images","small");
+   add.onclick=function(){inp.click()};
+   inp.onchange=function(){var fs=[].slice.call(inp.files);inp.value="";if(fs.length)uploadDesigns(p,d,fs,add)};
+   it.appendChild(el("div",{class:"acts"},[add,inp]));
+  }
+  list.appendChild(it);
+ });
+}
+function uploadDesigns(p,d,fs,b){
+ var ws=FILEAPI.workspace(),ok=[],bad=0,label=b.textContent;b.disabled=true;uploading++;
+ var chain=Promise.resolve();
+ fs.forEach(function(f,i){chain=chain.then(function(){
+  if(!/^image\/(png|jpeg|webp)$/.test(f.type)||f.size>15728640||!f.size){bad++;return}
+  b.textContent="Uploading "+(i+1)+" of "+fs.length+"\u2026";
+  var path=ws+"/"+p.id+"/"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+"-"+d[0]+"-"+safeName(f.name);
+  return FILEAPI.designUpload(path,f).then(function(){ok.push({id:"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),device:d[0],label:f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ").slice(0,60),path:path})}).catch(function(){bad++})
+ })});
+ chain.then(function(){
+  if(!ok.length)return;
+  return savePortal(p,function(o){o.designs=o.designs.concat(ok)},"added "+ok.length+" "+d[0]+" design image"+(ok.length===1?"":"s")+" to").catch(function(){FILEAPI.designRemove(ok.map(function(x){return x.path})).catch(function(){});ok=[];bad=fs.length})
+ }).then(function(){
+  uploading--;b.disabled=false;b.textContent=label;
+  if(ok.length)toast(ok.length+" "+d[1].toLowerCase()+" image"+(ok.length===1?"":"s")+" added"+(bad?", "+bad+" skipped (PNG, JPG or WebP up to 15 MB).":". The client can see it in their Website preview."),bad?"err":"ok");
+  else toast("Nothing was added. Use PNG, JPG or WebP images up to 15 MB.","err");
+ });
+}
 function renderProjPortal(p){
  var box=$("pp-portal");
  if(!window.PORTALAPI||!db){box.hidden=true;return}
@@ -4172,6 +4220,7 @@ function renderProjPortal(p){
  var tn=$("pp-pnote");
  if(tn.dataset.pid!==p.id||(document.activeElement!==tn&&!tn.dataset.dirty)){tn.value=o.note;tn.dataset.pid=p.id;delete tn.dataset.dirty}
  var pv=$("pp-ppreview");if(pv.dataset.pid!==p.id||(document.activeElement!==pv&&!pv.dataset.dirty)){pv.value=o.preview;pv.dataset.pid=p.id;delete pv.dataset.dirty}
+ renderDesigns(p,o,canE);
  [tn,pv,$("pp-pupd"),$("pp-pask"),kind].forEach(function(x){x.disabled=!canE});
  [$("pp-ppreview-save"),$("pp-pask-std")].forEach(function(x){x.hidden=!canE});
  [$("pp-pnote-save"),$("pp-pupd-add"),$("pp-pask-add")].forEach(function(x){x.hidden=!canE});
