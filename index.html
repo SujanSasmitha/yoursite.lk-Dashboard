@@ -957,6 +957,31 @@ html.kt-spot::view-transition-new(root){animation:kt-spot .95s cubic-bezier(.4,0
  .panel{padding:14px}.stat{padding:14px 16px}
  .stats,.kt-ps{gap:8px}
 }
+
+/* project page: sub tabs, sitemap, two-column payments, vault popup, shared popup blur */
+.ppt.pst{border-bottom:0;margin:0 0 14px;gap:6px;flex-wrap:wrap;overflow:visible}
+.ppt.pst[hidden]{display:none}
+.ppt.pst button{margin:0;border:1px solid var(--ant-line,#e5e5e5);border-radius:999px;padding:5px 12px;font-size:12.5px}
+.ppt.pst button[aria-selected=true]{background:var(--ant-primary,#1677ff);border-color:transparent;color:#fff}
+.ppt.pst button[aria-selected=true] .ct{background:rgba(255,255,255,.28);color:#fff}
+#pp-pay{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+#pp-pay .item{margin:0}
+@media(max-width:700px){#pp-pay{grid-template-columns:minmax(0,1fr)}}
+.smi{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:relative}
+.smi .smt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:140px}
+.smi .smt b{font-weight:600}
+.smi .smt code{font:12px ui-monospace,Menlo,monospace;color:var(--muted,#667)}
+.smi[data-d="1"]{margin-left:22px}.smi[data-d="2"]{margin-left:44px}.smi[data-d="3"]{margin-left:66px}
+.smi[data-d]:not([data-d="0"])::before{content:"";position:absolute;left:-14px;top:50%;width:10px;border-top:1px solid var(--line,#ddd)}
+.vlocked{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.vlocked .vl-t{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+dialog.vdlg{width:min(420px,calc(100vw - 32px))}
+dialog.vdlg .bd{padding:4px 24px 20px}
+dialog.vdlg .lockbox{background:none;padding:0;border-radius:0}
+dialog.vdlg .row.top{margin-top:12px}
+dialog.vdlg .fields{grid-template-columns:minmax(0,1fr)}dialog.vdlg .msg{min-height:0}dialog.vdlg .msg:empty{display:none}dialog.vdlg .bd{padding-bottom:22px}
+/* every popup uses the same soft blur as the drawer */
+dialog.cdlg::backdrop,#cmd{background:rgba(15,23,42,.32);-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px)}
 </style>
 
 </head>
@@ -1356,6 +1381,30 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 
 </div>
 </div>
+<div class="panel" id="vault" hidden>
+<h2>Confidential access</h2>
+<p class="hint" style="margin:0 0 12px">Domain, hosting and website logins for this project are encrypted in your browser with your vault passphrase before they are saved. Nobody else can read them, including Claude. The passphrase is never stored, so keep it safe: it cannot be recovered. Only people with vault access see this panel; share the passphrase with them yourself.</p>
+<div id="v-load" class="empty">Loading…</div>
+<div id="v-locked" class="lockbox vlocked" hidden><div class="vl-t"><span class="pill" id="v-state"></span><span class="hint" id="v-statet" style="margin:0"></span></div><button class="b primary" id="v-unlock" type="button">Unlock vault</button></div>
+<div id="v-open" hidden>
+<div class="bar"><span class="pill ok" style="margin:0">Unlocked. Locks itself after 10 idle minutes.</span><button class="b small" id="v-lock" type="button">Lock now</button></div>
+<div class="list" id="v-items"></div>
+<form id="vi" autocomplete="off" style="margin-top:14px">
+<h3>Add or edit details</h3>
+<div class="fields">
+<div><label for="vi-type">Type</label><select id="vi-type"></select></div>
+<div><label for="vi-label">Label</label><input id="vi-label" placeholder="e.g. Namecheap account"></div>
+<div class="full"><label for="vi-url">Login link</label><input id="vi-url" placeholder="https://"></div>
+<div><label for="vi-user">Username or email</label><input id="vi-user" autocomplete="off"></div>
+<div><label for="vi-secret">Password</label><input id="vi-secret" type="password" autocomplete="new-password"></div>
+<div class="full"><label for="vi-notes">Notes</label><textarea id="vi-notes" placeholder="Renewal date, recovery email, server settings"></textarea></div>
+</div>
+<div class="row top"><button class="b primary" type="submit" id="vi-save">Save details</button><button class="b" type="button" id="vi-cancel">Clear</button></div>
+<div class="msg" id="v-msg3" role="status"></div></form>
+</div>
+<h3>Handover checklist</h3>
+<div class="list" id="v-hand"></div>
+</div>
 </div>
 <div class="pgs" id="pgs-as" role="tabpanel" aria-labelledby="pgt-as" hidden>
 <div class="stack">
@@ -1381,36 +1430,7 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 <div class="msg" id="as-msg" role="status"></div>
 </form>
 
-<div class="panel" id="vault" hidden>
-<h2>Confidential access and handover</h2>
-<p class="hint" style="margin:0 0 12px">Domain, hosting and website logins for this project are encrypted in your browser with your vault passphrase before they are saved. Nobody else can read them, including Claude. The passphrase is never stored, so keep it safe: it cannot be recovered. Only people with vault access see this panel; share the passphrase with them yourself.</p>
-<div id="v-load" class="empty">Loading…</div>
-<form id="vs" class="lockbox" autocomplete="off" hidden>
-<div class="fields"><div><label for="v-pass1">New vault passphrase</label><input id="v-pass1" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div>
-<div><label for="v-pass2">Repeat passphrase</label><input id="v-pass2" type="password" autocomplete="new-password"></div></div>
-<div class="row top"><button class="b primary" type="submit">Create vault</button></div><div class="msg" id="v-msg" role="status"></div></form>
-<form id="vu" class="lockbox" autocomplete="off" hidden>
-<label for="v-pass">Vault passphrase</label><input id="v-pass" type="password" autocomplete="current-password" placeholder="Enter your passphrase">
-<div class="row top"><button class="b primary" type="submit">Unlock vault</button></div><div class="msg" id="v-msg2" role="status"></div></form>
-<div id="v-open" hidden>
-<div class="bar"><span class="pill ok" style="margin:0">Unlocked. Locks itself after 10 idle minutes.</span><button class="b small" id="v-lock" type="button">Lock now</button></div>
-<div class="list" id="v-items"></div>
-<form id="vi" autocomplete="off" style="margin-top:14px">
-<h3>Add or edit details</h3>
-<div class="fields">
-<div><label for="vi-type">Type</label><select id="vi-type"></select></div>
-<div><label for="vi-label">Label</label><input id="vi-label" placeholder="e.g. Namecheap account"></div>
-<div class="full"><label for="vi-url">Login link</label><input id="vi-url" placeholder="https://"></div>
-<div><label for="vi-user">Username or email</label><input id="vi-user" autocomplete="off"></div>
-<div><label for="vi-secret">Password</label><input id="vi-secret" type="password" autocomplete="new-password"></div>
-<div class="full"><label for="vi-notes">Notes</label><textarea id="vi-notes" placeholder="Renewal date, recovery email, server settings"></textarea></div>
-</div>
-<div class="row top"><button class="b primary" type="submit" id="vi-save">Save details</button><button class="b" type="button" id="vi-cancel">Clear</button></div>
-<div class="msg" id="v-msg3" role="status"></div></form>
-</div>
-<h3>Handover checklist</h3>
-<div class="list" id="v-hand"></div>
-</div>
+
 </div>
 </div>
 <div class="pgs" id="pgs-pay" role="tabpanel" aria-labelledby="pgt-pay" hidden>
@@ -1427,12 +1447,19 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 <div class="panel" id="pp-portal" hidden><h2>Shared with the client</h2>
 <p class="hint" style="margin:0 0 12px">Each project has its own private portal link. The client sees this project's progress, your message, updates and requests, and can upload files to it. Internal notes stay private.</p>
 <div id="pp-portal-link" style="margin-bottom:14px"></div>
-<div class="ppt" role="tablist" aria-label="Client portal sections"><button type="button" role="tab" id="ppt-link" data-t="link" aria-controls="pps-link">Preview<span class="ct" id="ppc-link"></span></button><button type="button" role="tab" id="ppt-msg" data-t="msg" aria-controls="pps-msg">Message<span class="ct" id="ppc-msg"></span></button><button type="button" role="tab" id="ppt-upd" data-t="upd" aria-controls="pps-upd">Updates<span class="ct" id="ppc-upd"></span></button><button type="button" role="tab" id="ppt-ask" data-t="ask" aria-controls="pps-ask">Requests<span class="ct" id="ppc-ask"></span></button></div>
+<div class="ppt" id="ppt-top" role="tablist" aria-label="Client portal sections"><button type="button" role="tab" id="ppg-prev" data-g="prev" aria-controls="pst-prev">Preview<span class="ct" id="ppgc-prev"></span></button><button type="button" role="tab" id="ppg-msgs" data-g="msgs" aria-controls="pst-msgs">Messages<span class="ct" id="ppgc-msgs"></span></button></div>
+<div class="ppt pst" id="pst-prev" role="tablist" aria-label="Preview sections"><button type="button" role="tab" id="ppt-link" data-t="link" aria-controls="pps-link">Link<span class="ct" id="ppc-link"></span></button><button type="button" role="tab" id="ppt-dsg" data-t="dsg" aria-controls="pps-dsg">Designs<span class="ct" id="ppc-dsg"></span></button><button type="button" role="tab" id="ppt-map" data-t="map" aria-controls="pps-map">Sitemap<span class="ct" id="ppc-map"></span></button></div>
+<div class="ppt pst" id="pst-msgs" role="tablist" aria-label="Message sections" hidden><button type="button" role="tab" id="ppt-msg" data-t="msg" aria-controls="pps-msg">Message<span class="ct" id="ppc-msg"></span></button><button type="button" role="tab" id="ppt-upd" data-t="upd" aria-controls="pps-upd">Updates<span class="ct" id="ppc-upd"></span></button><button type="button" role="tab" id="ppt-ask" data-t="ask" aria-controls="pps-ask">Requests<span class="ct" id="ppc-ask"></span></button></div>
 <div class="pps" id="pps-link" role="tabpanel" aria-labelledby="ppt-link">
 <label for="pp-ppreview">Website preview link</label>
 <div class="row" style="margin-bottom:16px"><input id="pp-ppreview" type="text" inputmode="url" placeholder="https://your-preview-site.example" style="flex:1;min-width:200px"><button class="b small primary" id="pp-ppreview-save" type="button">Save link</button></div>
-<div id="pp-designs" hidden><label>Design images (from Figma)</label><p class="hint" style="margin:0 0 10px">For the design stage. Export one image per screen from Figma (PNG, JPG or WebP, up to 15 MB) and add it under the device it is for. The client sees them in their Website preview, with a Mobile, Tablet and Desktop switch.</p><div class="list" id="pp-designs-list"></div></div>
-</div><div class="pps" id="pps-msg" role="tabpanel" aria-labelledby="ppt-msg" hidden>
+
+</div><div class="pps" id="pps-dsg" role="tabpanel" aria-labelledby="ppt-dsg" hidden><div id="pp-designs" hidden><label>Design images (from Figma)</label><p class="hint" style="margin:0 0 10px">For the design stage. Export one image per screen from Figma (PNG, JPG or WebP, up to 15 MB) and add it under the device it is for. The client sees them in their Website preview, with a Mobile, Tablet and Desktop switch.</p><div class="list" id="pp-designs-list"></div></div></div><div class="pps" id="pps-map" role="tabpanel" aria-labelledby="ppt-map" hidden>
+<h3>Website sitemap</h3><p class="hint" style="margin:0 0 12px">The pages of the website and how they connect. The client sees it in their Website preview.</p>
+<div class="row"><input id="pp-mapt" aria-label="Page name" placeholder="Page name, for example About" style="flex:1;min-width:150px"><input id="pp-mapp" aria-label="Page address" placeholder="/about" style="width:120px"><select id="pp-mapq" aria-label="Sits under" style="width:auto;max-width:180px"></select><button class="b small primary" id="pp-mapa" type="button">Add page</button></div>
+<div class="row top" style="margin-top:8px"><button class="b small" id="pp-maps" type="button">Add standard pages</button></div>
+<div class="list" id="pp-mapl" style="margin-top:12px"></div></div>
+<div class="pps" id="pps-msg" role="tabpanel" aria-labelledby="ppt-msg" hidden>
 <label for="pp-pnote">Message about this project</label>
 <textarea id="pp-pnote" placeholder="For example: we are waiting for your logo before the design starts"></textarea>
 <div class="row top"><button class="b small primary" id="pp-pnote-save" type="button">Save message</button></div>
@@ -1449,6 +1476,14 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 </div>
 </div>
 </section>
+<dialog class="vdlg" id="vdlg" aria-labelledby="vd-t"><div class="hd"><h3 id="vd-t">Vault passphrase</h3></div><div class="bd"><p class="hint" id="vd-hint" style="margin:0 0 12px"></p><form id="vs" class="lockbox" autocomplete="off" hidden>
+<div class="fields"><div><label for="v-pass1">New vault passphrase</label><input id="v-pass1" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div>
+<div><label for="v-pass2">Repeat passphrase</label><input id="v-pass2" type="password" autocomplete="new-password"></div></div>
+<div class="row top"><button class="b primary" type="submit">Create vault</button><button class="b" type="button" data-vx>Cancel</button></div><div class="msg" id="v-msg" role="status"></div></form>
+<form id="vu" class="lockbox" autocomplete="off" hidden>
+<label for="v-pass">Vault passphrase</label><input id="v-pass" type="password" autocomplete="current-password" placeholder="Enter your passphrase">
+<div class="row top"><button class="b primary" type="submit">Unlock vault</button><button class="b" type="button" data-vx>Cancel</button></div><div class="msg" id="v-msg2" role="status"></div></form>
+</div></dialog>
 <section id="t-analytics" hidden>
 <div class="ph"><div><h1>Analytics</h1><p class="sub">Revenue, spend and profit. Only the super admin can open this tab.</p></div>
 <div class="row"><label class="sr" for="an-range" style="position:absolute;left:-9999px">Period</label><select id="an-range" style="width:auto"><option value="month">This month</option><option value="q">Last 3 months</option><option value="ytd">This year</option><option value="12">Last 12 months</option><option value="all">All time</option></select><button class="b" id="an-csv" type="button">Download CSV</button></div></div>
@@ -4169,7 +4204,7 @@ function renderPortal(c){
 }
 $("cp-pmsg").oninput=function(){$("cp-pmsg").dataset.dirty="1"};
 $("cp-pmsg-save").onclick=function(){var c=cl(curId);if(!c)return;save("clients",c.id,upd(c,{portalMessage:$("cp-pmsg").value.trim()})).then(function(){delete $("cp-pmsg").dataset.dirty;say("cp-pmsg-m","Saved.")}).catch(function(e){say("cp-pmsg-m",(e&&e.message)||"Could not save.",1)})};
-function pdata(p){var o=p.portal||{};return{note:o.note||"",preview:o.preview||"",designs:(o.designs||[]).slice(),notices:(o.notices||[]).slice(),asks:(o.asks||[]).slice(),updates:(o.updates||[]).slice(),feedback:(o.feedback||[]).slice()}}
+function pdata(p){var o=p.portal||{};return{note:o.note||"",preview:o.preview||"",designs:(o.designs||[]).slice(),sitemap:(o.sitemap||[]).slice(),notices:(o.notices||[]).slice(),asks:(o.asks||[]).slice(),updates:(o.updates||[]).slice(),feedback:(o.feedback||[]).slice()}}
 function savePortal(p,mod,msg){var o=pdata(p);mod(o);return saveProj(p,{portal:o},msg)}
 var PG=["ov","as","pay","fb","cl"];
 function pgSet(t,anim){PG.forEach(function(k){var on=k===t,b=$("pgt-"+k),pn=$("pgs-"+k);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;if(pn.hidden===on){pn.hidden=!on;if(on&&anim&&window.KT&&KT.tabIn)KT.tabIn(pn)}});PG.cur=t}
@@ -4229,7 +4264,7 @@ function renderProjPortal(p){
  var tn=$("pp-pnote");
  if(tn.dataset.pid!==p.id||(document.activeElement!==tn&&!tn.dataset.dirty)){tn.value=o.note;tn.dataset.pid=p.id;delete tn.dataset.dirty}
  var pv=$("pp-ppreview");if(pv.dataset.pid!==p.id||(document.activeElement!==pv&&!pv.dataset.dirty)){pv.value=o.preview;pv.dataset.pid=p.id;delete pv.dataset.dirty}
- renderDesigns(p,o,canE);
+ renderDesigns(p,o,canE);renderSitemap(p,o,canE);
  [tn,pv,$("pp-pupd"),$("pp-pask"),kind].forEach(function(x){x.disabled=!canE});
  [$("pp-ppreview-save"),$("pp-pask-std")].forEach(function(x){x.hidden=!canE});
  [$("pp-pnote-save"),$("pp-pupd-add"),$("pp-pask-add")].forEach(function(x){x.hidden=!canE});
@@ -4259,16 +4294,53 @@ function renderProjPortal(p){
  });
  if(!o.asks.length)al.appendChild(el("div",{class:"empty",text:"Nothing requested yet. Add what you need, like the logo or the page text."}));
  portalBlock($("pp-portal-link"),p.clientId,p.id);
- var PPT=window.PPT=window.PPT||["link","msg","upd","ask"];
- function ppSet(t,anim){PPT.forEach(function(k){var on=k===t;$("ppt-"+k).setAttribute("aria-selected",on);$("ppt-"+k).tabIndex=on?0:-1;var pn=$("pps-"+k);if(pn.hidden===on){pn.hidden=!on;if(on&&anim&&window.KT&&KT.tabIn)KT.tabIn(pn)}});PPT.cur=t}
+ var PPT=window.PPT=window.PPT||["link","dsg","map","msg","upd","ask"],PPG={prev:["link","dsg","map"],msgs:["msg","upd","ask"]};
+ PPT.last=PPT.last||{prev:"link",msgs:"msg"};
+ function grp(t){return PPG.prev.indexOf(t)>-1?"prev":"msgs"}
+ function ppSet(t,anim){var g=grp(t);PPT.last[g]=t;
+  Object.keys(PPG).forEach(function(k){var on=k===g,tb=$("ppg-"+k),sb=$("pst-"+k);tb.setAttribute("aria-selected",on);tb.tabIndex=on?0:-1;sb.hidden=!on});
+  PPT.forEach(function(k){var on=k===t,bt=$("ppt-"+k);bt.setAttribute("aria-selected",on);bt.tabIndex=on?0:-1;var pn=$("pps-"+k);if(pn.hidden===on){pn.hidden=!on;if(on&&anim&&window.KT&&KT.tabIn)KT.tabIn(pn)}});PPT.cur=t}
  var pend=o.feedback.filter(function(f){return f.kind!=="approve"&&f.status!=="done"}).length,waits=o.asks.filter(function(a){return !S.assets.some(function(f){return f.askId===a.id})}).length;
  function ct(k,n,hot){var c=$("ppc-"+k);c.textContent=n?String(n):"";c.className="ct"+(hot?" hot":"")}
- ct("upd",o.updates.length);pgct("fb",pend||o.feedback.length,pend);ct("ask",o.asks.length?(waits||o.asks.length):0,waits);ct("msg",o.note?1:0);
- if(PPT.pid!==p.id){PPT.pid=p.id;ppSet("link")}else ppSet(PPT.cur||"link");
- if(!PPT.on){PPT.on=1;var tl=document.querySelector(".ppt");
-  tl.addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(b)ppSet(b.dataset.t,1)});
-  tl.addEventListener("keydown",function(e){var i=PPT.indexOf(PPT.cur),d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;e.preventDefault();var k=PPT[(i+d+PPT.length)%PPT.length];ppSet(k,1);$("ppt-"+k).focus()})}
+ ct("upd",o.updates.length);pgct("fb",pend||o.feedback.length,pend);ct("ask",o.asks.length?(waits||o.asks.length):0,waits);ct("msg",o.note?1:0);ct("dsg",o.designs.length);ct("map",o.sitemap.length);
+ var gm=$("ppgc-msgs");gm.textContent=waits?String(waits):"";gm.className="ct"+(waits?" hot":"");
+ if(PPT.pid!==p.id){PPT.pid=p.id;PPT.last={prev:"link",msgs:"msg"};ppSet("link")}else ppSet(PPT.cur||"link");
+ if(!PPT.on){PPT.on=1;var tl=$("pp-portal");
+  tl.addEventListener("click",function(e){var g=e.target.closest("button[data-g]");if(g){ppSet(PPT.last[g.dataset.g]||PPG[g.dataset.g][0],1);return}var b=e.target.closest("button[data-t]");if(b)ppSet(b.dataset.t,1)});
+  tl.addEventListener("keydown",function(e){var bar=e.target.closest(".ppt");if(!bar)return;var d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;var bs=[].slice.call(bar.querySelectorAll("button[role=tab]")),i=bs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();var n=bs[(i+d+bs.length)%bs.length];n.focus();n.click()})}
 }
+var SMSTD=[["Home","/"],["About","/about"],["Services","/services"],["Contact","/contact"]];
+function smOrder(list){var out=[],by={};list.forEach(function(x){(by[x.parent||""]=by[x.parent||""]||[]).push(x)});
+ var ids={};list.forEach(function(x){ids[x.id]=1});
+ (function walk(par,d){(by[par]||[]).forEach(function(x){out.push({x:x,d:d});if(d<3)walk(x.id,d+1)})})("",0);
+ list.forEach(function(x){if(x.parent&&!ids[x.parent])out.push({x:x,d:0})});
+ return out}
+function renderSitemap(p,o,canE){
+ var box=$("pp-mapl"),sel=$("pp-mapq");if(!box)return;
+ var ord=smOrder(o.sitemap);box.textContent="";
+ sel.textContent="";sel.appendChild(el("option",{value:"",text:"Top level"}));
+ ord.forEach(function(r){if(r.d<3)sel.appendChild(el("option",{value:r.x.id,text:"Under "+r.x.title}))});
+ [$("pp-mapt"),$("pp-mapp"),sel].forEach(function(x){x.disabled=!canE});
+ [$("pp-mapa"),$("pp-maps")].forEach(function(x){x.hidden=!canE});
+ ord.forEach(function(r){
+  var x=r.x,sib=o.sitemap.filter(function(y){return (y.parent||"")===(x.parent||"")}),i=sib.indexOf(x);
+  var it=el("div",{class:"item smi","data-d":String(r.d)},[el("div",{class:"smt"},[el("b",{text:x.title}),x.path?el("code",{text:x.path}):null])]);
+  if(canE){
+   var up=btn("Up","small",function(){mv(-1)}),dn=btn("Down","small",function(){mv(1)});up.disabled=i<=0;dn.disabled=i>=sib.length-1;
+   function mv(d){var j=sib[i+d];if(!j)return;savePortal(p,function(q){var a=q.sitemap.findIndex(function(y){return y.id===x.id}),b=q.sitemap.findIndex(function(y){return y.id===j.id});var t=q.sitemap[a];q.sitemap[a]=q.sitemap[b];q.sitemap[b]=t},"reordered the sitemap on")}
+   var rm=btn("Remove","small");armDelete(rm,function(){return savePortal(p,function(q){q.sitemap=q.sitemap.filter(function(y){return y.id!==x.id}).map(function(y){return y.parent===x.id?Object.assign({},y,{parent:x.parent||""}):y})},"removed a page from the sitemap on")},"The page is removed from the sitemap. Pages under it move up a level.","Remove this page?","Remove");
+   it.appendChild(el("div",{class:"acts"},[up,dn,rm]));
+  }
+  box.appendChild(it);
+ });
+ if(!ord.length)box.appendChild(el("div",{class:"empty",text:"No pages yet. Add the pages of the website, or start with the standard pages."}));
+}
+function smClean(t){return String(t||"").trim().slice(0,80)}
+function smPath(v,t){v=String(v||"").trim();if(!v)v="/"+String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");if(v.charAt(0)!=="/")v="/"+v;return v.slice(0,120).replace(/[^A-Za-z0-9\/_\-.~%]/g,"")}
+$("pp-mapa").onclick=function(){var p=cproj(),t=smClean($("pp-mapt").value);if(!p||!t){$("pp-mapt").focus();return}
+ var pa=smPath($("pp-mapp").value,t),par=$("pp-mapq").value;
+ savePortal(p,function(o){if(o.sitemap.length>=100)return;o.sitemap.push({id:"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),title:t,path:pa,parent:par})},"added "+t+" to the sitemap on").then(function(){$("pp-mapt").value="";$("pp-mapp").value=""})};
+$("pp-maps").onclick=function(){var p=cproj();if(!p)return;savePortal(p,function(o){SMSTD.forEach(function(r,i){if(!o.sitemap.some(function(x){return x.title===r[0]}))o.sitemap.push({id:"s"+Date.now().toString(36)+i,title:r[0],path:r[1],parent:""})})},"added the standard pages to the sitemap on").then(function(){toast("Standard pages added.")})};
 $("pp-pnote").oninput=function(){$("pp-pnote").dataset.dirty="1"};
 $("pp-ppreview").oninput=function(){$("pp-ppreview").dataset.dirty="1"};
 $("pp-ppreview-save").onclick=function(){var p=cproj();if(!p)return;var v=$("pp-ppreview").value.trim();if(v&&!/^https:\/\/[^\s]+$/i.test(v)){toast("The preview link must start with https://");return}savePortal(p,function(o){o.preview=v},"updated the website preview link on").then(function(){delete $("pp-ppreview").dataset.dirty;toast(v?"Preview link saved.":"Preview link removed.","ok",v&&hasPortal(p)?"The client gets a popup and a notification in their portal.":"")})};
@@ -4412,6 +4484,11 @@ function vctx(){var i=vid();return i?{id:i}:null}
 function vlabel(){var p=cproj();return p?p.name:"a project"}
 function touchVault(){clearTimeout(vtimer);if(vkey)vtimer=setTimeout(lockVault,600000)}
 function lockVault(){vkey=null;vedit=null;clearTimeout(vtimer);renderVault()}
+function closeVD(){var d=$("vdlg");if(d&&d.open)try{d.close()}catch(e){d.removeAttribute("open")}}
+function openVD(){var d=$("vdlg");if(!d||d.open)return;d.classList.add("cdlg");$("vd-t").textContent=S.vmeta?"Unlock vault":"Create vault";$("vd-hint").textContent=S.vmeta?"Your passphrase is never stored. It unlocks the saved logins in this browser only.":"Choose a passphrase of at least 8 characters. It cannot be recovered, so keep it safe.";
+ $("vu").hidden=!S.vmeta;$("vs").hidden=!!S.vmeta;if(d.showModal)d.showModal();else d.setAttribute("open","");var f=S.vmeta?$("v-pass"):$("v-pass1");if(f)setTimeout(function(){f.focus()},30)}
+$("v-unlock").onclick=openVD;$("vdlg").addEventListener("close",function(){$("vdlg").classList.remove("cdlg")});
+$("vdlg").addEventListener("click",function(e){if(e.target===$("vdlg")||e.target.closest("[data-vx]"))closeVD()});
 function cryptoOk(){return !!(window.crypto&&crypto.subtle)}
 $("vs").addEventListener("submit",function(ev){
  ev.preventDefault();
@@ -4420,12 +4497,12 @@ $("vs").addEventListener("submit",function(ev){
  if(a.length<8){say("v-msg","Use at least 8 characters.",1);return}
  if(a!==b){say("v-msg","The two passphrases do not match.",1);return}
  var salt=crypto.getRandomValues(new Uint8Array(16));
- deriveKey(a,salt).then(function(k){return enc(k,"yoursite-vault-ok").then(function(e){return db.doc("settings/vault").set({salt:b64(salt),iv:e.iv,ct:e.ct}).then(function(){vkey=k;touchVault();$("v-pass1").value="";$("v-pass2").value="";say("v-msg","");toast("Vault created and unlocked.")})})}).catch(function(){say("v-msg","Could not create the vault.",1)});
+ deriveKey(a,salt).then(function(k){return enc(k,"yoursite-vault-ok").then(function(e){return db.doc("settings/vault").set({salt:b64(salt),iv:e.iv,ct:e.ct}).then(function(){vkey=k;touchVault();$("v-pass1").value="";$("v-pass2").value="";say("v-msg","");toast("Vault created and unlocked.");closeVD()})})}).catch(function(){say("v-msg","Could not create the vault.",1)});
 });
 $("vu").addEventListener("submit",function(ev){
  ev.preventDefault();var m=S.vmeta;if(!m)return;
  if(!cryptoOk()){say("v-msg2","Encryption is not available in this browser.",1);return}
- deriveKey($("v-pass").value,unb64(m.salt)).then(function(k){return dec(k,m).then(function(t){if(t!=="yoursite-vault-ok")throw 0;vkey=k;touchVault();$("v-pass").value="";say("v-msg2","");renderVault()})}).catch(function(){say("v-msg2","Wrong passphrase. Try again.",1)});
+ deriveKey($("v-pass").value,unb64(m.salt)).then(function(k){return dec(k,m).then(function(t){if(t!=="yoursite-vault-ok")throw 0;vkey=k;touchVault();$("v-pass").value="";say("v-msg2","");closeVD();renderVault()})}).catch(function(){say("v-msg2","Wrong passphrase. Try again.",1)});
 });
 $("v-lock").onclick=lockVault;
 function loadItems(cid){var d=vdoc(cid);if(!d||!d.ct||!vkey)return Promise.resolve([]);return dec(vkey,d).then(function(o){return o.items||[]})}
@@ -4467,6 +4544,9 @@ function renderHand(c){
 function renderVault(){
  var p=$("vault");p.hidden=!db||!canVault();if(!db||!canVault())return;var c=vctx();if(!c)return;
  $("v-load").hidden=vloaded;$("vu").hidden=!vloaded||!S.vmeta||!!vkey;$("vs").hidden=!vloaded||!!S.vmeta;$("v-open").hidden=!vkey;
+ $("v-locked").hidden=!vloaded||!!vkey;var st=$("v-state");st.textContent=S.vmeta?"Locked":"Not set up";st.className="pill"+(S.vmeta?"":" warn");
+ $("v-statet").textContent=S.vmeta?"Enter your vault passphrase to see the logins.":"Create a vault passphrase to start saving logins.";$("v-unlock").textContent=S.vmeta?"Unlock vault":"Create vault";
+ if(vkey)closeVD();
  renderHand(c);if(vkey)renderItems(c);
 }
 
