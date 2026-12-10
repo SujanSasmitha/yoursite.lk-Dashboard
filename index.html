@@ -1367,7 +1367,7 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 <section id="t-project" hidden>
 <p><button class="link" id="pback" type="button">← All projects</button></p>
 <div class="panel" id="pp-head" style="margin-bottom:16px"></div>
-<div class="pgt" id="pg-tabs" role="tablist" aria-label="Project sections"><button type="button" role="tab" id="pgt-ov" data-g="ov" aria-controls="pgs-ov">Overview<span class="ct" id="pgc-ov"></span></button><button type="button" role="tab" id="pgt-as" data-g="as" aria-controls="pgs-as">Assets library<span class="ct" id="pgc-as"></span></button><button type="button" role="tab" id="pgt-pay" data-g="pay" aria-controls="pgs-pay">Payments<span class="ct" id="pgc-pay"></span></button><button type="button" role="tab" id="pgt-fb" data-g="fb" aria-controls="pgs-fb">Feedback<span class="ct" id="pgc-fb"></span></button><button type="button" role="tab" id="pgt-cl" data-g="cl" aria-controls="pgs-cl">Client portal<span class="ct" id="pgc-cl"></span></button></div>
+<div class="pgt" id="pg-tabs" role="tablist" aria-label="Project sections"><button type="button" role="tab" id="pgt-ov" data-g="ov" aria-controls="pgs-ov">Overview<span class="ct" id="pgc-ov"></span></button><button type="button" role="tab" id="pgt-pv" data-g="pv" aria-controls="pgs-pv">Preview<span class="ct" id="pgc-pv"></span></button><button type="button" role="tab" id="pgt-ms" data-g="ms" aria-controls="pgs-ms">Messages<span class="ct" id="pgc-ms"></span></button><button type="button" role="tab" id="pgt-as" data-g="as" aria-controls="pgs-as">Assets library<span class="ct" id="pgc-as"></span></button><button type="button" role="tab" id="pgt-pay" data-g="pay" aria-controls="pgs-pay">Payments<span class="ct" id="pgc-pay"></span></button><button type="button" role="tab" id="pgt-fb" data-g="fb" aria-controls="pgs-fb">Feedback<span class="ct" id="pgc-fb"></span></button><button type="button" role="tab" id="pgt-cl" data-g="cl" aria-controls="pgs-cl">Client portal<span class="ct" id="pgc-cl"></span></button></div>
 <div class="pgs" id="pgs-ov" role="tabpanel" aria-labelledby="pgt-ov">
 <div class="two">
 <div class="stack">
@@ -1405,6 +1405,40 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 <h3>Handover checklist</h3>
 <div class="list" id="v-hand"></div>
 </div>
+</div>
+<div class="pgs" id="pgs-pv" role="tabpanel" aria-labelledby="pgt-pv" hidden>
+<div class="stack"><div class="panel" id="pp-prev" hidden><h2>Website preview</h2>
+<p class="hint" style="margin:0 0 12px">What the client sees under Website preview: the live link, the design images and the sitemap.</p>
+<div class="ppt pst" id="pst-prev" role="tablist" aria-label="Preview sections"><button type="button" role="tab" id="ppt-link" data-t="link" aria-controls="pps-link">Link<span class="ct" id="ppc-link"></span></button><button type="button" role="tab" id="ppt-dsg" data-t="dsg" aria-controls="pps-dsg">Designs<span class="ct" id="ppc-dsg"></span></button><button type="button" role="tab" id="ppt-map" data-t="map" aria-controls="pps-map">Sitemap<span class="ct" id="ppc-map"></span></button></div>
+<div class="pps" id="pps-link" role="tabpanel" aria-labelledby="ppt-link">
+<label for="pp-ppreview">Website preview link</label>
+<div class="row" style="margin-bottom:16px"><input id="pp-ppreview" type="text" inputmode="url" placeholder="https://your-preview-site.example" style="flex:1;min-width:200px"><button class="b small primary" id="pp-ppreview-save" type="button">Save link</button></div>
+
+</div><div class="pps" id="pps-dsg" role="tabpanel" aria-labelledby="ppt-dsg" hidden><div id="pp-designs" hidden><label>Design images (from Figma)</label><p class="hint" style="margin:0 0 10px">For the design stage. Export one image per screen from Figma (PNG, JPG or WebP, up to 15 MB) and add it under the device it is for. The client sees them in their Website preview, with a Mobile, Tablet and Desktop switch.</p><div class="list" id="pp-designs-list"></div></div></div><div class="pps" id="pps-map" role="tabpanel" aria-labelledby="ppt-map" hidden>
+<h3>Website sitemap</h3><p class="hint" style="margin:0 0 12px">The pages of the website and how they connect. The client sees it in their Website preview.</p>
+<div class="row"><input id="pp-mapt" aria-label="Page name" placeholder="Page name, for example About" style="flex:1;min-width:150px"><input id="pp-mapp" aria-label="Page address" placeholder="/about" style="width:120px"><select id="pp-mapq" aria-label="Sits under" style="width:auto;max-width:180px"></select><button class="b small primary" id="pp-mapa" type="button">Add page</button></div>
+<div class="row top" style="margin-top:8px"><button class="b small" id="pp-maps" type="button">Add standard pages</button></div>
+<div class="list" id="pp-mapl" style="margin-top:12px"></div></div>
+</div></div>
+</div>
+<div class="pgs" id="pgs-ms" role="tabpanel" aria-labelledby="pgt-ms" hidden>
+<div class="stack"><div class="panel" id="pp-msgs" hidden><h2>Messages</h2>
+<p class="hint" style="margin:0 0 12px">What the client reads in their portal: your message, progress updates and the things you need from them.</p>
+<div class="ppt pst" id="pst-msgs" role="tablist" aria-label="Message sections"><button type="button" role="tab" id="ppt-msg" data-t="msg" aria-controls="pps-msg">Message<span class="ct" id="ppc-msg"></span></button><button type="button" role="tab" id="ppt-upd" data-t="upd" aria-controls="pps-upd">Updates<span class="ct" id="ppc-upd"></span></button><button type="button" role="tab" id="ppt-ask" data-t="ask" aria-controls="pps-ask">Requests<span class="ct" id="ppc-ask"></span></button></div>
+<div class="pps" id="pps-msg" role="tabpanel" aria-labelledby="ppt-msg" hidden>
+<label for="pp-pnote">Message about this project</label>
+<textarea id="pp-pnote" placeholder="For example: we are waiting for your logo before the design starts"></textarea>
+<div class="row top"><button class="b small primary" id="pp-pnote-save" type="button">Save message</button></div>
+</div><div class="pps" id="pps-upd" role="tabpanel" aria-labelledby="ppt-upd" hidden>
+<h3>Progress updates</h3>
+<textarea id="pp-pupd" aria-label="New progress update" placeholder="For example: homepage design is ready for your review"></textarea>
+<div class="row top"><button class="b small primary" id="pp-pupd-add" type="button">Post update</button></div>
+<div class="list" id="pp-pupd-list" style="margin-top:12px"></div>
+</div><div class="pps" id="pps-ask" role="tabpanel" aria-labelledby="ppt-ask" hidden>
+<h3>What we need from the client</h3>
+<div class="row"><input id="pp-pask" aria-label="What is needed" placeholder="For example: company logo" style="flex:1;min-width:160px"><select id="pp-pask-kind" aria-label="File type" style="width:auto"></select><button class="b small primary" id="pp-pask-add" type="button">Add</button></div>
+<div class="row top" style="margin-top:8px"><button class="b small" id="pp-pask-std" type="button">Add standard content checklist</button></div>
+<div class="list" id="pp-pask-list" style="margin-top:12px"></div><div class="msg" id="pp-pmsg" role="status"></div></div></div></div>
 </div>
 <div class="pgs" id="pgs-as" role="tabpanel" aria-labelledby="pgt-as" hidden>
 <div class="stack">
@@ -1447,32 +1481,7 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 <div class="panel" id="pp-portal" hidden><h2>Shared with the client</h2>
 <p class="hint" style="margin:0 0 12px">Each project has its own private portal link. The client sees this project's progress, your message, updates and requests, and can upload files to it. Internal notes stay private.</p>
 <div id="pp-portal-link" style="margin-bottom:14px"></div>
-<div class="ppt" id="ppt-top" role="tablist" aria-label="Client portal sections"><button type="button" role="tab" id="ppg-prev" data-g="prev" aria-controls="pst-prev">Preview<span class="ct" id="ppgc-prev"></span></button><button type="button" role="tab" id="ppg-msgs" data-g="msgs" aria-controls="pst-msgs">Messages<span class="ct" id="ppgc-msgs"></span></button></div>
-<div class="ppt pst" id="pst-prev" role="tablist" aria-label="Preview sections"><button type="button" role="tab" id="ppt-link" data-t="link" aria-controls="pps-link">Link<span class="ct" id="ppc-link"></span></button><button type="button" role="tab" id="ppt-dsg" data-t="dsg" aria-controls="pps-dsg">Designs<span class="ct" id="ppc-dsg"></span></button><button type="button" role="tab" id="ppt-map" data-t="map" aria-controls="pps-map">Sitemap<span class="ct" id="ppc-map"></span></button></div>
-<div class="ppt pst" id="pst-msgs" role="tablist" aria-label="Message sections" hidden><button type="button" role="tab" id="ppt-msg" data-t="msg" aria-controls="pps-msg">Message<span class="ct" id="ppc-msg"></span></button><button type="button" role="tab" id="ppt-upd" data-t="upd" aria-controls="pps-upd">Updates<span class="ct" id="ppc-upd"></span></button><button type="button" role="tab" id="ppt-ask" data-t="ask" aria-controls="pps-ask">Requests<span class="ct" id="ppc-ask"></span></button></div>
-<div class="pps" id="pps-link" role="tabpanel" aria-labelledby="ppt-link">
-<label for="pp-ppreview">Website preview link</label>
-<div class="row" style="margin-bottom:16px"><input id="pp-ppreview" type="text" inputmode="url" placeholder="https://your-preview-site.example" style="flex:1;min-width:200px"><button class="b small primary" id="pp-ppreview-save" type="button">Save link</button></div>
-
-</div><div class="pps" id="pps-dsg" role="tabpanel" aria-labelledby="ppt-dsg" hidden><div id="pp-designs" hidden><label>Design images (from Figma)</label><p class="hint" style="margin:0 0 10px">For the design stage. Export one image per screen from Figma (PNG, JPG or WebP, up to 15 MB) and add it under the device it is for. The client sees them in their Website preview, with a Mobile, Tablet and Desktop switch.</p><div class="list" id="pp-designs-list"></div></div></div><div class="pps" id="pps-map" role="tabpanel" aria-labelledby="ppt-map" hidden>
-<h3>Website sitemap</h3><p class="hint" style="margin:0 0 12px">The pages of the website and how they connect. The client sees it in their Website preview.</p>
-<div class="row"><input id="pp-mapt" aria-label="Page name" placeholder="Page name, for example About" style="flex:1;min-width:150px"><input id="pp-mapp" aria-label="Page address" placeholder="/about" style="width:120px"><select id="pp-mapq" aria-label="Sits under" style="width:auto;max-width:180px"></select><button class="b small primary" id="pp-mapa" type="button">Add page</button></div>
-<div class="row top" style="margin-top:8px"><button class="b small" id="pp-maps" type="button">Add standard pages</button></div>
-<div class="list" id="pp-mapl" style="margin-top:12px"></div></div>
-<div class="pps" id="pps-msg" role="tabpanel" aria-labelledby="ppt-msg" hidden>
-<label for="pp-pnote">Message about this project</label>
-<textarea id="pp-pnote" placeholder="For example: we are waiting for your logo before the design starts"></textarea>
-<div class="row top"><button class="b small primary" id="pp-pnote-save" type="button">Save message</button></div>
-</div><div class="pps" id="pps-upd" role="tabpanel" aria-labelledby="ppt-upd" hidden>
-<h3>Progress updates</h3>
-<textarea id="pp-pupd" aria-label="New progress update" placeholder="For example: homepage design is ready for your review"></textarea>
-<div class="row top"><button class="b small primary" id="pp-pupd-add" type="button">Post update</button></div>
-<div class="list" id="pp-pupd-list" style="margin-top:12px"></div>
-</div><div class="pps" id="pps-ask" role="tabpanel" aria-labelledby="ppt-ask" hidden>
-<h3>What we need from the client</h3>
-<div class="row"><input id="pp-pask" aria-label="What is needed" placeholder="For example: company logo" style="flex:1;min-width:160px"><select id="pp-pask-kind" aria-label="File type" style="width:auto"></select><button class="b small primary" id="pp-pask-add" type="button">Add</button></div>
-<div class="row top" style="margin-top:8px"><button class="b small" id="pp-pask-std" type="button">Add standard content checklist</button></div>
-<div class="list" id="pp-pask-list" style="margin-top:12px"></div><div class="msg" id="pp-pmsg" role="status"></div></div></div>
+</div>
 </div>
 </div>
 </section>
@@ -4206,7 +4215,7 @@ $("cp-pmsg").oninput=function(){$("cp-pmsg").dataset.dirty="1"};
 $("cp-pmsg-save").onclick=function(){var c=cl(curId);if(!c)return;save("clients",c.id,upd(c,{portalMessage:$("cp-pmsg").value.trim()})).then(function(){delete $("cp-pmsg").dataset.dirty;say("cp-pmsg-m","Saved.")}).catch(function(e){say("cp-pmsg-m",(e&&e.message)||"Could not save.",1)})};
 function pdata(p){var o=p.portal||{};return{note:o.note||"",preview:o.preview||"",designs:(o.designs||[]).slice(),sitemap:(o.sitemap||[]).slice(),notices:(o.notices||[]).slice(),asks:(o.asks||[]).slice(),updates:(o.updates||[]).slice(),feedback:(o.feedback||[]).slice()}}
 function savePortal(p,mod,msg){var o=pdata(p);mod(o);return saveProj(p,{portal:o},msg)}
-var PG=["ov","as","pay","fb","cl"];
+var PG=["ov","pv","ms","as","pay","fb","cl"];
 function pgSet(t,anim){PG.forEach(function(k){var on=k===t,b=$("pgt-"+k),pn=$("pgs-"+k);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;if(pn.hidden===on){pn.hidden=!on;if(on&&anim&&window.KT&&KT.tabIn)KT.tabIn(pn)}});PG.cur=t}
 function pgct(k,n,hot){var c=$("pgc-"+k);if(!c)return;c.textContent=n?String(n):"";c.className="ct"+(hot?" hot":"")}
 (function(){var tl=$("pg-tabs");
@@ -4256,9 +4265,9 @@ function uploadDesigns(p,d,fs,b){
  });
 }
 function renderProjPortal(p){
- var box=$("pp-portal");
- if(!window.PORTALAPI||!db){box.hidden=true;return}
- box.hidden=false;
+ var box=$("pp-portal"),bx2=[$("pp-prev"),$("pp-msgs")];
+ if(!window.PORTALAPI||!db){box.hidden=true;bx2.forEach(function(x){x.hidden=true});return}
+ box.hidden=false;bx2.forEach(function(x){x.hidden=false});
  var o=pdata(p),canE=can("projects","update"),kind=$("pp-pask-kind");
  if(!kind.options.length)AKINDS.forEach(function(k){kind.appendChild(el("option",{value:k,text:k}))});
  var tn=$("pp-pnote");
@@ -4295,19 +4304,16 @@ function renderProjPortal(p){
  if(!o.asks.length)al.appendChild(el("div",{class:"empty",text:"Nothing requested yet. Add what you need, like the logo or the page text."}));
  portalBlock($("pp-portal-link"),p.clientId,p.id);
  var PPT=window.PPT=window.PPT||["link","dsg","map","msg","upd","ask"],PPG={prev:["link","dsg","map"],msgs:["msg","upd","ask"]};
- PPT.last=PPT.last||{prev:"link",msgs:"msg"};
- function grp(t){return PPG.prev.indexOf(t)>-1?"prev":"msgs"}
- function ppSet(t,anim){var g=grp(t);PPT.last[g]=t;
-  Object.keys(PPG).forEach(function(k){var on=k===g,tb=$("ppg-"+k),sb=$("pst-"+k);tb.setAttribute("aria-selected",on);tb.tabIndex=on?0:-1;sb.hidden=!on});
-  PPT.forEach(function(k){var on=k===t,bt=$("ppt-"+k);bt.setAttribute("aria-selected",on);bt.tabIndex=on?0:-1;var pn=$("pps-"+k);if(pn.hidden===on){pn.hidden=!on;if(on&&anim&&window.KT&&KT.tabIn)KT.tabIn(pn)}});PPT.cur=t}
+ PPT.cur=PPT.cur&&PPT.cur.prev?PPT.cur:{prev:"link",msgs:"msg"};
+ function ppSet(t,anim){var g=PPG.prev.indexOf(t)>-1?"prev":"msgs";PPT.cur[g]=t;PPG[g].forEach(function(k){var on=k===t,bt=$("ppt-"+k);bt.setAttribute("aria-selected",on);bt.tabIndex=on?0:-1;var pn=$("pps-"+k);if(pn.hidden===on){pn.hidden=!on;if(on&&anim&&window.KT&&KT.tabIn)KT.tabIn(pn)}})}
  var pend=o.feedback.filter(function(f){return f.kind!=="approve"&&f.status!=="done"}).length,waits=o.asks.filter(function(a){return !S.assets.some(function(f){return f.askId===a.id})}).length;
  function ct(k,n,hot){var c=$("ppc-"+k);c.textContent=n?String(n):"";c.className="ct"+(hot?" hot":"")}
  ct("upd",o.updates.length);pgct("fb",pend||o.feedback.length,pend);ct("ask",o.asks.length?(waits||o.asks.length):0,waits);ct("msg",o.note?1:0);ct("dsg",o.designs.length);ct("map",o.sitemap.length);
- var gm=$("ppgc-msgs");gm.textContent=waits?String(waits):"";gm.className="ct"+(waits?" hot":"");
- if(PPT.pid!==p.id){PPT.pid=p.id;PPT.last={prev:"link",msgs:"msg"};ppSet("link")}else ppSet(PPT.cur||"link");
- if(!PPT.on){PPT.on=1;var tl=$("pp-portal");
-  tl.addEventListener("click",function(e){var g=e.target.closest("button[data-g]");if(g){ppSet(PPT.last[g.dataset.g]||PPG[g.dataset.g][0],1);return}var b=e.target.closest("button[data-t]");if(b)ppSet(b.dataset.t,1)});
-  tl.addEventListener("keydown",function(e){var bar=e.target.closest(".ppt");if(!bar)return;var d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;var bs=[].slice.call(bar.querySelectorAll("button[role=tab]")),i=bs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();var n=bs[(i+d+bs.length)%bs.length];n.focus();n.click()})}
+ pgct("ms",waits,waits);
+ if(PPT.pid!==p.id){PPT.pid=p.id;PPT.cur={prev:"link",msgs:"msg"}}ppSet(PPT.cur.prev);ppSet(PPT.cur.msgs);
+ if(!PPT.on){PPT.on=1;["pp-prev","pp-msgs"].forEach(function(id){var tl=$(id);
+  tl.addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(b)ppSet(b.dataset.t,1)});
+  tl.addEventListener("keydown",function(e){var bar=e.target.closest(".ppt");if(!bar)return;var d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;var bs=[].slice.call(bar.querySelectorAll("button[role=tab]")),i=bs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();var n=bs[(i+d+bs.length)%bs.length];n.focus();n.click()})})}
 }
 var SMSTD=[["Home","/"],["About","/about"],["Services","/services"],["Contact","/contact"]];
 function smOrder(list){var out=[],by={};list.forEach(function(x){(by[x.parent||""]=by[x.parent||""]||[]).push(x)});
