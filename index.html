@@ -1011,6 +1011,58 @@ dialog.cdlg.dgv{width:min(96vw,920px);max-width:96vw}
 .dgpage .ph{outline:none}
 .dgpage .ph.miss{background:#fff1b8;box-shadow:0 0 0 2px #ffd666;border-radius:2px}
 .dgpage .ph:focus{box-shadow:0 0 0 2px var(--ant)}
+
+/* project tabs: soft segmented pills */
+.pgt{display:flex;gap:4px;padding:5px;background:var(--ant-fill,rgba(0,0,0,.04));border:1px solid var(--ant-line,#f0f0f0);border-radius:14px;overflow-x:auto;scrollbar-width:none;margin:0 0 16px;width:fit-content;max-width:100%;box-sizing:border-box}
+.pgt button{margin:0;border:0;border-bottom:0;border-radius:10px;padding:8px 16px;font-family:Poppins,Inter,system-ui,sans-serif;font-size:14px;font-weight:500;color:var(--ant-tx3,#8a8a93);background:transparent;transition:background .18s,color .18s,box-shadow .18s;white-space:nowrap}
+.pgt button:hover{color:var(--ant-tx2,#555)}
+.pgt button[aria-selected=true]{background:var(--panel,#fff);color:var(--ant,#1677ff);font-weight:500;border-bottom:0;box-shadow:0 1px 4px rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.03)}
+.pgt button:focus-visible{outline:2px solid var(--ant,#1677ff);outline-offset:-2px}
+.ppt.pst{display:flex;gap:4px;padding:4px;background:var(--ant-fill,rgba(0,0,0,.04));border:1px solid var(--ant-line,#f0f0f0);border-radius:12px;width:fit-content;max-width:100%;box-sizing:border-box;flex-wrap:nowrap;overflow-x:auto}
+.ppt.pst button{margin:0;border:0;border-radius:9px;padding:6px 14px;font-family:Poppins,Inter,system-ui,sans-serif;font-size:13px;font-weight:500;color:var(--ant-tx3,#8a8a93);background:transparent;white-space:nowrap}
+.ppt.pst button[aria-selected=true]{background:var(--panel,#fff);color:var(--ant,#1677ff);box-shadow:0 1px 4px rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.03)}
+.ppt.pst button[aria-selected=true] .ct{background:rgba(22,119,255,.14);color:var(--ant,#1677ff)}
+/* sitemap: tree in blues */
+.smcanvas{overflow:auto;padding:18px 18px 22px;border:1px solid var(--ant-line,#eee);border-radius:10px;background:var(--ant-fill,rgba(0,0,0,.03));margin-top:12px;--smL:#b6c3d6}
+.smtr{width:max-content;min-width:100%}
+.smn{position:relative;display:flex;align-items:center;gap:8px;width:max-content;min-width:150px;box-sizing:border-box;padding:7px 12px;border:1px solid rgba(15,50,110,.28);border-radius:4px;font:600 13px/1.2 Inter,system-ui,sans-serif;color:#0b2a5b;background:#dbeafe;user-select:none;-webkit-user-select:none}
+.smn .smx{flex:1;text-align:center}
+.smn.d0{background:#1e40af;border-color:#1e3a8a;color:#fff}
+.smn.d1{background:#2563eb;border-color:#1d4ed8;color:#fff}
+.smn.d2{background:#60a5fa;border-color:#3b82f6;color:#06224f}
+.smn.d3{background:#bfdbfe;border-color:#93c5fd}
+.smn.d4{background:#dbeafe;border-color:#bfdbfe}
+.smn.virt{opacity:.9}
+.smn:focus-visible{outline:2px solid #0b2a5b;outline-offset:2px}
+.smg{display:grid;grid-template-columns:repeat(2,3px);gap:2px;cursor:grab;padding:4px 3px;margin:-4px 0;touch-action:none;opacity:.7;flex:none}
+.smg i{width:3px;height:3px;border-radius:50%;background:currentColor;display:block}
+.smg:hover{opacity:1}
+.smn .smr{flex:none;border:0;background:transparent;color:inherit;font-size:16px;line-height:1;padding:0 2px;cursor:pointer;opacity:.6;font-family:inherit}
+.smn .smr:hover{opacity:1}
+.smcols{display:flex;gap:24px;align-items:flex-start;margin-top:28px;position:relative}
+.smcol{position:relative;padding-top:0}
+.smcol::before{content:"";position:absolute;left:20px;top:-28px;height:28px;border-left:1px solid var(--smL)}
+.smcol:not(:last-child)::after{content:"";position:absolute;top:-28px;left:20px;right:-44px;border-top:1px solid var(--smL)}
+.smroot{position:relative}
+.smtr>.smroot:not(.alone)::after{content:"";position:absolute;left:20px;top:100%;height:28px;border-left:1px solid var(--smL)}
+.smk{list-style:none;margin:0 0 0 20px;padding:0}
+.smk li{position:relative;padding:8px 0 0 24px}
+.smk li::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1px solid var(--smL)}
+.smk li:last-child::before{bottom:auto;height:calc(8px + 17px)}
+.smk li::after{content:"";position:absolute;left:0;top:calc(8px + 17px);width:24px;border-top:1px solid var(--smL)}
+.smcol>.smn+.smk{margin-top:0}
+.smcol>.smk>li:first-child{padding-top:14px}
+.smcol>.smk>li:first-child::after{top:calc(14px + 17px)}
+.smcol>.smk>li:first-child:last-child::before{height:calc(14px + 17px)}
+.smcanvas.can .smn[data-id]{cursor:default}
+.smsrc{opacity:.35}
+.smn.dz-into{box-shadow:0 0 0 3px rgba(22,119,255,.55)}
+.smn.dz-before::before,.smn.dz-after::before{content:"";position:absolute;left:-4px;right:-4px;height:4px;border-radius:2px;background:#1677ff}
+.smn.dz-before::before{top:-7px}.smn.dz-after::before{bottom:-7px}
+.smghost{position:fixed;z-index:10000;pointer-events:none;opacity:.92;box-shadow:0 8px 22px rgba(15,50,110,.35);transform:rotate(-2deg)}
+.smcanvas.dragging{cursor:grabbing}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .smcanvas{--smL:#4b5d7a}}
+:root[data-theme="dark"] .smcanvas{--smL:#4b5d7a}
 </style>
 
 </head>
@@ -1444,7 +1496,7 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 <div class="row" style="margin-bottom:16px"><input id="pp-ppreview" type="text" inputmode="url" placeholder="https://your-preview-site.example" style="flex:1;min-width:200px"><button class="b small primary" id="pp-ppreview-save" type="button">Save link</button></div>
 
 </div><div class="pps" id="pps-dsg" role="tabpanel" aria-labelledby="ppt-dsg" hidden><div id="pp-designs" hidden><label>Design images (from Figma)</label><p class="hint" style="margin:0 0 10px">For the design stage. Export one image per screen from Figma (PNG, JPG or WebP, up to 15 MB) and add it under the device it is for. The client sees them in their Website preview, with a Mobile, Tablet and Desktop switch.</p><div class="list" id="pp-designs-list"></div></div></div><div class="pps" id="pps-map" role="tabpanel" aria-labelledby="ppt-map" hidden>
-<h3>Website sitemap</h3><p class="hint" style="margin:0 0 12px">The pages of the website and how they connect. The client sees it in their Website preview.</p>
+<h3>Website sitemap</h3><p class="hint" style="margin:0 0 12px">The pages of the website and how they connect. Drag a page by its handle onto another page to put it underneath, or onto the top or bottom edge of a page to change the order. With the keyboard, hold Alt and use the arrow keys. The client sees it in their Website preview.</p>
 <div class="row"><input id="pp-mapt" aria-label="Page name" placeholder="Page name, for example About" style="flex:1;min-width:150px"><input id="pp-mapp" aria-label="Page address" placeholder="/about" style="width:120px"><select id="pp-mapq" aria-label="Sits under" style="width:auto;max-width:180px"></select><button class="b small primary" id="pp-mapa" type="button">Add page</button></div>
 <div class="row top" style="margin-top:8px"><button class="b small" id="pp-maps" type="button">Add standard pages</button></div>
 <div class="list" id="pp-mapl" style="margin-top:12px"></div></div>
@@ -4672,25 +4724,97 @@ function smOrder(list){var out=[],by={};list.forEach(function(x){(by[x.parent||"
  (function walk(par,d){(by[par]||[]).forEach(function(x){out.push({x:x,d:d});if(d<3)walk(x.id,d+1)})})("",0);
  list.forEach(function(x){if(x.parent&&!ids[x.parent])out.push({x:x,d:0})});
  return out}
+function smMoveTo(p,id,parent,before,msg){
+ return savePortal(p,function(q){
+  var i=q.sitemap.findIndex(function(y){return y.id===id});if(i<0)return;
+  var n=Object.assign({},q.sitemap[i],{parent:parent||""});q.sitemap.splice(i,1);
+  var j=before?q.sitemap.findIndex(function(y){return y.id===before}):-1;
+  if(j<0)q.sitemap.push(n);else q.sitemap.splice(j,0,n);
+ },msg||"moved a page in the sitemap on");
+}
+function smDepth(list,id){var d=0,by={};list.forEach(function(x){by[x.id]=x});var c=by[id];while(c&&c.parent&&by[c.parent]&&d<10){d++;c=by[c.parent]}return d}
+function smHeight(list,id){var m=0;list.forEach(function(x){if(x.parent===id)m=Math.max(m,1+smHeight(list,x.id))});return m}
+function smSubtree(list,id){var s={};s[id]=1;var ch=true;while(ch){ch=false;list.forEach(function(x){if(x.parent&&s[x.parent]&&!s[x.id]){s[x.id]=1;ch=true}})}return s}
+function smDrop(list,src,tgt,zone){
+ /* returns {parent,before} or null when the drop is not allowed */
+ if(!src||src===tgt)return null;
+ var sub=smSubtree(list,src);if(tgt&&sub[tgt])return null;
+ var t=list.filter(function(y){return y.id===tgt})[0],parent,before=null;
+ if(!tgt||zone==="into"){parent=tgt||"";before=null}
+ else{parent=t.parent||"";var sib=list.filter(function(y){return (y.parent||"")===parent&&y.id!==src});var i=sib.indexOf(t);before=zone==="before"?t.id:(sib[i+1]?sib[i+1].id:null)}
+ var nd=parent?smDepth(list,parent)+1:0;if(nd+smHeight(list,src)>3)return {tooDeep:1};
+ return{parent:parent,before:before};
+}
 function renderSitemap(p,o,canE){
  var box=$("pp-mapl"),sel=$("pp-mapq");if(!box)return;
- var ord=smOrder(o.sitemap);box.textContent="";
+ var fresh=box.cloneNode(false);box.parentNode.replaceChild(fresh,box);box=fresh;
+ var list=o.sitemap,ord=smOrder(list);box.textContent="";box.className="smcanvas"+(canE?" can":"");
  sel.textContent="";sel.appendChild(el("option",{value:"",text:"Top level"}));
  ord.forEach(function(r){if(r.d<3)sel.appendChild(el("option",{value:r.x.id,text:"Under "+r.x.title}))});
  [$("pp-mapt"),$("pp-mapp"),sel].forEach(function(x){x.disabled=!canE});
  [$("pp-mapa"),$("pp-maps")].forEach(function(x){x.hidden=!canE});
- ord.forEach(function(r){
-  var x=r.x,sib=o.sitemap.filter(function(y){return (y.parent||"")===(x.parent||"")}),i=sib.indexOf(x);
-  var it=el("div",{class:"item smi","data-d":String(r.d)},[el("div",{class:"smt"},[el("b",{text:x.title}),x.path?el("code",{text:x.path}):null])]);
-  if(canE){
-   var up=btn("Up","small",function(){mv(-1)}),dn=btn("Down","small",function(){mv(1)});up.disabled=i<=0;dn.disabled=i>=sib.length-1;
-   function mv(d){var j=sib[i+d];if(!j)return;savePortal(p,function(q){var a=q.sitemap.findIndex(function(y){return y.id===x.id}),b=q.sitemap.findIndex(function(y){return y.id===j.id});var t=q.sitemap[a];q.sitemap[a]=q.sitemap[b];q.sitemap[b]=t},"reordered the sitemap on")}
-   var rm=btn("Remove","small");armDelete(rm,function(){return savePortal(p,function(q){q.sitemap=q.sitemap.filter(function(y){return y.id!==x.id}).map(function(y){return y.parent===x.id?Object.assign({},y,{parent:x.parent||""}):y})},"removed a page from the sitemap on")},"The page is removed from the sitemap. Pages under it move up a level.","Remove this page?","Remove");
-   it.appendChild(el("div",{class:"acts"},[up,dn,rm]));
-  }
-  box.appendChild(it);
+ if(!list.length){box.className="list";box.appendChild(el("div",{class:"empty",text:"No pages yet. Add the pages of the website, or start with the standard pages."}));return}
+ var by={},tops=[];list.forEach(function(x){if(!x.parent||!list.some(function(y){return y.id===x.parent}))tops.push(x);else(by[x.parent]=by[x.parent]||[]).push(x)});
+ var root=tops.filter(function(x){return /^home$/i.test(x.title)||x.path==="/"})[0]||null;
+ var cols=tops.filter(function(x){return x!==root}).concat(root?(by[root.id]||[]):[]);
+ function node(x,d,virt){
+  var n=el("div",{class:"smn d"+Math.min(d,4)+(virt?" virt":""),"data-id":virt?"":x.id,title:virt?"":(x.path||"")});
+  if(canE&&!virt){n.tabIndex=0;var g=el("span",{class:"smg",role:"img","aria-label":"Drag to move"});g.setAttribute("data-grip","1");g.innerHTML="<i></i><i></i><i></i><i></i><i></i><i></i>";n.appendChild(g)}
+  n.appendChild(el("span",{class:"smx",text:virt?"Home":x.title}));
+  if(canE&&!virt){var rm=el("button",{type:"button",class:"smr","aria-label":"Remove "+x.title,text:"×"});
+   armDelete(rm,function(){return savePortal(p,function(q){q.sitemap=q.sitemap.filter(function(y){return y.id!==x.id}).map(function(y){return y.parent===x.id?Object.assign({},y,{parent:x.parent||""}):y})},"removed a page from the sitemap on")},"The page is removed from the sitemap. Pages under it move up a level.","Remove this page?","Remove");n.appendChild(rm)}
+  return n}
+ function kids(id,d){var ks=by[id];if(!ks||!ks.length)return null;var ul=el("ul",{class:"smk"});ks.forEach(function(k){var li=el("li");li.appendChild(node(k,d));var u=kids(k.id,d+1);if(u)li.appendChild(u);ul.appendChild(li)});return ul}
+ var wrap=el("div",{class:"smtr"}),rn=node(root||{title:"Home"},0,!root);rn.classList.add("smroot");wrap.appendChild(rn);
+ var cw=el("div",{class:"smcols"});
+ cols.forEach(function(x){var c=el("div",{class:"smcol"});c.appendChild(node(x,1));var u=kids(x.id,2);if(u)c.appendChild(u);cw.appendChild(c)});
+ if(cols.length)wrap.appendChild(cw);else rn.classList.add("alone");
+ box.appendChild(wrap);
+ if(!canE)return;
+ /* drag with the pointer (mouse and touch) */
+ var drag=null;
+ function clear(){box.querySelectorAll(".dz-before,.dz-after,.dz-into,.smsrc").forEach(function(e){e.classList.remove("dz-before","dz-after","dz-into","smsrc")})}
+ function target(e){
+  var t=document.elementFromPoint(e.clientX,e.clientY),n=t&&t.closest&&t.closest(".smn");if(!n||!box.contains(n))return null;
+  var r=n.getBoundingClientRect(),f=(e.clientY-r.top)/r.height,isRoot=n.classList.contains("smroot"),zone=isRoot?"into":(f<.28?"before":f>.72?"after":"into");
+  return{n:n,id:n.getAttribute("data-id")||"",zone:zone};
+ }
+ box.addEventListener("pointerdown",function(e){
+  var g=e.target.closest&&e.target.closest("[data-grip]");if(!g||e.button)return;
+  var n=g.closest(".smn");e.preventDefault();
+  drag={id:n.getAttribute("data-id"),n:n,x:e.clientX,y:e.clientY,on:false,ghost:null,pid:e.pointerId};
+  try{g.setPointerCapture(e.pointerId)}catch(_){}
  });
- if(!ord.length)box.appendChild(el("div",{class:"empty",text:"No pages yet. Add the pages of the website, or start with the standard pages."}));
+ box.addEventListener("pointermove",function(e){
+  if(!drag)return;
+  if(!drag.on){if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)<6)return;drag.on=true;
+   var gh=drag.n.cloneNode(true);gh.classList.add("smghost");gh.removeAttribute("tabindex");document.body.appendChild(gh);drag.ghost=gh;drag.n.classList.add("smsrc");box.classList.add("dragging")}
+  drag.ghost.style.left=(e.clientX+12)+"px";drag.ghost.style.top=(e.clientY+8)+"px";
+  var br=box.getBoundingClientRect();if(e.clientX>br.right-36)box.scrollLeft+=14;else if(e.clientX<br.left+36)box.scrollLeft-=14;
+  box.querySelectorAll(".dz-before,.dz-after,.dz-into").forEach(function(x){x.classList.remove("dz-before","dz-after","dz-into")});
+  var t=target(e);drag.t=null;if(!t)return;
+  var r=smDrop(list,drag.id,t.id,t.zone);if(!r||r.tooDeep){drag.t=r;return}
+  drag.t={r:r,id:t.id};t.n.classList.add("dz-"+t.zone);
+ });
+ function end(e,cancel){
+  if(!drag)return;var d=drag;drag=null;try{box.releasePointerCapture(d.pid)}catch(_){}
+  if(d.ghost)d.ghost.remove();clear();box.classList.remove("dragging");
+  if(cancel||!d.on)return;
+  if(d.t&&d.t.tooDeep){toast("Pages can sit up to four levels deep.");return}
+  if(d.t&&d.t.r)smMoveTo(p,d.id,d.t.r.parent,d.t.r.before,"moved a page in the sitemap on");
+ }
+ box.addEventListener("pointerup",function(e){end(e,false)});
+ box.addEventListener("pointercancel",function(e){end(e,true)});
+ /* keyboard: Alt + arrows */
+ box.addEventListener("keydown",function(e){
+  var n=e.target.closest&&e.target.closest(".smn[data-id]");if(!n||!e.altKey||e.target.tagName==="BUTTON")return;
+  var id=n.getAttribute("data-id"),x=list.filter(function(y){return y.id===id})[0],par=x.parent||"",sib=list.filter(function(y){return (y.parent||"")===par}),i=sib.indexOf(x),r=null;
+  if(e.key==="ArrowUp"&&i>0)r={parent:par,before:sib[i-1].id};
+  else if(e.key==="ArrowDown"&&i<sib.length-1)r={parent:par,before:sib[i+2]?sib[i+2].id:null};
+  else if(e.key==="ArrowRight"&&i>0){var np=sib[i-1];if(smDepth(list,np.id)+1+smHeight(list,id)<=3)r={parent:np.id,before:null}}
+  else if(e.key==="ArrowLeft"&&par){var pp=list.filter(function(y){return y.id===par})[0],ps=list.filter(function(y){return (y.parent||"")===(pp.parent||"")}),pi=ps.indexOf(pp);r={parent:pp.parent||"",before:ps[pi+1]?ps[pi+1].id:null}}
+  if(!r)return;e.preventDefault();smMoveTo(p,id,r.parent,r.before).then(function(){var q=box.querySelector('.smn[data-id="'+id+'"]');if(q)q.focus()});
+ });
 }
 function smClean(t){return String(t||"").trim().slice(0,80)}
 function smPath(v,t){v=String(v||"").trim();if(!v)v="/"+String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");if(v.charAt(0)!=="/")v="/"+v;return v.slice(0,120).replace(/[^A-Za-z0-9\/_\-.~%]/g,"")}
