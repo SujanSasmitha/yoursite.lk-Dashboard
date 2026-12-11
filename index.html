@@ -1517,7 +1517,7 @@ if(CONFIG.url&&CONFIG.key)cloudMode();else localMode();
 <div class="list" id="pp-pupd-list" style="margin-top:12px"></div>
 </div><div class="pps" id="pps-ask" role="tabpanel" aria-labelledby="ppt-ask" hidden>
 <h3>What we need from the client</h3>
-<div class="row"><input id="pp-pask" aria-label="What is needed" placeholder="For example: company logo" style="flex:1;min-width:160px"><select id="pp-pask-kind" aria-label="File type" style="width:auto"></select><button class="b small primary" id="pp-pask-add" type="button">Add</button></div>
+<div class="row"><input id="pp-pask" aria-label="What is needed" placeholder="For example: company logo" style="flex:1;min-width:160px"><input id="pp-pask-folder" list="pp-pask-folders" aria-label="Folder" placeholder="Folder, for example Branding" maxlength="60" style="width:190px"><datalist id="pp-pask-folders"></datalist><select id="pp-pask-kind" aria-label="File type" style="width:auto"></select><button class="b small primary" id="pp-pask-add" type="button">Add</button></div>
 <div class="row top" style="margin-top:8px"><button class="b small" id="pp-pask-std" type="button">Add standard content checklist</button></div>
 <div class="list" id="pp-pask-list" style="margin-top:12px"></div><div class="msg" id="pp-pmsg" role="status"></div></div></div></div>
 </div>
@@ -4717,9 +4717,10 @@ function renderProjPortal(p){
  });
  if(!fbs.length)fl.appendChild(el("div",{class:"empty",text:"Nothing yet. When the client approves the preview or asks for changes, it shows up here."}));
  var al=$("pp-pask-list");al.textContent="";
- o.asks.forEach(function(a){
+ var fl2=$("pp-pask-folders");if(fl2){fl2.textContent="";var seenF={};o.asks.forEach(function(a){if(a.folder&&!seenF[a.folder]){seenF[a.folder]=1;fl2.appendChild(el("option",{value:a.folder}))}})}
+ o.asks.slice().sort(function(a,b){return (a.folder||"\uffff").localeCompare(b.folder||"\uffff")}).forEach(function(a){
   var got=S.assets.filter(function(f){return f.askId===a.id}).length;
-  var it=el("div",{class:"item"},[el("div",{class:"n"},[a.label,el("span",{class:"pill "+(got?"ok":"warn"),text:got?got+" received":"Waiting"})]),el("div",{class:"m",text:a.kind||"Other"})]);
+  var it=el("div",{class:"item"},[el("div",{class:"n"},[a.label,el("span",{class:"pill "+(got?"ok":"warn"),text:got?got+" received":"Waiting"})]),el("div",{class:"m",text:(a.folder?a.folder+" \u00b7 ":"")+(a.kind||"Other")})]);
   if(canE){var d=btn("Remove","small");armDelete(d,function(){savePortal(p,function(x){x.asks=x.asks.filter(function(y){return y.id!==a.id})},"removed a client request on")},"It disappears from the client's portal. Files they already sent are kept.","Remove this request?","Remove");it.appendChild(el("div",{class:"acts"},[d]))}
   al.appendChild(it);
  });
@@ -4844,11 +4845,11 @@ $("pp-maps").onclick=function(){var p=cproj();if(!p)return;savePortal(p,function
 $("pp-pnote").oninput=function(){$("pp-pnote").dataset.dirty="1"};
 $("pp-ppreview").oninput=function(){$("pp-ppreview").dataset.dirty="1"};
 $("pp-ppreview-save").onclick=function(){var p=cproj();if(!p)return;var v=$("pp-ppreview").value.trim();if(v&&!/^https:\/\/[^\s]+$/i.test(v)){toast("The preview link must start with https://");return}savePortal(p,function(o){o.preview=v},"updated the website preview link on").then(function(){delete $("pp-ppreview").dataset.dirty;toast(v?"Preview link saved.":"Preview link removed.","ok",v&&hasPortal(p)?"The client gets a popup and a notification in their portal.":"")})};
-var STDCHECK=[["Logo","Logo"],["Brand colours and fonts","Brand colours and fonts"],["Photos of your business or products","Photos and images"],["Text for the Home page","Website text and content"],["Text for the About page","Website text and content"],["Services or products list with prices","Website text and content"],["Contact details and opening hours","Website text and content"],["Social media links","Other"],["Any documents or price lists to include","Documents from the client"]];
-$("pp-pask-std").onclick=function(){var p=cproj();if(!p)return;savePortal(p,function(o){STDCHECK.forEach(function(r,i){if(!o.asks.some(function(a){return a.label===r[0]}))o.asks.push({id:"a"+Date.now().toString(36)+i,label:r[0],kind:r[1]})})},"added the content checklist to").then(function(){toast("Content checklist added.")})};
+var STDCHECK=[["Logo","Logo","Branding"],["Brand colours and fonts","Brand colours and fonts","Branding"],["Photos of your business or products","Photos and images","Photos"],["Text for the Home page","Website text and content","Page text"],["Text for the About page","Website text and content","Page text"],["Services or products list with prices","Website text and content","Page text"],["Contact details and opening hours","Website text and content","Page text"],["Social media links","Other","Other"],["Any documents or price lists to include","Documents from the client","Other"]];
+$("pp-pask-std").onclick=function(){var p=cproj();if(!p)return;savePortal(p,function(o){STDCHECK.forEach(function(r,i){if(!o.asks.some(function(a){return a.label===r[0]}))o.asks.push({id:"a"+Date.now().toString(36)+i,label:r[0],kind:r[1],folder:r[2]||""})})},"added the content checklist to").then(function(){toast("Content checklist added.")})};
 $("pp-pnote-save").onclick=function(){var p=cproj();if(!p)return;savePortal(p,function(o){o.note=$("pp-pnote").value.trim()},"updated the client message on").then(function(){delete $("pp-pnote").dataset.dirty;toast("Saved.")})};
 $("pp-pupd-add").onclick=function(){var p=cproj(),t=$("pp-pupd").value.trim();if(!p||!t)return;savePortal(p,function(o){o.updates.unshift({id:"u"+Date.now().toString(36),at:new Date().toISOString(),text:t})},"posted a client update on").then(function(){$("pp-pupd").value="";toast("Update posted.")})};
-$("pp-pask-add").onclick=function(){var p=cproj(),t=$("pp-pask").value.trim();if(!p||!t)return;savePortal(p,function(o){o.asks.push({id:"a"+Date.now().toString(36),label:t,kind:$("pp-pask-kind").value})},"added a client request on").then(function(){$("pp-pask").value=""})};
+$("pp-pask-add").onclick=function(){var p=cproj(),t=$("pp-pask").value.trim();if(!p||!t)return;savePortal(p,function(o){o.asks.push({id:"a"+Date.now().toString(36),label:t,kind:$("pp-pask-kind").value,folder:$("pp-pask-folder").value.trim().slice(0,60)})},"added a client request on").then(function(){$("pp-pask").value=""})};
 
 /* website assets: files go to private storage, links work anywhere */
 var AKINDS=["Logo","Brand colours and fonts","Photos and images","Website text and content","Documents from the client","Other"];
