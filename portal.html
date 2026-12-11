@@ -694,7 +694,6 @@ html.kt-spot::view-transition-new(root){animation:kt-spot .95s cubic-bezier(.4,0
 .ckcard .bar2{height:6px;border-radius:3px;background:rgba(127,127,127,.22);width:100%;overflow:hidden}
 .ckcard .bar2 i{display:block;height:100%;background:#1677ff;border-radius:3px;transition:width .4s}
 .ckcard.full .bar2 i{background:#52c41a}.ckcard.full{border-color:#b7eb8f}
-.ckcard .ckn{position:absolute;top:14px;right:14px;min-width:22px;height:22px;border-radius:11px;background:#e6f4ff;color:#0958d9;font:600 12px/22px Inter,sans-serif;text-align:center;padding:0 6px;box-sizing:border-box}
 .ckcard.item{border-radius:14px;margin:0;justify-content:flex-start}
 .ckdlg{border:0;border-radius:16px;padding:0;width:min(560px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);background:var(--panel);color:var(--fg);box-shadow:0 24px 64px rgba(0,0,0,.28);overflow:hidden;box-sizing:border-box;margin:auto}
 .ckdlg::backdrop{background:rgba(15,23,42,.32);-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px)}
@@ -716,9 +715,10 @@ html.kt-spot::view-transition-new(root){animation:kt-spot .95s cubic-bezier(.4,0
 .cfi{width:52px;height:52px;border-radius:50%;background:#e6f4ff;margin:0 auto 12px;display:flex;align-items:center;justify-content:center}.cfi svg{width:26px;height:26px;stroke:#1677ff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .cfb h2{margin:0 0 8px;font:600 20px/1.3 Poppins,Inter,sans-serif}.cfb p{margin:0 0 18px}
 .cfa{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.cfa button{min-width:130px}
-@media(max-width:520px){.ckgrid{grid-template-columns:1fr 1fr;gap:10px}.ckcard{padding:12px}.ckcard .ckn{top:10px;right:10px}}
+@media(max-width:520px){.ckgrid{grid-template-columns:1fr 1fr;gap:10px}.ckcard{padding:12px}}
 .shbtn svg{width:18px;height:18px}
 .ckrow .hint,.ckcard .hint{color:var(--muted);font-size:12.5px;margin-top:2px}
+@media(max-width:560px){.pvx .pvh{gap:8px}.pvx .pvr{width:100%;gap:6px}.pvx .pvr .kt-seg{flex:1;min-width:0}.pvx .pvr .kt-seg button{padding:0 8px;font-size:12.5px;gap:4px;min-width:0;flex:1}.pvx .pvr .kt-seg button svg{flex:none}.pvx .pvr .kt-ib{flex:none}}
 </style>
 </head>
 <body>
@@ -2167,7 +2167,6 @@ function asksBlock(){
   c.appendChild(el("h3",{text:n}));
   c.appendChild(el("div",{class:"cs",text:t("{done} of {total} received",{done:g,total:rs.length})}));
   c.appendChild(el("div",{class:"bar2","aria-hidden":"true"},[bar]));
-  c.appendChild(el("span",{class:"ckn",text:String(rs.length)}));
   c.onclick=function(){ckOpen({type:"folder",name:n})};
   c.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();ckOpen({type:"folder",name:n})}};
   grid.appendChild(c);
@@ -2534,6 +2533,8 @@ Object.assign(I18N.si,{"Website sitemap":"වෙබ් අඩවි සිති
 Object.assign(I18N.ta,{"Website sitemap":"இணையதள வரைபடம்","See the pages planned for your website and how they connect. Use the Sitemap switch to open it.":"உங்கள் இணையதளத்திற்குத் திட்டமிடப்பட்ட பக்கங்களும் அவை இணைக்கப்படும் விதமும். திறக்க தள வரைபட மாற்றியைப் பயன்படுத்துங்கள்."});
 Object.assign(I18N.si,{"Approve your website?": "ඔබේ වෙබ් අඩවිය අනුමත කරන්නද?", "Share your preview": "ඔබේ පෙරදසුන බෙදාගන්න", "Scan the code with a phone, or copy the link.": "දුරකථනයෙන් කේතය ස්කෑන් කරන්න, නැතහොත් සබැඳිය පිටපත් කරන්න.", "Open this link to see your website while we build it. Tap Share to get a QR code for your phone.": "අපි ගොඩනඟන අතරතුර ඔබේ වෙබ් අඩවිය බැලීමට මෙම සබැඳිය විවෘත කරන්න. දුරකථනය සඳහා QR කේතයක් ලබාගැනීමට Share ඔබන්න.", "Files you sent": "ඔබ එවූ ගොනු", "Tap Share to get the link and a QR code, then scan it with your phone to see the real mobile version.": "සබැඳිය සහ QR කේතය ලබාගැනීමට Share ඔබා, සැබෑ ජංගම අනුවාදය බැලීමට දුරකථනයෙන් ස්කෑන් කරන්න."});
 Object.assign(I18N.ta,{"Approve your website?": "உங்கள் இணையதளத்தை அங்கீகரிக்கவா?", "Share your preview": "உங்கள் முன்னோட்டத்தைப் பகிருங்கள்", "Scan the code with a phone, or copy the link.": "தொலைபேசியில் குறியீட்டை ஸ்கேன் செய்யுங்கள், அல்லது இணைப்பை நகலெடுங்கள்.", "Open this link to see your website while we build it. Tap Share to get a QR code for your phone.": "நாங்கள் உருவாக்கும் போதே உங்கள் இணையதளத்தைப் பார்க்க இந்த இணைப்பைத் திறக்கவும். தொலைபேசிக்கான QR குறியீட்டைப் பெற Share-ஐத் தட்டுங்கள்.", "Files you sent": "நீங்கள் அனுப்பிய கோப்புகள்", "Tap Share to get the link and a QR code, then scan it with your phone to see the real mobile version.": "இணைப்பையும் QR குறியீட்டையும் பெற Share-ஐத் தட்டி, உண்மையான மொபைல் பதிப்பைப் பார்க்க தொலைபேசியில் ஸ்கேன் செய்யுங்கள்."});
+Object.assign(I18N.si,{"Share the preview": "පෙරදසුන බෙදාගන්න", "Tap the share button to get a link and a QR code. Scan the code with your phone, or send the link to someone.": "සබැඳියක් සහ QR කේතයක් ලබාගැනීමට බෙදාගන්න බොත්තම ඔබන්න. දුරකථනයෙන් කේතය ස්කෑන් කරන්න, නැතහොත් සබැඳිය වෙනත් අයෙකුට යවන්න.", "Tap a folder to open it, then tap Upload next to an item. It is ticked as soon as we receive your file, and Add more lets you send extra.": "ෆෝල්ඩරයක් විවෘත කිරීමට එය ඔබා, පසුව අයිතමයක් අසල Upload ඔබන්න. ඔබේ ගොනුව ලැබුණු විගස එය ටික් වේ, Add more මගින් අමතර ගොනු යැවිය හැක."});
+Object.assign(I18N.ta,{"Share the preview": "முன்னோட்டத்தைப் பகிருங்கள்", "Tap the share button to get a link and a QR code. Scan the code with your phone, or send the link to someone.": "இணைப்பையும் QR குறியீட்டையும் பெற பகிர் பொத்தானைத் தட்டுங்கள். தொலைபேசியில் குறியீட்டை ஸ்கேன் செய்யுங்கள், அல்லது இணைப்பை ஒருவருக்கு அனுப்புங்கள்.", "Tap a folder to open it, then tap Upload next to an item. It is ticked as soon as we receive your file, and Add more lets you send extra.": "கோப்புறையைத் திறக்க அதைத் தட்டி, பிறகு ஒரு உருப்படிக்கு அருகில் Upload-ஐத் தட்டுங்கள். உங்கள் கோப்பு கிடைத்தவுடன் அது டிக் செய்யப்படும், Add more மூலம் கூடுதல் கோப்புகளை அனுப்பலாம்."});
 var TOUR0=[
  {t:"Welcome to your portal",x:"A short tour of where everything is and the small features that save you time. You can skip it any time and replay it later with the help button."},
  {t:"Overview",x:"Follow your website step by step, see our progress updates and the planned launch date.",view:"overview",sel:function(){return navBtn(0)}},
@@ -2544,11 +2545,12 @@ var TOUR0=[
  {t:"Website sitemap",x:"See the pages planned for your website and how they connect. Use the Sitemap switch to open it.",view:"preview",need:function(){return data&&data.projects.some(function(p){return (p.sitemap||[]).some(function(x){return x&&x.title})})},pre:function(){pvMode("map")},sel:function(){return vis(".smapw .pvh")}},
  {t:"Your live website",x:"Your live website appears here once we send you the link. If you also see design images, press Live site to switch to the working website.",view:"preview",need:function(){return data&&data.projects.some(function(p){return /^https:\/\//i.test(p.preview||"")})},pre:function(){pvMode("live")},sel:function(){return vis(".dsgmode")||vis(".pvx")}},
  {t:"See it on any screen",x:"Switch between mobile, tablet and desktop to check how your site looks on each.",view:"preview",need:function(){return data&&data.projects.some(function(p){return /^https:\/\//i.test(p.preview||"")})},pre:function(){pvMode("live")},sel:function(){return vis(".pvx .pvr")}},
- {t:"Full screen",x:"Use the full screen button for a bigger view. Press Esc to come back.",view:"preview",need:function(){return data&&data.projects.some(function(p){return /^https:\/\//i.test(p.preview||"")})},pre:function(){pvMode("live")},sel:function(){return vis(".pvx .pvr .kt-ib")}},
+ {t:"Share the preview",x:"Tap the share button to get a link and a QR code. Scan the code with your phone, or send the link to someone.",view:"preview",need:function(){return data&&data.projects.some(function(p){return /^https:\/\//i.test(p.preview||"")})},pre:function(){pvMode("live")},sel:function(){return vis(".pvx .pvr .shbtn")}},
+ {t:"Full screen",x:"Use the full screen button for a bigger view. Press Esc to come back.",view:"preview",need:function(){return data&&data.projects.some(function(p){return /^https:\/\//i.test(p.preview||"")})},pre:function(){pvMode("live")},sel:function(){return vis(".pvx .pvr .kt-ib:not(.shbtn)")}},
  {t:"Approve or ask for changes",x:"Happy with it? Tap Approve preview. Want something different? Choose Request changes and tell us what to fix. We read every message.",view:"preview",need:function(){return data&&data.projects.some(function(p){return /^https:\/\//i.test(p.preview||"")||(p.designs||[]).length})},sel:function(){return vis(".fb-act")||vis(".fbx")}},
  {t:"Open it on your phone",x:"Tap Share to get the link and a QR code, then scan it with your phone to see the real mobile version.",view:"preview",need:function(){return data&&data.projects.some(function(p){return /^https:\/\//i.test(p.preview||"")})},pre:function(){pvMode("live")},sel:function(){return vis(".prev")}},
  {t:"Content checklist",x:"The things we need from you, like your logo, text and photos. The number shows how many are still open.",view:"checklist",sel:function(){return navBtn(2)}},
- {t:"Upload straight from the list",x:"Tap Upload next to an item. It is ticked as soon as we receive your file, and Add more lets you send extra.",view:"checklist",need:function(){return data&&data.projects.some(function(p){return(p.asks||[]).length})},sel:function(){return document.querySelector(".sec:not([hidden]) .chk")}},
+ {t:"Upload straight from the list",x:"Tap a folder to open it, then tap Upload next to an item. It is ticked as soon as we receive your file, and Add more lets you send extra.",view:"checklist",need:function(){return data&&data.projects.some(function(p){return(p.asks||[]).length})},sel:function(){return document.querySelector(".sec:not([hidden]) .ckcard")}},
  {t:"Send files",x:"Open Send files any time to share your logo, photos or documents. Everything you send is listed there with a small preview.",view:"files",sel:function(){return navBtn(3)}},
  {t:"Say what it is",x:"Pick what the file is and add a short note, like where it goes on the site. It helps us place it correctly.",view:"files",sel:function(){return document.querySelector(".sec:not([hidden]) #kind")}},
  {t:"Send us your files",x:"Drag files here or tap to choose them. Images, PDFs, documents and zip files up to 25 MB each.",view:"files",sel:function(){return document.querySelector(".sec:not([hidden]) .kt-dz")||navBtn(3)}},
