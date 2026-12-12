@@ -814,7 +814,7 @@ function run(cb){docked=true;var b=document.querySelector(".side .brand"),sv=b&&
  if(can){w.style.willChange="transform";w.animate([{transform:"none"},{transform:"translate("+dx+"px,"+dy+"px) scale("+sc+")"}],{duration:dur,easing:"cubic-bezier(.65,0,.2,1)",fill:"forwards"})}
  else w.animate([{transform:"none",opacity:1},{transform:"translateY(-40px)",opacity:0}],{duration:dur,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
  var tot=dur;
- var dk=H.getAttribute("data-theme")==="dark"||(!H.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches),cx=s0.left+s0.width/2,cy=s0.top+s0.height/2,fx=pl.querySelector(".plfx"),ok=false;
+ var dk=H.getAttribute("data-theme")==="dark"||(!H.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches),cx=to?to.left+to.width/2:s0.left+s0.width/2,cy=to?to.top+to.height/2:s0.top+s0.height/2,fx=pl.querySelector(".plfx"),ok=false;
  pl.style.setProperty("--cx",cx+"px");pl.style.setProperty("--cy",cy+"px");
  try{if(window.KT&&KT.halftone){KT.halftone(fx,pl,cx,cy,dk);ok=true}}catch(e){}
  if(!ok)pl.querySelector(".plbg").animate([{opacity:1},{opacity:0}],{duration:520,delay:120,fill:"forwards"});
