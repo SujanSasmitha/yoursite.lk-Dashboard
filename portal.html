@@ -193,6 +193,9 @@ a.btn.primary:hover{background:#4096ff;border-color:#4096ff}
 .pvx.pvfull .pvn{display:none}
 .pvr{display:flex;align-items:center;gap:8px}
 body.pvlock{overflow:hidden}
+.dsg.pvfull{position:fixed;inset:0;z-index:200;margin:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--panel);display:flex;flex-direction:column}
+.dsg.pvfull .dsgs{flex:1;min-height:0;overflow:auto;align-items:flex-start}
+.dsg.pvfull .pvn{display:none}
 .pvn{font-size:12px;color:var(--muted);margin:8px 0 0;text-align:center}
 .tr-ov{position:fixed;inset:0;z-index:400}
 .tr-hole{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(10,14,22,.62);transition:top var(--td,.65s) cubic-bezier(.65,0,.35,1),left var(--td,.65s) cubic-bezier(.65,0,.35,1),width var(--td,.65s) cubic-bezier(.65,0,.35,1),height var(--td,.65s) cubic-bezier(.65,0,.35,1),opacity .35s;pointer-events:none;outline:2px solid rgba(255,255,255,.9);outline-offset:0}
@@ -2429,7 +2432,17 @@ function dsgView(p){
  }
  function draw(){KT.seg(seg,have.map(function(x){return{v:x[0],label:t(x[1]),icon:I[x[0]]}}),cur,function(v){if(v===cur)return;cur=v;draw();stage.classList.add("sw");clearTimeout(swT);swT=setTimeout(function(){paint();stage.classList.remove("sw")},180)},{label:t("Preview size")})}
  draw();paint();
- var root=el("div",{class:"dsg"},[el("div",{class:"pvh"},[el("h3",{style:"margin:0",text:t("Design preview")}),el("div",{class:"pvr"},[have.length>1?seg:null])]),stage,el("p",{class:"pvn",text:t("These are design images, not the working website yet. Tap an image to see it larger.")})]);
+ var full=false,root,fb=el("button",{type:"button",class:"kt-ib","data-tip":t("Full screen")}),sb=el("button",{type:"button",class:"kt-ib shbtn","data-tip":t("Share")});
+ var EXP='<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',COL='<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>';
+ function icon(){fb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(full?COL:EXP)+"</svg>";var l=full?t("Exit full screen"):t("Full screen");fb.setAttribute("aria-label",l);fb.setAttribute("data-tip",l);fb.setAttribute("aria-pressed",full?"true":"false")}
+ function setFull(on){if(on===full)return;full=on;root.classList.toggle("pvfull",on);document.body.classList.toggle("pvlock",on);icon();
+  if(on){if(root.requestFullscreen)root.requestFullscreen().catch(function(){})}else if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){})}
+ fb.onclick=function(){setFull(!full)};icon();
+ sb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v6a2 2 0 002 2h10a2 2 0 002-2v-6"/></svg>';sb.setAttribute("aria-label",t("Share"));
+ sb.onclick=function(){var x=all.filter(function(y){return y.device===cur})[0];if(x)shareDlg(dsgUrl(x.path),p.name)};
+ document.addEventListener("fullscreenchange",function(){if(full&&!document.fullscreenElement&&root.isConnected)setFull(false)});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&full)setFull(false)});
+ root=el("div",{class:"dsg"},[el("div",{class:"pvh"},[el("h3",{style:"margin:0",text:t("Design preview")}),el("div",{class:"pvr"},[have.length>1?seg:null,sb,fb])]),stage,el("p",{class:"pvn",text:t("These are design images, not the working website yet. Tap an image to see it larger.")})]);
  root._dev=function(){return cur};
  return root;
 }
