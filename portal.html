@@ -712,8 +712,9 @@ html.kt-spot::view-transition-old(root){animation:ktkeep 1.25s linear both}
 .kt-toast .tx{min-width:0;flex:1;font-size:14px;line-height:1.35}.kt-toast .tx b{display:block;font-weight:600;color:#111827}.kt-toast .tx span{display:block;color:#6b7280;font-size:12.5px;margin-top:1px;overflow-wrap:anywhere}
 .kt-toast .tc{flex:none;width:26px;height:26px;border:0;border-radius:50%;background:#f1f3f5;color:#4b5563;cursor:pointer;padding:0;min-width:0;display:inline-flex;align-items:center;justify-content:center}
 .kt-toast .tc:hover{background:#e5e7eb}.kt-toast .tc svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round}
-@media(prefers-reduced-motion:reduce){.kt-toast,.kt-toast.out{animation:kt-tfade .2s both}#kt-toasts .tk,@keyframes kt-tfade{from{opacity:0}to{opacity:1}}
-:root[data-motion=off] #kt-toasts .tk,:root[data-motion=off] .ckgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin-top:4px}
+@media(prefers-reduced-motion:reduce){.kt-toast,.kt-toast.out{transition:none}#kt-toasts .tk{display:none!important}#kt-toasts .tg{transition:none}}
+:root[data-motion=off] #kt-toasts .tk{display:none!important}:root[data-motion=off] .kt-toast{transition:none}
+.ckgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin-top:4px}
 .ckcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:inherit;font:inherit;min-width:0;box-sizing:border-box}
 .ckcard.fold{cursor:pointer}
 .ckcard.fold:focus-visible{outline:2px solid #1677ff;outline-offset:2px}
