@@ -776,6 +776,7 @@ html.kt-spot::view-transition-old(root){animation:ktkeep 1.25s linear both}
 #pl{position:fixed;inset:0;z-index:99999;pointer-events:all;overflow:hidden}
 #pl{--tr:-200px;--cx:50%;--cy:50%}
 #pl .plbg{position:absolute;inset:0;background:var(--bg,#fafafa);-webkit-mask-image:radial-gradient(circle at var(--cx) var(--cy),transparent var(--tr),#000 calc(var(--tr) + 150px));mask-image:radial-gradient(circle at var(--cx) var(--cy),transparent var(--tr),#000 calc(var(--tr) + 150px))}
+#pl .plp{position:absolute;left:0;right:0;bottom:calc(36px + env(safe-area-inset-bottom,0px));text-align:center;font:500 clamp(22px,3.2vw,34px)/1 Poppins,Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em;color:var(--fg,#171717)}
 #pl .plfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #pl{--W:min(74vw,700px)}
 #pl .plw{position:absolute;left:50%;top:50%;width:var(--W);height:calc(var(--W)*.225);margin-left:calc(var(--W)/-2);margin-top:calc(var(--W)*-.1125);transform-origin:0 0;color:var(--fg,#171717)}
@@ -787,7 +788,7 @@ html.pl-b .side .brand>*{visibility:hidden}
 </style>
 </head>
 <body>
-<div id="pl" aria-hidden="true"><div class="plbg"></div><canvas class="plfx"></canvas><div class="plw"></div></div>
+<div id="pl" aria-hidden="true"><div class="plbg"></div><canvas class="plfx"></canvas><div class="plw"></div><div class="plp" aria-hidden="true">0%</div></div>
 <script>
 (function(){
 var H=document.documentElement,pl=document.getElementById("pl");
@@ -802,13 +803,14 @@ var EZ="cubic-bezier(.2,.8,.2,1)",hold=quick?120:450,riseEnd=0;
 function start(){if(started)return;started=true;t0=Date.now();
  P.forEach(function(c,i){c.animate([{transform:"translateY(70%)",clipPath:"inset(0 0 100% 0)"},{transform:"none",clipPath:"inset(0 0 -20% 0)"}],{duration:quick?480:650,delay:i*(quick?28:55),easing:EZ,fill:"backwards"})});
  riseEnd=(P.length*(quick?28:55))+(quick?480:650);
+ var pp=pl.querySelector(".plp");(function tick(){var u=Math.min(1,(Date.now()-t0)/3500),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;pp.textContent=Math.round(e*100)+"%";if(u<1&&!docked)requestAnimationFrame(tick);else if(!docked)pp.textContent="100%"})();
  flush()}
 var pend=null;
-function flush(){if(pend&&!docked&&Date.now()-t0>=riseEnd+hold){var f=pend;pend=null;run(f)}else if(pend&&!docked)setTimeout(flush,40)}
+function flush(){if(pend&&!docked&&Date.now()-t0>=3500){var f=pend;pend=null;run(f)}else if(pend&&!docked)setTimeout(flush,40)}
 function clean(){fin=true;H.classList.remove("pl-on","pl-b");try{pl.remove()}catch(e){}}
 function run(cb){docked=true;var b=document.querySelector(".side .brand"),sv=b&&b.querySelector("svg.bl");
  var can=sv&&sv.getBoundingClientRect().width>0&&matchMedia("(min-width:761px)").matches;
- var dur=can?720:480;
+ var dur=can?720:480;pl.querySelector(".plp").animate([{opacity:1},{opacity:0}],{duration:260,fill:"forwards"});pl.querySelector(".plp").textContent="100%";
  if(can)H.classList.add("pl-b");
  var s0=w.getBoundingClientRect(),to=can?sv.getBoundingClientRect():null,sc=to?to.width/s0.width:1,dx=to?to.left-s0.left:0,dy=to?to.top-s0.top:0;
  if(can){w.style.willChange="transform";w.animate([{transform:"none"},{transform:"translate("+dx+"px,"+dy+"px) scale("+sc+")"}],{duration:dur,easing:"cubic-bezier(.65,0,.2,1)",fill:"forwards"})}
