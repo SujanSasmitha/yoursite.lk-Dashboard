@@ -772,6 +772,10 @@ html.kt-spot::view-transition-old(root){animation:ktkeep 1.25s linear both}
 .ckrow .hint,.ckcard .hint{color:var(--muted);font-size:12.5px;margin-top:2px}
 @media(max-width:560px){.pvx .pvh{gap:8px}.pvx .pvr{width:100%;gap:6px}.pvx .pvr .kt-seg{flex:1;min-width:0}.pvx .pvr .kt-seg button{padding:0 6px;font-size:13px;gap:5px;min-width:0;flex:1 1 0;justify-content:center}.pvx .pvr .kt-seg button svg{flex:none}.pvx .pvr .kt-ib{flex:none;width:36px;min-width:0;padding:0}.pvx .pvr .kt-seg button{font-size:12.5px;gap:4px}}
 .ckdlg .upart{max-width:260px}
+/* one radius scale: cards 20, blocks inside cards 12 (16 for cards on phones) */
+.panel,.hero{border-radius:20px}
+.note,.drop,.kt-dz,.kt-acc,.fbx,.ckcard,.ckcard.item,.tr-card,.smcanvas{border-radius:12px}
+@media(max-width:760px){.panel,.hero{border-radius:16px}}
 </style>
 <style>
 #pl{position:fixed;inset:0;z-index:99999;pointer-events:all;overflow:hidden}
