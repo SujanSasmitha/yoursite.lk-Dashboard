@@ -2444,6 +2444,33 @@ function pvFrame(p){
   if(SH[key])return SH[key];
   return SH[key]=new Promise(function(res){var id=++bid;CAP[id]=res;bpost({t:"capture",id:id,sx:st.sx,sy:st.sy,vw:st.vw,vh:st.vh});setTimeout(function(){if(CAP[id]){delete CAP[id];res("")}},25000)});
  }
+
+ var DM=null,dmv=null;
+ function dmOK(){return !BS&&!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)&&!(window.matchMedia&&matchMedia("(pointer:coarse)").matches)}
+ function dmStop(){if(DM){DM.getTracks().forEach(function(tr){try{tr.stop()}catch(e){}})}DM=null;dmv=null}
+ function dmStart(){
+  if(DM||!dmOK())return;
+  var pr;try{pr=navigator.mediaDevices.getDisplayMedia({video:{displaySurface:"browser"},audio:false,preferCurrentTab:true,selfBrowserSurface:"include"})}catch(e){return}
+  if(!pr||!pr.then)return;
+  mkTxt.textContent=t("To attach a picture of your marks, allow sharing this tab when your browser asks.");
+  pr.then(function(st){DM=st;dmv=document.createElement("video");dmv.muted=true;dmv.playsInline=true;dmv.srcObject=st;dmv.play().catch(function(){});st.getVideoTracks().forEach(function(tr){tr.addEventListener("ended",function(){if(DM===st){dmStop()}})});mkHint()}).catch(function(){mkHint()});
+ }
+ function dmSnap(m){
+  if(!DM||!dmv||BS)return;
+  mko.style.visibility="hidden";
+  requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(function(){
+   try{
+    var v=dmv,vw=v.videoWidth,vh=v.videoHeight;
+    if(vw&&vh&&Math.abs(vw/vh-innerWidth/innerHeight)<.04){
+     var k=vw/innerWidth,rc=pc.getBoundingClientRect(),w0=rc.width*k,h0=rc.height*k,f=Math.min(1,1200/w0),c=document.createElement("canvas");
+     c.width=Math.max(1,Math.round(w0*f));c.height=Math.max(1,Math.round(h0*f));
+     c.getContext("2d").drawImage(v,rc.left*k,rc.top*k,w0,h0,0,0,c.width,c.height);
+     m.dm=c.toDataURL("image/jpeg",.8);
+    }
+   }catch(e){}
+   mko.style.visibility="";
+  },60)})});
+ }
  function mkNote(){if(MKH[p.id]&&MKH[p.id].changed)MKH[p.id].changed()}
  function mkHint(){mkTxt.textContent=!mkOn?(M.length?t("{n} marked. Send them with Request changes below.",{n:M.length}):t("Want something changed? Circle or select that part of the preview and leave a comment.")):(mkScr?t("Scroll the preview to the section you mean, then switch back to Draw."):(BS?t("Draw a circle around it, or drag a box over it. Scroll with your mouse wheel. Your marks stay on the page."):t("Draw a circle around it, or drag a box over it. Tap to drop a circle.")))}
  function mkBar(){
@@ -2452,7 +2479,7 @@ function pvFrame(p){
  }
  function mkApply(){mko.style.display=mkOn?"block":"none";mko.style.pointerEvents=mkScr?"none":"auto"}
  function setMk(on){
-  mkOn=on;
+  mkOn=on;if(on)dmStart();else dmStop();
   if(on){mkScr=false;KT.seg(mkseg,[{v:"draw",label:t("Draw")},{v:"scroll",label:t("Scroll")}],"draw",function(v){mkScr=v==="scroll";closePop(true);mkHint();mkApply()},{label:t("Marking mode")})}
   else{mkScr=false;closePop(true)}
   mkBar();mkApply();
@@ -2491,7 +2518,7 @@ function pvFrame(p){
   pop.style.width=w+"px";pc.appendChild(pop);popI=i;
   var rc=mkRect(m)||m,cx=(rc.x+rc.w/2)*W,left=Math.max(8,Math.min(W-w-8,cx-w/2)),ph=pop.offsetHeight,below=(rc.y+rc.h)*H+8,above=rc.y*H-ph-8,top=below+ph<=H-6?below:(above>=6?above:Math.max(6,H-ph-6));
   pop.style.left=left+"px";pop.style.top=top+"px";
-  sv.onclick=function(){var v=ta.value.trim();if(v.length<2){er.textContent=t("Add a short comment.");ta.focus();return}m.note=v;closePop(false);mkRender();mkBar();mkNote()};
+  sv.onclick=function(){var v=ta.value.trim();if(v.length<2){er.textContent=t("Add a short comment.");ta.focus();return}m.note=v;m.dm="";closePop(false);mkRender();mkBar();mkNote();dmSnap(m)};
   rm.onclick=function(){var j=M.indexOf(m);if(j>=0)M.splice(j,1);closePop(false);mkRender();mkBar();mkNote()};
   ta.onkeydown=function(e){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();sv.onclick()}else if(e.key==="Escape"){e.stopPropagation();if(m.note)closePop(false);else rm.onclick()}};
   setTimeout(function(){try{ta.focus({preventScroll:true})}catch(e){}},30);
@@ -2548,6 +2575,7 @@ function pvFrame(p){
   });
  }
  MKH[p.id].prepare=function(){
+  var dmL=M.filter(function(m){return m.dm&&!m.img&&!m.key});
   var gr={};M.forEach(function(m){if(m.key&&!m.img)(gr[m.key]=gr[m.key]||[]).push(m)});
   return Object.keys(gr).reduce(function(ch,k){return ch.then(function(){
    return (SH[k]||Promise.resolve("")).then(function(src){
@@ -2558,9 +2586,16 @@ function pvFrame(p){
      return putFile(path,blob,function(){}).then(function(){gr[k].forEach(function(m){m.img=path})});
     });
    }).catch(function(){});
-  })},Promise.resolve());
+  })},Promise.resolve()).then(function(){
+   return dmL.reduce(function(ch,m){return ch.then(function(){
+    return fetch(m.dm).then(function(x){return x.blob()}).then(function(blob){
+     var path=data.prefix+"mark-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+".jpg";
+     return putFile(path,blob,function(){}).then(function(){m.img=path});
+    }).catch(function(){});
+   })},Promise.resolve());
+  });
  };
- MKH[p.id].refresh=function(){SH={};closePop(true);mkRender();mkBar()};
+ MKH[p.id].refresh=function(){SH={};dmStop();closePop(true);mkRender();mkBar()};
  mkBar();mkRender();mkApply();
  draw();
  if(window.ResizeObserver)new ResizeObserver(fit).observe(stage);else window.addEventListener("resize",fit);
@@ -2650,7 +2685,7 @@ function fbBlock(p,getDev){
     var full=tx;
     if(M.length)full=(tx?tx+"\n\n":"")+"Marked areas on the preview:\n"+M.map(function(m,i){return (i+1)+". ["+(DN[m.device]||"Screen")+", "+pos(m)+", "+(m.shape==="box"?"selected":"circled")+"] "+m.note}).join("\n");
     var prep=(MKH[p.id]&&MKH[p.id].prepare)?MKH[p.id].prepare():Promise.resolve(),lb=go.textContent;
-    if(M.some(function(m){return m.key&&!m.img}))go.textContent=t("Preparing screenshots");
+    if(M.some(function(m){return (m.key||m.dm)&&!m.img}))go.textContent=t("Preparing screenshots");
     go.disabled=c2.disabled=true;
     prep.catch(function(){}).then(function(){go.textContent=lb;go.disabled=c2.disabled=false;
      send("changes",full,sel.value,er2,[go,c2],M.map(function(m){return{shape:m.shape,x:m.x,y:m.y,w:m.w,h:m.h,device:m.device,note:m.note,page:m.path||"",img:m.img||""}}))})};
