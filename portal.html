@@ -2455,8 +2455,16 @@ function winPop(){
  ok.onclick=close;d.addEventListener("cancel",function(e){e.preventDefault();close()});d.addEventListener("click",function(e){if(e.target===d)close()});
  document.body.appendChild(d);if(d.showModal)d.showModal();else d.setAttribute("open","");ok.focus();
 }
-function fbBlock(p,getDev){
- var box=el("div",{class:"fbx"}),act=el("div",{class:"fb-act pvact"}),busy=false;
+var SCOPES={
+ design:{tag:"Design",word:"design",ap:"Approve design",ch:"Request design changes",apT:"Approve your design?",apB:"Approve this version of your design? We will move ahead with it.",okD:"You approved the design on {d}. Thank you!",chS:"Tell us what to change in the design. You can add pictures or videos to show us.",ph:"For example: make the headline bigger, and use a different photo on the home page.",youAp:"You approved the design",youCh:"You asked for design changes",rcv:"We received your design request on {d} and we are working on it."},
+ live:{tag:"Website",word:"website",ap:"Approve website",ch:"Request website changes",apT:"Approve your website?",apB:"Approve this version of your website? We will move ahead with it.",okD:"You approved the website on {d}. Thank you!",chS:"Tell us what to change on the website. You can add pictures or videos to show us.",ph:"For example: make the logo bigger on the home page, and change the second photo.",youAp:"You approved the website",youCh:"You asked for website changes",rcv:"We received your website request on {d} and we are working on it."},
+ map:{tag:"Sitemap",word:"sitemap",ap:"Approve sitemap",ch:"Request sitemap changes",apT:"Approve your sitemap?",apB:"Approve this sitemap? We will move ahead with these pages.",okD:"You approved the sitemap on {d}. Thank you!",chS:"Tell us what to change in the sitemap, like pages to add, remove or move.",ph:"For example: add a Pricing page, and move Contact under About.",youAp:"You approved the sitemap",youCh:"You asked for sitemap changes",rcv:"We received your sitemap request on {d} and we are working on it."}
+};
+var SCTAG={Design:"design",Website:"live",Sitemap:"map"};
+function fbScope(x){var m=/^\[(Design|Website|Sitemap)\]\s*/.exec(String(x&&x.note||""));return m?SCTAG[m[1]]:""}
+function fbText(x){return String(x&&x.note||"").replace(/^\[(Design|Website|Sitemap)\]\s*/,"")}
+function fbBlock(p,getDev,scope0){
+ var box=el("div",{class:"fbx"}),act=el("div",{class:"fb-act pvact"}),busy=false,scope=scope0||"live";
  var DL={mobile:t("Mobile"),tablet:t("Tablet"),desktop:t("Desktop")};
  function fd(x){try{return new Date(x).toLocaleDateString(LOC[lang]||[],{day:"numeric",month:"short",year:"numeric"})}catch(e){return ""}}
  var cfd=null;
@@ -2467,16 +2475,18 @@ function fbBlock(p,getDev){
   var d=el("dialog",{class:"ckdlg cfm","aria-labelledby":"cft"}),er=el("div",{class:"fb-err",role:"alert"});
   var y=el("button",{type:"button",class:"primary",text:t("Yes, approve")}),c=el("button",{type:"button",text:t("Cancel")});
   var ic=el("div",{class:"cfi","aria-hidden":"true"});ic.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
-  d.appendChild(el("div",{class:"ckb cfb"},[ic,el("h2",{id:"cft",text:t("Approve your website?")}),el("p",{class:"muted",text:t("Approve this version of your website? We will move ahead with it.")}),er,el("div",{class:"cfa"},[c,y])]));
-  c.onclick=closeCf;y.onclick=function(){send("approve","",getDev(),er,[y,c])};
+  var SC=SCOPES[scope];
+  d.appendChild(el("div",{class:"ckb cfb"},[ic,el("h2",{id:"cft",text:t(SC.apT)}),el("p",{class:"muted",text:t(SC.apB)}),er,el("div",{class:"cfa"},[c,y])]));
+  c.onclick=closeCf;y.onclick=function(){send("approve","["+SC.tag+"] Approved the "+SC.word+".",scope==="map"?"":getDev(),er,[y,c])};
   showDlg(d,y);
  }
  function openChanges(){
   if(cfd)return;
-  var files=[],rqBusy=false,d=el("dialog",{class:"ckdlg rqd","aria-labelledby":"rqt"}),er=el("div",{class:"fb-err",role:"alert"});
-  var ta=el("textarea",{id:"rq-note-"+p.id,maxlength:"1500",placeholder:t("For example: make the logo bigger on the home page, and change the second photo."),"aria-label":t("What would you like changed?")});
+  var SC=SCOPES[scope],files=[],rqBusy=false,d=el("dialog",{class:"ckdlg rqd","aria-labelledby":"rqt"}),er=el("div",{class:"fb-err",role:"alert"});
+  var ta=el("textarea",{id:"rq-note-"+p.id,maxlength:"1500",placeholder:t(SC.ph),"aria-label":t("What would you like changed?")});
   var sel=el("select",{id:"rq-dev-"+p.id,"aria-label":t("Which screen is this about?")});
   [["","All screens"],["mobile","Mobile"],["tablet","Tablet"],["desktop","Desktop"]].forEach(function(o){sel.appendChild(el("option",{value:o[0],text:t(o[1])}))});sel.value=getDev();
+  var selw=el("div",{},[el("label",{for:sel.id,text:t("Which screen is this about?")}),sel]);if(scope==="map")selw.style.display="none";
   var inp=el("input",{type:"file",multiple:"",accept:"image/*,video/*","aria-hidden":"true",tabindex:"-1"});inp.style.display="none";
   var add=el("button",{type:"button",class:"rqadd"});add.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg>';add.appendChild(el("span",{text:t("Add images or videos")}));
   var hint=el("div",{class:"meta",text:t("Screenshots, photos or short videos. Up to 6 files, 25 MB each.")});
@@ -2525,13 +2535,13 @@ function fbBlock(p,getDev){
     if(failed){lock(false);er.textContent=t("Some files did not upload. Remove them or try again.");return}
     var body=tx+(files.length?"\n\nAttached: "+files.map(function(f){return f.name}).join(", "):"");
     lock(false);
-    send("changes",body,sel.value,er,[go,c]);
+    send("changes","["+SC.tag+"] "+body,scope==="map"?"":sel.value,er,[go,c]);
    });
   };
   c.onclick=function(){if(rqBusy)return;files.forEach(function(f){if(f._u){try{URL.revokeObjectURL(f._u)}catch(e){}}});closeCf()};
   var x=el("button",{type:"button",class:"ckx","aria-label":t("Close")});x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';x.onclick=c.onclick;
-  d.appendChild(el("div",{class:"ckh"},[el("div",{style:"min-width:0;flex:1"},[el("h2",{id:"rqt",text:t("Request changes")}),el("div",{class:"meta",text:t("Tell us what to change. You can add pictures or videos to show us.")})]),x]));
-  d.appendChild(el("div",{class:"ckb rqb"},[el("div",{},[el("label",{for:ta.id,text:t("What would you like changed?")}),ta]),el("div",{},[el("label",{for:sel.id,text:t("Which screen is this about?")}),sel]),el("div",{},[el("label",{text:t("Pictures or videos (optional)")}),add,inp,hint,fl]),pg,er,el("div",{class:"cfa rqa"},[c,go])]));
+  d.appendChild(el("div",{class:"ckh"},[el("div",{style:"min-width:0;flex:1"},[el("h2",{id:"rqt",text:t(SC.ch)}),el("div",{class:"meta",text:t(SC.chS)})]),x]));
+  d.appendChild(el("div",{class:"ckb rqb"},[el("div",{},[el("label",{for:ta.id,text:t("What would you like changed?")}),ta]),selw,el("div",{},[el("label",{text:t("Pictures or videos (optional)")}),add,inp,hint,fl]),pg,er,el("div",{class:"cfa rqa"},[c,go])]));
   d.addEventListener("close",function(){});
   showDlg(d,ta);paint();
  }
@@ -2545,19 +2555,19 @@ function fbBlock(p,getDev){
  }
  function draw(){
   box.textContent="";act.textContent="";
-  var list=(p.feedback||[]).slice().reverse(),last=list[0],lc=list.filter(function(x){return x.kind==="changes"})[0];
+  var SC=SCOPES[scope],list=(p.feedback||[]).filter(function(x){return fbScope(x)===scope}).reverse(),last=list[0],lc=list.filter(function(x){return x.kind==="changes"})[0];
   var approved=!!(last&&last.kind==="approve");
   if(approved){var ok2=el("span",{class:"fb-done"});ok2.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';ok2.appendChild(document.createTextNode(t("Approved")));act.appendChild(ok2)}
-  else{var ap=el("button",{type:"button",class:"primary",text:t("Approve preview")});ap.onclick=openApprove;act.appendChild(ap)}
-  var ch=el("button",{type:"button",text:t("Request changes")});ch.onclick=openChanges;act.appendChild(ch);
-  if(approved){var ok=el("div",{class:"fb-ok"});ok.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';ok.appendChild(el("span",{text:t("You approved this preview on {d}. Thank you!",{d:fd(last.at)})}));box.appendChild(ok)}
+  else{var ap=el("button",{type:"button",class:"primary",text:t(SC.ap)});ap.onclick=openApprove;act.appendChild(ap)}
+  var ch=el("button",{type:"button",text:t(SC.ch)});ch.onclick=openChanges;act.appendChild(ch);
+  if(approved){var ok=el("div",{class:"fb-ok"});ok.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';ok.appendChild(el("span",{text:t(SC.okD,{d:fd(last.at)})}));box.appendChild(ok)}
   else if(lc&&lc.status!=="done"){
    var ln=el("button",{type:"button",class:"lnk",text:t("See your messages")});ln.onclick=function(){setView("messages");window.scrollTo(0,0)};
-   box.appendChild(el("p",{class:"fb-sub",style:"margin:0"},[document.createTextNode(t("We received your request on {d} and we are working on it.",{d:fd(lc.at)})+" "),ln]));
+   box.appendChild(el("p",{class:"fb-sub",style:"margin:0"},[document.createTextNode(t(SC.rcv,{d:fd(lc.at)})+" "),ln]));
   }
   box.style.display=box.childNodes.length?"":"none";
  }
- draw();box.act=act;return box;
+ draw();box.act=act;box.setScope=function(sc){if(SCOPES[sc]&&sc!==scope){scope=sc;draw()}};return box;
 }
 function ftime(x){try{return new Date(x).toLocaleTimeString(LOC[lang]||[],{hour:"numeric",minute:"2-digit"})}catch(e){return ""}}
 function messagesBlock(){
@@ -2586,10 +2596,11 @@ function messagesBlock(){
   if(multi)tg.push(el("span",{class:"tag",text:e.p.name}));
   if(e.me){
    var x=e.x;
+   var sc=SCOPES[fbScope(x)];
    if(x.device&&DL[x.device])tg.push(el("span",{class:"tag",text:DL[x.device]}));
    if(x.kind==="changes")tg.push(el("span",{class:"tag"+(x.status==="done"?" ok":""),text:x.status==="done"?t("Done"):t("Received")}));
-   it.appendChild(el("div",{class:"msgh"},[el("b",{text:x.kind==="approve"?t("You approved the preview"):t("You asked for changes")}),el("span",{class:"meta",text:fdate(x.at)+" · "+ftime(x.at)})].concat(tg)));
-   if(x.note)it.appendChild(el("div",{class:"msgt",text:x.note}));
+   it.appendChild(el("div",{class:"msgh"},[el("b",{text:x.kind==="approve"?t(sc?sc.youAp:"You approved the preview"):t(sc?sc.youCh:"You asked for changes")}),el("span",{class:"meta",text:fdate(x.at)+" · "+ftime(x.at)})].concat(tg)));
+   if(fbText(x)&&!(x.kind==="approve"&&sc))it.appendChild(el("div",{class:"msgt",text:fbText(x)}));
    if(e.att.length){
     var ch=el("div",{class:"msga"});
     e.att.forEach(function(f){var b=el("button",{type:"button",class:"msgf","aria-label":t("Preview")+" "+f.name},[fthumb(f),el("span",{text:f.name})]);b.onclick=function(){fileDlg(f)};ch.appendChild(b)});
@@ -2673,7 +2684,7 @@ function previewBlock(){
  var list=data.projects.filter(function(p){return hasP(p)||hasD(p)||hasM(p)});
  if(!list.length){var wa=el("div",{class:"waitart"});var inD=data.projects.some(function(q){return q.stage==="Design"});wa.appendChild(el("img",inD?{alt:"",width:"640",height:"439",src:ART_DSG}:{alt:"",width:"720",height:"480",src:ART_WAIT}));wa.appendChild(el("p",{class:"empty",text:t("Your preview link will appear here as soon as the first version of your website is ready to look at.")}));box.appendChild(wa);return box}
  list.forEach(function(p,i){
-  var live=hasP(p),dz=hasD(p),mp=hasM(p),av=[dz?"design":null,live?"live":null,mp?"map":null].filter(Boolean),mode=av[0],pf=null,dv=null,wrap=null,tg=null,mv=null;
+  var live=hasP(p),dz=hasD(p),mp=hasM(p),av=[mp?"map":null,dz?"design":null,live?"live":null].filter(Boolean),mode=av[0],pf=null,dv=null,wrap=null,tg=null,mv=null;
   if(dz)dv=dsgView(p);if(mp)mv=smView(p);
   if(live){
    wrap=el("div",{class:"prev"});
@@ -2683,9 +2694,9 @@ function previewBlock(){
    wrap.appendChild(el("div",{},[el("div",{class:"muted",text:t("Open this link to see your website while we build it. Tap Share to get a QR code for your phone.")}),el("div",{class:"url mono",text:p.preview}),el("div",{style:"display:flex;gap:8px;flex-wrap:wrap"},[el("a",{class:"btn primary",href:p.preview,target:"_blank",rel:"noopener noreferrer",text:t("Open preview")}),shb,cp]),el("p",{class:"meta",style:"margin:12px 0 0",text:t("This is a work in progress. Tell us what you would like changed.")})]));
    pf=pvFrame(p);
   }
-  function setMode(m){mode=m;if(mv)mv.style.display=m==="map"?"":"none";if(dv)dv.style.display=m==="design"?"":"none";if(pf)pf.style.display=m==="live"?"":"none";if(wrap)wrap.style.display=m==="live"?"":"none";if(m==="live"&&pf)setTimeout(function(){window.dispatchEvent(new Event("resize"))},30)}
+  function setMode(m){mode=m;if(fbx)fbx.setScope(m);if(mv)mv.style.display=m==="map"?"":"none";if(dv)dv.style.display=m==="design"?"":"none";if(pf)pf.style.display=m==="live"?"":"none";if(wrap)wrap.style.display=m==="live"?"":"none";if(m==="live"&&pf)setTimeout(function(){window.dispatchEvent(new Event("resize"))},30)}
   var MLB={design:"Design",live:"Live site",map:"Sitemap"};if(av.length>1){var sg=el("div");tg=el("div",{class:"dsgmode"},[sg]);var dr=function(){KT.seg(sg,av.map(function(k){return{v:k,label:t(MLB[k])}}),mode,function(v){if(v===mode)return;setMode(v);dr()},{label:t("Preview")})};dr()}
-  var fbx=(live||dz)?fbBlock(p,function(){return mode==="design"&&dv?dv._dev():mode==="live"&&pf?pf._dev():dv&&!pf?dv._dev():pf?pf._dev():""}):null;
+  var fbx=(live||dz||mp)?fbBlock(p,function(){return mode==="map"?"":mode==="design"&&dv?dv._dev():mode==="live"&&pf?pf._dev():dv&&!pf?dv._dev():pf?pf._dev():""},mode):null;
   if(fbx&&list.length===1)top.appendChild(fbx.act);
   var grp=el("div",{class:"pvgrp",style:i?"margin-top:24px;padding-top:24px;border-top:1px solid #f0f0f0":""},[list.length>1?el("div",{class:"pvtop"},[el("h3",{text:p.name}),fbx?fbx.act:null]):null,tg,dv,mv,pf,fbx,wrap]);
   grp._mode=function(m){if(av.length<2||av.indexOf(m)<0||m===mode)return;setMode(m);if(typeof dr==="function")dr()};
@@ -2913,7 +2924,7 @@ var TOUR0=[
  {t:"See it on any screen",x:"Switch between mobile, tablet and desktop to check how your site looks on each.",view:"preview",need:function(){return data&&data.projects.some(function(p){return /^https:\/\//i.test(p.preview||"")})},pre:function(){pvMode("live")},sel:function(){return vis(".pvx .pvr")}},
  {t:"Share the preview",x:"Tap the share button to get a link and a QR code. Scan the code with your phone, or send the link to someone.",view:"preview",need:function(){return data&&data.projects.some(function(p){return /^https:\/\//i.test(p.preview||"")})},pre:function(){pvMode("live")},sel:function(){return vis(".pvx .pvr .shbtn")}},
  {t:"Full screen",x:"Use the full screen button for a bigger view. Press Esc to come back.",view:"preview",need:function(){return data&&data.projects.some(function(p){return /^https:\/\//i.test(p.preview||"")})},pre:function(){pvMode("live")},sel:function(){return vis(".pvx .pvr .kt-ib:not(.shbtn)")}},
- {t:"Approve or ask for changes",x:"Happy with it? Tap Approve preview. Want something different? Choose Request changes and tell us what to fix. We read every message.",view:"preview",need:function(){return data&&data.projects.some(function(p){return /^https:\/\//i.test(p.preview||"")||(p.designs||[]).length})},sel:function(){return vis(".fb-act")||vis(".fbx")}},
+ {t:"Approve or ask for changes",x:"Happy with the sitemap, design or website? Tap its Approve button. Want something different? Choose its Request changes button and tell us what to fix. We read every message.",view:"preview",need:function(){return data&&data.projects.some(function(p){return /^https:\/\//i.test(p.preview||"")||(p.designs||[]).length})},sel:function(){return vis(".fb-act")||vis(".fbx")}},
  {t:"Open it on your phone",x:"Tap Share to get the link and a QR code, then scan it with your phone to see the real mobile version.",view:"preview",need:function(){return data&&data.projects.some(function(p){return /^https:\/\//i.test(p.preview||"")})},pre:function(){pvMode("live")},sel:function(){return vis(".prev")}},
  {t:"Content checklist",x:"The things we need from you, like your logo, text and photos. The number shows how many are still open.",view:"checklist",sel:function(){return navBtn(2)}},
  {t:"Upload straight from the list",x:"Tap a folder to open it, then tap Upload next to an item. It is ticked as soon as we receive your file, and Add more lets you send extra.",view:"checklist",need:function(){return data&&data.projects.some(function(p){return(p.asks||[]).length})},sel:function(){return document.querySelector(".sec:not([hidden]) .ckcard")}},
