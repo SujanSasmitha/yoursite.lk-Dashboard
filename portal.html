@@ -820,7 +820,7 @@ function run(cb){docked=true;var dsk=matchMedia("(min-width:761px)").matches,sv=
  var tot=dur;
  var dk=H.getAttribute("data-theme")==="dark"||(!H.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches),cx=to?to.left+to.width/2:s0.left+s0.width/2,cy=to?to.top+to.height/2:s0.top+s0.height/2,fx=pl.querySelector(".plfx"),ok=false;
  pl.style.setProperty("--cx",cx+"px");pl.style.setProperty("--cy",cy+"px");
- var mob=!matchMedia("(min-width:761px)").matches;if(!mob)try{if(window.KT&&KT.halftone){KT.halftone(fx,pl,cx,cy,dk,950);ok=true}}catch(e){}
+ var mob=false;try{if(window.KT&&KT.halftone){KT.halftone(fx,pl,cx,cy,dk,950);ok=true}}catch(e){}
  if(mob){fx.remove();pl.querySelector(".plbg").animate([{opacity:1},{opacity:0}],{duration:460,delay:60,easing:"ease-out",fill:"forwards"});tot=Math.max(tot,can?dur:520)}
  if(!ok&&!mob)pl.querySelector(".plbg").animate([{opacity:1},{opacity:0}],{duration:520,delay:120,fill:"forwards"});
  if(ok)tot=Math.max(tot,1000);
