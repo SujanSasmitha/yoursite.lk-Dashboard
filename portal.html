@@ -154,7 +154,7 @@ a.btn.primary:hover{background:#4096ff;border-color:#4096ff}
 @media(min-width:1100px){
  .col main,.col footer{max-width:1280px}
  .sec:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;align-items:start}
- .sec>.lead,.sec[data-view=preview]>.panel,.sec[data-view=checklist]>.panel{grid-column:1/-1}
+ .sec>.lead,.sec[data-view=preview]>.panel,.sec[data-view=checklist]>.panel,.sec[data-view=messages]>.panel{grid-column:1/-1}
 }
 .upart{position:relative;width:100%;max-width:340px;margin:0 auto 8px;pointer-events:none}
 .kt-dz.has-art{padding-top:16px}
@@ -772,6 +772,35 @@ html.kt-spot::view-transition-old(root){animation:ktkeep 1.25s linear both}
 .ckrow .hint,.ckcard .hint{color:var(--muted);font-size:12.5px;margin-top:2px}
 @media(max-width:560px){.pvx .pvh{gap:8px}.pvx .pvr{width:100%;gap:6px}.pvx .pvr .kt-seg{flex:1;min-width:0}.pvx .pvr .kt-seg button{padding:0 6px;font-size:13px;gap:5px;min-width:0;flex:1 1 0;justify-content:center}.pvx .pvr .kt-seg button svg{flex:none}.pvx .pvr .kt-ib{flex:none;width:36px;min-width:0;padding:0}.pvx .pvr .kt-seg button{font-size:12.5px;gap:4px}}
 .ckdlg .upart{max-width:260px}
+.pvtop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px}.pvtop h2,.pvtop h3{margin:0}
+.pvact{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pvact button{height:38px;min-height:0;padding:0 16px;font-size:14px}
+.pvact .fb-done{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:10px;background:var(--okbg,#f6ffed);color:var(--ok,#389e0d);font-size:14px;font-weight:500}
+.pvact .fb-done svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.fbx button.lnk{border:0;background:none;box-shadow:none;padding:0;min-height:0;height:auto;color:var(--accent-dk,#1677ff);text-decoration:underline;font:inherit}
+.ckdlg.rqd{width:min(520px,calc(100vw - 32px))}
+.rqb{display:grid;gap:14px;padding:18px 22px 22px;text-align:left}
+.rqb textarea{min-height:96px}
+.rqadd{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;margin:2px 0 6px;border:1.5px dashed var(--line);border-radius:12px;background:var(--bg);color:var(--accent-dk,#1677ff);font-size:14px;font-weight:500}
+.rqadd svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rqfl{display:grid;gap:8px;margin-top:8px}.rqfl:empty{display:none}
+.rqf{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);border-radius:12px}
+.rqth{flex:none;width:44px;height:44px;border-radius:8px;overflow:hidden;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.rqth img{width:100%;height:100%;object-fit:cover}.rqth svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rqn{flex:1;min-width:0;font-size:14px}.rqn>div:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rqx{flex:none;width:30px;height:30px!important;min-height:0;padding:0!important;border-radius:50%;font-size:18px;line-height:1}
+.rqa{justify-content:flex-end}.rqa button{min-width:0;padding:0 18px}
+.msgl{display:grid;gap:12px}
+.msg{display:grid;gap:8px;padding:14px 16px;border:1px solid var(--line);border-radius:12px}
+.msg.us{background:var(--bg);margin-left:0}
+.msgh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.msgh .meta{margin-right:auto}
+.msgt{white-space:pre-line;overflow-wrap:anywhere;font-size:14.5px}
+.msga{display:flex;gap:8px;flex-wrap:wrap}
+.msgf{display:inline-flex;align-items:center;gap:8px;max-width:100%;height:auto;min-height:0;padding:6px 10px 6px 6px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:13px}
+.msgf span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+.msgf .fth,.msgf .fext{width:32px;height:32px;border-radius:6px}
+@media(max-width:560px){.pvtop{align-items:flex-start}.pvact{width:100%}.pvact button,.pvact .fb-done{flex:1 1 0;justify-content:center}}
+
 /* one radius scale: cards 20, blocks inside cards 12 (16 for cards on phones) */
 .panel,.hero{border-radius:20px}
 .note,.drop,.kt-dz,.kt-acc,.fbx,.ckcard,.ckcard.item,.tr-card,.smcanvas{border-radius:12px}
@@ -2427,11 +2456,12 @@ function winPop(){
  document.body.appendChild(d);if(d.showModal)d.showModal();else d.setAttribute("open","");ok.focus();
 }
 function fbBlock(p,getDev){
- var box=el("div",{class:"fbx"}),mode="",busy=false,fresh="";
+ var box=el("div",{class:"fbx"}),act=el("div",{class:"fb-act pvact"}),busy=false;
  var DL={mobile:t("Mobile"),tablet:t("Tablet"),desktop:t("Desktop")};
  function fd(x){try{return new Date(x).toLocaleDateString(LOC[lang]||[],{day:"numeric",month:"short",year:"numeric"})}catch(e){return ""}}
  var cfd=null;
  function closeCf(){if(!cfd)return;var d=cfd;cfd=null;try{d.close()}catch(e){}d.remove()}
+ function showDlg(d,focus){d.addEventListener("cancel",function(e){e.preventDefault();closeCf()});d.addEventListener("click",function(e){if(e.target===d)closeCf()});document.body.appendChild(d);cfd=d;if(d.showModal)d.showModal();else d.setAttribute("open","");if(focus)focus.focus()}
  function openApprove(){
   if(cfd)return;
   var d=el("dialog",{class:"ckdlg cfm","aria-labelledby":"cft"}),er=el("div",{class:"fb-err",role:"alert"});
@@ -2439,59 +2469,139 @@ function fbBlock(p,getDev){
   var ic=el("div",{class:"cfi","aria-hidden":"true"});ic.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
   d.appendChild(el("div",{class:"ckb cfb"},[ic,el("h2",{id:"cft",text:t("Approve your website?")}),el("p",{class:"muted",text:t("Approve this version of your website? We will move ahead with it.")}),er,el("div",{class:"cfa"},[c,y])]));
   c.onclick=closeCf;y.onclick=function(){send("approve","",getDev(),er,[y,c])};
-  d.addEventListener("cancel",function(e){e.preventDefault();closeCf()});d.addEventListener("click",function(e){if(e.target===d)closeCf()});
-  document.body.appendChild(d);cfd=d;if(d.showModal)d.showModal();else d.setAttribute("open","");y.focus();
+  showDlg(d,y);
+ }
+ function openChanges(){
+  if(cfd)return;
+  var files=[],rqBusy=false,d=el("dialog",{class:"ckdlg rqd","aria-labelledby":"rqt"}),er=el("div",{class:"fb-err",role:"alert"});
+  var ta=el("textarea",{id:"rq-note-"+p.id,maxlength:"1500",placeholder:t("For example: make the logo bigger on the home page, and change the second photo."),"aria-label":t("What would you like changed?")});
+  var sel=el("select",{id:"rq-dev-"+p.id,"aria-label":t("Which screen is this about?")});
+  [["","All screens"],["mobile","Mobile"],["tablet","Tablet"],["desktop","Desktop"]].forEach(function(o){sel.appendChild(el("option",{value:o[0],text:t(o[1])}))});sel.value=getDev();
+  var inp=el("input",{type:"file",multiple:"",accept:"image/*,video/*","aria-hidden":"true",tabindex:"-1"});inp.style.display="none";
+  var add=el("button",{type:"button",class:"rqadd"});add.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg>';add.appendChild(el("span",{text:t("Add images or videos")}));
+  var hint=el("div",{class:"meta",text:t("Screenshots, photos or short videos. Up to 6 files, 25 MB each.")});
+  var fl=el("div",{class:"rqfl"}),pg=el("div"),go=el("button",{type:"button",class:"primary",text:t("Send to our team")}),c=el("button",{type:"button",text:t("Cancel")});
+  var VI='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>';
+  function paint(){
+   fl.textContent="";
+   files.forEach(function(f){
+    var th=el("div",{class:"rqth"});
+    if(/^image\//.test(f.type||"")){f._u=f._u||URL.createObjectURL(f);th.appendChild(el("img",{alt:"",src:f._u}))}else th.innerHTML=VI;
+    var rm=el("button",{type:"button",class:"rqx","aria-label":t("Remove")+" "+f.name,text:"×"});
+    rm.onclick=function(){if(rqBusy)return;var k=files.indexOf(f);if(k>=0)files.splice(k,1);if(f._u){try{URL.revokeObjectURL(f._u)}catch(e){}}paint()};
+    fl.appendChild(el("div",{class:"rqf"},[th,el("div",{class:"rqn"},[el("div",{text:f.name}),el("div",{class:"meta",text:fsize(f.size)})]),rm]));
+   });
+   add.disabled=rqBusy||files.length>=6;
+  }
+  function addFiles(list){
+   [].forEach.call(list||[],function(f){
+    if(files.length>=6){er.textContent=t("You can add up to 6 files.");return}
+    if(!/^(image|video)\//.test(f.type||"")){er.textContent=t("Only images and videos can be added here.");return}
+    if(f.size>26214400){er.textContent=t("That file is over 25 MB.");return}
+    if(!f.size)return;
+    files.push(f);er.textContent="";
+   });
+   paint();
+  }
+  add.onclick=function(){inp.value="";inp.click()};inp.onchange=function(){addFiles(inp.files)};
+  d.addEventListener("dragover",function(e){e.preventDefault()});d.addEventListener("drop",function(e){e.preventDefault();if(!rqBusy&&e.dataTransfer)addFiles(e.dataTransfer.files)});
+  ta.addEventListener("paste",function(e){var it=e.clipboardData&&e.clipboardData.files;if(it&&it.length&&!rqBusy){addFiles(it)}});
+  function lock(on){rqBusy=on;[go,c,add,ta,sel].forEach(function(b){b.disabled=on});paint()}
+  go.onclick=function(){
+   var tx=ta.value.trim();
+   if(tx.length<3){er.textContent=t("Please tell us what you would like changed.");ta.focus();return}
+   if(rqBusy||busy)return;er.textContent="";lock(true);pg.textContent="";
+   var chain=Promise.resolve(),failed=0;
+   files.filter(function(f){return !f._ok}).forEach(function(f){
+    var ur=upRow(f.name);pg.appendChild(ur.row);
+    chain=chain.then(function(){
+     uploading++;ur.set(0);
+     var path=data.prefix+Date.now().toString(36)+Math.random().toString(36).slice(2,5)+"-"+safeName(f.name);
+     return Promise.all([makeThumb(f),makePreview(f)]).then(function(tp){return putFile(path,f,ur.set).then(function(){return rpc("portal_register",{p_token:token,p_path:path,p_name:f.name,p_size:f.size,p_type:f.type||"",p_kind:"Change request",p_note:"Sent with a change request",p_project:p.id,p_ask:"",p_thumb:tp[0],p_preview:tp[1]})})})
+      .then(function(){f._ok=true;ur.done()}).catch(function(e){failed++;ur.fail((e&&e.message)||t("Failed"))}).then(function(){uploading--});
+    });
+   });
+   chain.then(function(){
+    if(failed){lock(false);er.textContent=t("Some files did not upload. Remove them or try again.");return}
+    var body=tx+(files.length?"\n\nAttached: "+files.map(function(f){return f.name}).join(", "):"");
+    lock(false);
+    send("changes",body,sel.value,er,[go,c]);
+   });
+  };
+  c.onclick=function(){if(rqBusy)return;files.forEach(function(f){if(f._u){try{URL.revokeObjectURL(f._u)}catch(e){}}});closeCf()};
+  var x=el("button",{type:"button",class:"ckx","aria-label":t("Close")});x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';x.onclick=c.onclick;
+  d.appendChild(el("div",{class:"ckh"},[el("div",{style:"min-width:0;flex:1"},[el("h2",{id:"rqt",text:t("Request changes")}),el("div",{class:"meta",text:t("Tell us what to change. You can add pictures or videos to show us.")})]),x]));
+  d.appendChild(el("div",{class:"ckb rqb"},[el("div",{},[el("label",{for:ta.id,text:t("What would you like changed?")}),ta]),el("div",{},[el("label",{for:sel.id,text:t("Which screen is this about?")}),sel]),el("div",{},[el("label",{text:t("Pictures or videos (optional)")}),add,inp,hint,fl]),pg,er,el("div",{class:"cfa rqa"},[c,go])]));
+  d.addEventListener("close",function(){});
+  showDlg(d,ta);paint();
  }
  function send(kind,note,dev,errEl,btns){
   if(busy)return;busy=true;btns.forEach(function(b){b.disabled=true});errEl.textContent="";
   rpc("portal_feedback",{p_token:token,p_project:p.id,p_kind:kind,p_device:dev,p_note:note}).then(function(list){
-   p.feedback=list||[];fresh=p.feedback.length?p.feedback[p.feedback.length-1].id:"";mode="";busy=false;if(kind==="approve")closeCf();draw();if(kind==="approve")winPop();
+   p.feedback=list||[];busy=false;closeCf();
+   if(kind==="approve"){draw();winPop()}
+   else{KT.toast(t("Request sent"),{type:"ok",text:t("We will get back to you soon.")});refreshData()}
   }).catch(function(e){busy=false;btns.forEach(function(b){b.disabled=false});errEl.textContent=(e&&e.message)||t("Could not send that. Please try again.")});
  }
  function draw(){
-  box.textContent="";
-  var list=(p.feedback||[]).slice().reverse(),last=list[0];
-  box.appendChild(el("h3",{text:t("Review this preview")}));
-  box.appendChild(el("p",{class:"fb-sub",text:t("Happy with how it looks? Approve it. Want something different? Tell us what to change and we will take care of it.")}));
-  if(last&&last.kind==="approve"){var ok=el("div",{class:"fb-ok"});ok.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';ok.appendChild(el("span",{text:t("You approved this preview on {d}. Thank you!",{d:fd(last.at)})}));box.appendChild(ok)}
-  var act=el("div",{class:"fb-act"});
-  var ap=el("button",{type:"button",class:"primary",text:t("Approve preview")}),ch=el("button",{type:"button",text:t("Request changes")});
-  if(!(last&&last.kind==="approve"))act.appendChild(ap);act.appendChild(ch);box.appendChild(act);
-  ap.onclick=function(){openApprove()};
-  ch.onclick=function(){mode=mode==="changes"?"":"changes";draw()};
-  if(mode==="approve"){
-   var f=el("div",{class:"fb-form"}),er=el("div",{class:"fb-err",role:"alert"});
-   var y=el("button",{type:"button",class:"primary",text:t("Yes, approve")}),c=el("button",{type:"button",text:t("Cancel")});
-   f.appendChild(el("div",{text:t("Approve this version of your website? We will move ahead with it.")}));
-   f.appendChild(el("div",{class:"fb-row"},[y,c]));f.appendChild(er);box.appendChild(f);
-   y.onclick=function(){send("approve","",getDev(),er,[y,c])};c.onclick=function(){mode="";draw()};
+  box.textContent="";act.textContent="";
+  var list=(p.feedback||[]).slice().reverse(),last=list[0],lc=list.filter(function(x){return x.kind==="changes"})[0];
+  var approved=!!(last&&last.kind==="approve");
+  if(approved){var ok2=el("span",{class:"fb-done"});ok2.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';ok2.appendChild(document.createTextNode(t("Approved")));act.appendChild(ok2)}
+  else{var ap=el("button",{type:"button",class:"primary",text:t("Approve preview")});ap.onclick=openApprove;act.appendChild(ap)}
+  var ch=el("button",{type:"button",text:t("Request changes")});ch.onclick=openChanges;act.appendChild(ch);
+  if(approved){var ok=el("div",{class:"fb-ok"});ok.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';ok.appendChild(el("span",{text:t("You approved this preview on {d}. Thank you!",{d:fd(last.at)})}));box.appendChild(ok)}
+  else if(lc&&lc.status!=="done"){
+   var ln=el("button",{type:"button",class:"lnk",text:t("See your messages")});ln.onclick=function(){setView("messages");window.scrollTo(0,0)};
+   box.appendChild(el("p",{class:"fb-sub",style:"margin:0"},[document.createTextNode(t("We received your request on {d} and we are working on it.",{d:fd(lc.at)})+" "),ln]));
   }
-  if(mode==="changes"){
-   var f2=el("div",{class:"fb-form"}),er2=el("div",{class:"fb-err",role:"alert"});
-   var ta=el("textarea",{id:"fb-note-"+p.id,maxlength:"1500",placeholder:t("For example: make the logo bigger on the home page, and change the second photo."),"aria-label":t("What would you like changed?")});
-   var sel=el("select",{id:"fb-dev-"+p.id,"aria-label":t("Which screen is this about?")});
-   [["","All screens"],["mobile","Mobile"],["tablet","Tablet"],["desktop","Desktop"]].forEach(function(o){sel.appendChild(el("option",{value:o[0],text:t(o[1])}))});sel.value=getDev();
-   var go=el("button",{type:"button",class:"primary",text:t("Send to our team")}),c2=el("button",{type:"button",text:t("Cancel")});
-   f2.appendChild(el("label",{for:ta.id,text:t("What would you like changed?")}));f2.appendChild(ta);
-   f2.appendChild(el("label",{for:sel.id,text:t("Which screen is this about?")}));f2.appendChild(sel);
-   f2.appendChild(el("div",{class:"fb-row"},[go,c2]));f2.appendChild(er2);box.appendChild(f2);
-   go.onclick=function(){var tx=ta.value.trim();if(tx.length<3){er2.textContent=t("Please tell us what you would like changed.");ta.focus();return}send("changes",tx,sel.value,er2,[go,c2])};
-   c2.onclick=function(){mode="";draw()};
-   setTimeout(function(){try{ta.focus({preventScroll:true})}catch(e){}},50);
-  }
-  if(list.length){
-   var h=el("div",{class:"fb-hist"});
-   list.forEach(function(x){
-    var it=el("div",{class:"fb-it"+(x.id===fresh?" fb-new":"")});
-    it.appendChild(el("div",{class:"fb-top"},[el("b",{text:x.kind==="approve"?t("Approved"):t("Changes requested")}),el("span",{text:fd(x.at)}),x.device&&DL[x.device]?el("span",{class:"tag",text:DL[x.device]}):null,x.kind==="changes"?el("span",{class:"tag"+(x.status==="done"?" ok":""),text:x.status==="done"?t("Done"):t("Received")}):null]));
-    if(x.note)it.appendChild(el("div",{class:"fb-note",text:x.note}));
-    h.appendChild(it);
-   });
-   box.appendChild(h);
-  }
-  fresh="";
+  box.style.display=box.childNodes.length?"":"none";
  }
- draw();return box;
+ draw();box.act=act;return box;
+}
+function ftime(x){try{return new Date(x).toLocaleTimeString(LOC[lang]||[],{hour:"numeric",minute:"2-digit"})}catch(e){return ""}}
+function messagesBlock(){
+ var box=el("div",{class:"panel"});box.appendChild(el("h2",{text:t("Messages and requests")}));
+ box.appendChild(el("p",{class:"muted",style:"margin:0 0 16px",text:t("Everything you have asked us, and everything we have told you, in one place.")}));
+ var ev=[],multi=data.projects.length>1,DL={mobile:t("Mobile"),tablet:t("Tablet"),desktop:t("Desktop")},used={};
+ data.projects.forEach(function(p){
+  (p.feedback||[]).slice().sort(function(a,b){return String(a.at).localeCompare(String(b.at))}).forEach(function(x){
+   var xa=Date.parse(x.at),att=[];
+   if(x.kind==="changes")(data.files||[]).forEach(function(f){
+    if(used[f.id]||f.kind!=="Change request"||f.projectId!==p.id)return;
+    var d=xa-Date.parse(f.at);if(d>=-120000&&d<=20*60000){used[f.id]=1;att.push(f)}
+   });
+   ev.push({at:x.at,me:true,x:x,p:p,att:att});
+  });
+  (p.updates||[]).forEach(function(u){if(u&&u.text)ev.push({at:u.at,me:false,u:u,p:p})});
+ });
+ ev.sort(function(a,b){return String(b.at).localeCompare(String(a.at))});
+ if(!ev.length){
+  box.appendChild(el("p",{class:"empty",text:t("No messages yet. When you ask for changes, or we send you an update, it will show here.")}));
+  var go=el("button",{type:"button",class:"primary",text:t("Go to Website preview")});go.onclick=function(){setView("preview");window.scrollTo(0,0)};box.appendChild(go);return box;
+ }
+ var ul=el("div",{class:"msgl"});
+ ev.forEach(function(e){
+  var it=el("div",{class:"msg"+(e.me?"":" us")}),tg=[];
+  if(multi)tg.push(el("span",{class:"tag",text:e.p.name}));
+  if(e.me){
+   var x=e.x;
+   if(x.device&&DL[x.device])tg.push(el("span",{class:"tag",text:DL[x.device]}));
+   if(x.kind==="changes")tg.push(el("span",{class:"tag"+(x.status==="done"?" ok":""),text:x.status==="done"?t("Done"):t("Received")}));
+   it.appendChild(el("div",{class:"msgh"},[el("b",{text:x.kind==="approve"?t("You approved the preview"):t("You asked for changes")}),el("span",{class:"meta",text:fdate(x.at)+" · "+ftime(x.at)})].concat(tg)));
+   if(x.note)it.appendChild(el("div",{class:"msgt",text:x.note}));
+   if(e.att.length){
+    var ch=el("div",{class:"msga"});
+    e.att.forEach(function(f){var b=el("button",{type:"button",class:"msgf","aria-label":t("Preview")+" "+f.name},[fthumb(f),el("span",{text:f.name})]);b.onclick=function(){fileDlg(f)};ch.appendChild(b)});
+    it.appendChild(ch);
+   }
+  }else{
+   it.appendChild(el("div",{class:"msgh"},[el("b",{text:t("Update from us")}),el("span",{class:"meta",text:fdate(e.u.at)+" · "+ftime(e.u.at)})].concat(tg)));
+   it.appendChild(el("div",{class:"msgt",text:e.u.text}));
+  }
+  ul.appendChild(it);
+ });
+ box.appendChild(ul);return box;
 }
 function dsgUrl(path){return CONFIG.url+"/storage/v1/object/public/design-previews/"+String(path).split("/").map(encodeURIComponent).join("/")}
 function dsgZoom(src,alt){
@@ -2556,7 +2666,7 @@ function smView(p){
  return el("div",{class:"dsg smapw"},[el("div",{class:"pvh"},[el("h3",{style:"margin:0",text:t("Sitemap")})]),el("div",{class:"smap smcanvas"},[wrap]),el("p",{class:"pvn",text:t("These are the pages planned for your website and how they connect.")})]);
 }
 function previewBlock(){
- var box=el("div",{class:"panel"});box.appendChild(el("h2",{text:t("Website preview")}));
+ var box=el("div",{class:"panel"}),top=el("div",{class:"pvtop"},[el("h2",{text:t("Website preview")})]);box.appendChild(top);
  function hasP(p){return /^https:\/\//i.test(p.preview||"")}
  function hasD(p){return (p.designs||[]).some(function(x){return x&&x.path&&x.device})}
  function hasM(p){return (p.sitemap||[]).some(function(x){return x&&x.id&&x.title})}
@@ -2576,7 +2686,8 @@ function previewBlock(){
   function setMode(m){mode=m;if(mv)mv.style.display=m==="map"?"":"none";if(dv)dv.style.display=m==="design"?"":"none";if(pf)pf.style.display=m==="live"?"":"none";if(wrap)wrap.style.display=m==="live"?"":"none";if(m==="live"&&pf)setTimeout(function(){window.dispatchEvent(new Event("resize"))},30)}
   var MLB={design:"Design",live:"Live site",map:"Sitemap"};if(av.length>1){var sg=el("div");tg=el("div",{class:"dsgmode"},[sg]);var dr=function(){KT.seg(sg,av.map(function(k){return{v:k,label:t(MLB[k])}}),mode,function(v){if(v===mode)return;setMode(v);dr()},{label:t("Preview")})};dr()}
   var fbx=(live||dz)?fbBlock(p,function(){return mode==="design"&&dv?dv._dev():mode==="live"&&pf?pf._dev():dv&&!pf?dv._dev():pf?pf._dev():""}):null;
-  var grp=el("div",{class:"pvgrp",style:i?"margin-top:24px;padding-top:24px;border-top:1px solid #f0f0f0":""},[list.length>1?el("h3",{text:p.name}):null,tg,dv,mv,pf,fbx,wrap]);
+  if(fbx&&list.length===1)top.appendChild(fbx.act);
+  var grp=el("div",{class:"pvgrp",style:i?"margin-top:24px;padding-top:24px;border-top:1px solid #f0f0f0":""},[list.length>1?el("div",{class:"pvtop"},[el("h3",{text:p.name}),fbx?fbx.act:null]):null,tg,dv,mv,pf,fbx,wrap]);
   grp._mode=function(m){if(av.length<2||av.indexOf(m)<0||m===mode)return;setMode(m);if(typeof dr==="function")dr()};
   box.appendChild(grp);setMode(mode);
  });
@@ -2670,7 +2781,7 @@ function filesBlock(){
   var vb2=el("button",{type:"button",class:"fv2","aria-label":t("Preview")+" "+f.name},[el("div",{class:"fl"},[pv,el("div",{class:"n"},[el("div",{text:f.name}),el("div",{class:"meta",text:(f.kind?t(f.kind):t("File"))+" · "+fsize(f.size)})])]),el("span",{class:"meta",text:fdate(f.at)})]);vb2.onclick=function(){fileDlg(f)};var tr2=el("button",{type:"button",class:"fvdel","aria-label":t("Delete")});tr2.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';tr2.onclick=function(){fileDlg(f,true)};ul.appendChild(el("li",{},[vb2,tr2]))});
  box.appendChild(ul);return box;
 }
-var VIEWS=[["overview","Overview",'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>'],["preview","Website preview",'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 21h8"/></svg>'],["checklist","Content checklist",'<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>'],["files","Send files",'<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg>']];
+var VIEWS=[["overview","Overview",'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>'],["preview","Website preview",'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 21h8"/></svg>'],["messages","Messages",'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>'],["checklist","Content checklist",'<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>'],["files","Send files",'<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg>']];
 var view="overview";
 function firstName(c){var n=String(c.name||"").trim().split(/\s+/)[0];return n||String(c.business||"").trim()||""}
 function setView(v){var ch=v!==view;view=v;try{localStorage.setItem("yslk-view",v)}catch(e){}var cur=null;[].forEach.call(root.querySelectorAll(".sec"),function(x){x.hidden=x.getAttribute("data-view")!==v;if(!x.hidden)cur=x});buildNav();if(ch)KT.tabIn(cur)}
@@ -2699,6 +2810,7 @@ function render(){
  data.projects.forEach(function(p){ov.appendChild(stageBlock(p))});
  var fq=el("div",{class:"panel"});fq.appendChild(el("h2",{text:t("Common questions")}));fq.appendChild(el("p",{class:"meta",style:"margin:-4px 0 12px",text:t("Our usual terms. Your signed agreement has the final say.")}));var fh=el("div");KT.accordion(fh,[["How do I send you files?","Use Upload next to a checklist item, or open Send files and drop them in. Each file can be up to 25 MB."],["How many changes can I ask for?","Unlimited design revisions while we design, plus 2 rounds of changes after the build."],["What if something needs fixing after launch?","We fix issues free for 30 days after launch."],["What do you need from me?","Everything listed under Content checklist. An item is ticked as soon as we receive a file for it."],["How do I reach you?","Email help@yoursite.lk or call 0778770095."]].map(function(x){return[t(x[0]),t(x[1])]}));fq.appendChild(fh);ov.appendChild(fq);
  sec("preview").appendChild(previewBlock());
+ sec("messages").appendChild(messagesBlock());
  sec("checklist").appendChild(asksBlock());
  var fl=sec("files");fl.appendChild(uploadBlock());
  if(keep&&keep.childNodes.length){var np=$("prog");np.parentNode.replaceChild(keep,np)}
