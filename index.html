@@ -4740,7 +4740,7 @@ function renderProjPortal(p){
     im.onclick=function(){assetUrl(m.img).then(function(u){window.open(u,"_blank","noopener")}).catch(function(){toast("Could not open that image.")})};
     fig.appendChild(im);if(m.page)fig.appendChild(el("div",{class:"m",text:"Page: "+m.page}));mrow.appendChild(fig)});
    it.appendChild(mrow);
-  }
+  }else if((f.marks||[]).length){it.appendChild(el("div",{class:"m",style:"margin-top:8px",text:"No screenshot came with this. It needs the yslk-bridge.js script on the preview site, or a desktop browser where the client allows tab sharing."}))}
   if(canE&&!ok){var tg=btn(pend?"Mark done":"Reopen","small"+(pend?" primary":""));tg.onclick=function(){savePortal(p,function(x){x.feedback=x.feedback.map(function(y){return y.id===f.id?Object.assign({},y,{status:pend?"done":"new"}):y})},(pend?"marked client feedback done on":"reopened client feedback on")).then(function(){toast(pend?"Marked done. The client sees it as done.":"Reopened.")})};it.appendChild(el("div",{class:"acts"},[tg]))}
   fl.appendChild(it);
  });
