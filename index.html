@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://bxkwgjuzmyfaddagieyg.supabase.co" crossorigin><link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" crossorigin>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Yoursite Dashboard</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 91 91'%3E%3Crect width='91' height='91' fill='%230D81FC'/%3E%3Cpath d='M42.48 64.0482L30 76.8862V18.7623L68.8113 59.1104H51.2571L58.1142 75.0522L48.5142 79.5667L42.48 64.0482Z' fill='%23F9FAFB'/%3E%3Crect x='30' y='11' width='19.4057' height='19.4057' fill='%23F9FAFB'/%3E%3C/svg%3E">
@@ -1128,6 +1129,9 @@ html.pl-b .side .brand svg.bl,html.pl-b .mtop .mbl{visibility:hidden}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .upart img{mix-blend-mode:normal;border-radius:12px}}
 @media(prefers-reduced-motion:reduce){.upart img,.upart i::after{animation:none}}
 .drop .upart{max-width:240px}
+#list>.item,#board .card,#oboard .card{content-visibility:auto;contain-intrinsic-size:auto 150px}
+button.more{width:100%;margin-top:8px}
+#list button.more{grid-column:1/-1}
 .drop:hover .upart img{animation-duration:2s}
 .mediadlg{border:0;border-radius:20px;padding:0;background:var(--panel);color:var(--fg);width:min(560px,calc(100vw - 24px));box-shadow:0 24px 70px rgba(0,0,0,.35)}
 .mediadlg::backdrop{background:rgba(10,18,36,.55)}
@@ -3725,6 +3729,7 @@ $("f").addEventListener("submit",function(ev){
  save("clients",editing,o).then(function(){logAudit((isNew?"added client ":"updated client ")+(o.business||o.name));closeClientForm();toast(isNew?"Client saved. Open their page to start onboarding.":"Client updated.")}).catch(function(e){say("msg","Could not save: "+(e&&e.message||"try again"),1)});
 });
 $("q").oninput=renderClients;
+var cLim=60,cFk="",bLim={};
 function renderClients(){
  var l=$("list");l.textContent="";
  var q=$("q").value.trim().toLowerCase();
@@ -3732,6 +3737,8 @@ function renderClients(){
  $("list").hidden=ktView==="table";$("kt-ctable").hidden=ktView!=="table";
  if(ktView==="table"){ktClientTable(rows);return}
  if(!rows.length){l.appendChild(el("div",{class:"empty",text:S.clients.length?"No client matches your search.":"No clients yet. Press New client, or drop an outreach card on Success."}));return}
+ var fk=q+"|"+ktSvc+"|"+$("cfilter").value;if(fk!==cFk){cFk=fk;cLim=60}
+ var total=rows.length;rows=rows.slice(0,cLim);
  rows.forEach(function(c){
   var p=progress(c),wa=waLink(c.phone);
   var ci=el("div",{class:"item"+(c.id===activeId?" active":"")},[
@@ -3747,6 +3754,7 @@ function renderClients(){
     btn("Use for documents","small",function(){useForDocs(c)},{disabled:c.id===activeId?"true":false})])]);
   ci.__ctx=function(){return clientCtx(c)};l.appendChild(ci);
  });
+ if(total>rows.length)l.appendChild(btn("Show "+Math.min(60,total-rows.length)+" more ("+(total-rows.length)+" hidden)","more",function(){cLim+=60;renderClients()}));
 }
 function useForDocs(c){if(!db)return;db.doc("settings/active").set({clientId:c.id}).then(function(){toast((c.business||c.name)+" is now the active client for documents.")}).catch(function(){toast("Could not set the active client.")})}
 function deleteClient(c){
@@ -3835,10 +3843,11 @@ function renderBoard(){
  STAGES.forEach(function(s){
   var ps=S.projects.filter(function(p){return p.stage===s&&pmatchP($("pfilter").value,p)}),col=el("div",{class:"col","data-stage":s},[el("h4",{},[el("span",{text:s}),el("span",{text:String(ps.length)})])]);
   if(!ps.length)col.appendChild(el("div",{class:"empty",style:"font-size:12px",text:"Drop a project here"}));
+  var bl=bLim[s]||25,bTot=ps.length;ps=ps.slice(0,bl);
   ps.forEach(function(p){
    var o=owed(p),flags=[];var fbn=((p.portal||{}).feedback||[]).filter(function(f){return f.kind==="changes"&&f.status!=="done"}).length;if(fbn)flags.push(el("span",{class:"pill warn",text:"Changes requested"}));else if(((p.portal||{}).feedback||[]).some(function(f){return f.kind==="approve"}))flags.push(el("span",{class:"pill ok",text:"Preview approved"}));if(o.dep)flags.push(el("span",{class:"pill warn",text:"Deposit due"}));if(o.fin)flags.push(el("span",{class:"pill warn",text:"Final due"}));
    var late=p.due&&p.due<today()&&STAGES.indexOf(p.stage)<7;
-   var sel=el("select",{"aria-label":"Move project to stage"});STAGES.forEach(function(x){var op=el("option",{value:x,text:x});if(x===p.stage)op.selected=true;sel.appendChild(op)});
+   var sel=el("select",{"aria-label":"Move project to stage"});sel.appendChild(el("option",{value:p.stage,text:p.stage}));function fillSel(){if(sel._f)return;sel._f=1;sel.textContent="";STAGES.forEach(function(x){var op=el("option",{value:x,text:x});if(x===p.stage)op.selected=true;sel.appendChild(op)})}["focus","mousedown","touchstart","keydown"].forEach(function(ev){sel.addEventListener(ev,fillSel,{passive:true})});
    sel.onchange=function(){var to=sel.value;save("projects",p.id,upd(p,withNotice(p,{stage:to,updated:new Date().toISOString()}))).then(function(){logAudit("moved project "+p.name+" to "+to)}).catch(function(e){sel.value=p.stage;toast((e&&e.message)||"Could not move that project.")})};
    var del=btn("Delete","small");armDelete(del,function(){deleteProject(p)},"Delete \u201c"+p.name+"\u201d? Its uploaded files and vault details are deleted too. This cannot be undone.","Delete this project?");
    var pgrip=el("div",{class:"grip",text:"Drag to move"});var pcard=el("div",{class:"card"},[pgrip,el("div",{class:"t",text:p.name}),el("div",{class:"row"},[svc(p.service)]),projPeople(p),el("div",{class:"m",text:cname(p.clientId)}),el("div",{class:"m",text:money(p.value)+(p.due?" · launch "+p.due:"")}),late?el("span",{class:"pill bad",text:"Past launch date"}):null,flags.length?el("div",{},flags):null,sel,el("div",{class:"acts"},[btn("Open","primary small",function(){show("p-"+p.id)}),btn("Edit","small",function(){openProject(p)}),del])]);
@@ -3846,6 +3855,7 @@ function renderBoard(){
    pcard.onpointerdown=function(e){if(!can("projects","update"))return;if(e.pointerType==="touch"&&!e.target.closest(".grip"))return;if(e.target.closest("select,button,a,input,textarea"))return;startDrag(e,p,pcard,{sel:"#board .col",attr:"data-stage",drop:moveProject,board:"#board"})};
    col.appendChild(pcard);
   });
+  if(bTot>ps.length)col.appendChild(btn("Show "+Math.min(25,bTot-ps.length)+" more","more small",function(){bLim[s]=bl+25;renderBoard()}));
   b.appendChild(col);
  });
 }
@@ -5225,7 +5235,9 @@ function renderVault(){
  renderHand(c);if(vkey)renderItems(c);
 }
 
+var _rsT=0;function renderSoon(){if(_rsT)return;_rsT=setTimeout(function(){_rsT=0;renderAll()},40)}
 function renderAll(){
+ if(_rsT){clearTimeout(_rsT);_rsT=0}
  refreshMembers();fillSelects();fillExProj();
  [applyPerms,renderAnalytics,renderDashboard,renderMyWork,renderTeam,renderClients,renderOutreach,renderMarketing,renderCalendar,renderBoard,renderHistory].forEach(function(f){try{f()}catch(e){if(window.console)console.error(f.name,e)}});
  if(!$("t-client").hidden){try{renderClientPage()}catch(e){if(window.console)console.error("client page",e)}}
@@ -5315,12 +5327,12 @@ function ktAnalytics(months,mr,ms,bySvc){
 
 refreshMembers();fill(null);calSel=today();$("ev-date").value=calSel;renderAll();show(location.hash.slice(1)||"dashboard");
 if(window.claude&&claude.use){claude.use("db").then(function(d){
- db=d?wrapDb(d):d;$("nodb").hidden=!!db;if(window.__pl&&!window.__pld){window.__pld=1;__pl.dock(function(){try{KT.tabIn(document.querySelector(".side"));KT.tabIn(document.querySelector("main>section:not([hidden])"))}catch(e){}})}if(window.TEAMAPI)window.TEAMAPI.onChange(function(){renderAll()});if(window.PORTALAPI)window.PORTALAPI.onChange(function(){renderAll()});renderAll();if(!db)return;
- function sub(col,key,order){db.collection(col).orderBy(order,"desc").onSnapshot(function(s){S[key]=plain(s);renderAll()},function(){toast("Lost connection to "+col+".")})}
+ db=d?wrapDb(d):d;$("nodb").hidden=!!db;if(window.__pl&&!window.__pld){window.__pld=1;__pl.dock(function(){try{KT.tabIn(document.querySelector(".side"));KT.tabIn(document.querySelector("main>section:not([hidden])"))}catch(e){}})}if(window.TEAMAPI)window.TEAMAPI.onChange(function(){renderSoon()});if(window.PORTALAPI)window.PORTALAPI.onChange(function(){renderAll()});renderAll();if(!db)return;
+ function sub(col,key,order){db.collection(col).orderBy(order,"desc").onSnapshot(function(s){S[key]=plain(s);renderSoon()},function(){toast("Lost connection to "+col+".")})}
  sub("clients","clients","updated");sub("projects","projects","updated");sub("acts","acts","at");sub("tasks","tasks","created");sub("events","events","created");sub("prospects","prospects","updated");
  sub("audit","audit","at");sub("expenses","expenses","created");sub("campaigns","campaigns","created");sub("assets","assets","at");if(!TM.cloud)sub("team","team","created");
- sub("vault","vault","updated");db.doc("settings/vault").onSnapshot(function(s){S.vmeta=s.exists?s.data():null;vloaded=true;renderAll()});
- db.doc("settings/active").onSnapshot(function(s){activeId=s.exists?s.data().clientId:null;renderAll()});
+ sub("vault","vault","updated");db.doc("settings/vault").onSnapshot(function(s){S.vmeta=s.exists?s.data():null;vloaded=true;renderSoon()});
+ db.doc("settings/active").onSnapshot(function(s){activeId=s.exists?s.data().clientId:null;renderSoon()});
 },function(){$("nodb").hidden=false;if(window.__pl)__pl.end()})}else{$("nodb").hidden=false;if(window.__pl)__pl.end()}
 })();
 </script>
