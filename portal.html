@@ -784,6 +784,7 @@ html.kt-spot::view-transition-old(root){animation:ktkeep 1.25s linear both}
 .rqb{display:grid;gap:14px;padding:18px 22px 22px;text-align:left}
 .rqb textarea{min-height:96px}
 .rqadd{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;margin:2px 0 6px;border:1.5px dashed var(--line);border-radius:12px;background:var(--bg);color:var(--accent-dk,#1677ff);font-size:14px;font-weight:500}
+.rqrec{margin-top:0}.rqrec.on{border-style:solid;border-color:#e5484d;color:#e5484d;background:rgba(229,72,77,.06)}.rqrec.on svg{animation:rqp 1s ease-in-out infinite}@keyframes rqp{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.rqrec.on svg{animation:none}}
 .rqadd svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .rqfl{display:grid;gap:8px;margin-top:8px}.rqfl:empty{display:none}
 .rqf{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);border-radius:12px}
@@ -2489,26 +2490,48 @@ function fbBlock(p,getDev,scope0){
   var sel=el("select",{id:"rq-dev-"+p.id,"aria-label":t("Which screen is this about?")});
   [["","All screens"],["mobile","Mobile"],["tablet","Tablet"],["desktop","Desktop"]].forEach(function(o){sel.appendChild(el("option",{value:o[0],text:t(o[1])}))});sel.value=getDev();
   var selw=el("div",{},[el("label",{for:sel.id,text:t("Which screen is this about?")}),sel]);if(scope==="map")selw.style.display="none";
-  var inp=el("input",{type:"file",multiple:"",accept:"image/*,video/*","aria-hidden":"true",tabindex:"-1"});inp.style.display="none";
+  var inp=el("input",{type:"file",multiple:"",accept:"image/*,video/*,audio/*","aria-hidden":"true",tabindex:"-1"});inp.style.display="none";
   var add=el("button",{type:"button",class:"rqadd"});add.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg>';add.appendChild(el("span",{text:t("Add images or videos")}));
-  var hint=el("div",{class:"meta",text:t("Screenshots, photos or short videos. Up to 6 files, 25 MB each.")});
+  var hint=el("div",{class:"meta",text:t("Screenshots, photos, short videos or a voice note. Up to 6 files, 25 MB each.")});
+  var rec=el("button",{type:"button",class:"rqadd rqrec"}),rmic='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>',mr=null,mst=null,mtk=0,mch=[],mT=null;
+  rec.innerHTML=rmic;rec.appendChild(el("span",{text:t("Record a voice note")}));
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder))rec.style.display="none";
+  function recLabel(txt){rec.lastChild.textContent=txt}
+  function recStop(){if(mr&&mr.state!=="inactive")mr.stop()}
+  rec.onclick=function(){
+   if(mr&&mr.state==="recording"){recStop();return}
+   if(files.length>=6){er.textContent=t("You can add up to 6 files.");return}
+   navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+    mst=st;mch=[];var mt=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"].filter(function(m){return MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m)})[0]||"";
+    mr=mt?new MediaRecorder(st,{mimeType:mt}):new MediaRecorder(st);mtk=Date.now();er.textContent="";
+    mr.ondataavailable=function(e){if(e.data&&e.data.size)mch.push(e.data)};
+    mr.onstop=function(){clearInterval(mT);st.getTracks().forEach(function(k){k.stop()});rec.classList.remove("on");recLabel(t("Record a voice note"));
+     var ty=(mr.mimeType||mt||"audio/webm").split(";")[0],ext=/mp4/.test(ty)?"m4a":/ogg/.test(ty)?"ogg":"webm",bl=new Blob(mch,{type:ty});
+     if(bl.size>26214400){er.textContent=t("That file is over 25 MB.");return}
+     if(bl.size<500)return;
+     var n=files.filter(function(f){return /^audio\//.test(f.type)}).length+1,f=new File([bl],"Voice note "+n+"."+ext,{type:ty});files.push(f);paint()};
+    mr.start();rec.classList.add("on");
+    function tick(){var sec=Math.floor((Date.now()-mtk)/1000);recLabel(t("Stop recording")+" "+Math.floor(sec/60)+":"+("0"+sec%60).slice(-2));if(sec>=300)recStop()}
+    tick();mT=setInterval(tick,500);
+   }).catch(function(){er.textContent=t("We could not use your microphone. Please allow microphone access and try again.")});
+  };
   var fl=el("div",{class:"rqfl"}),pg=el("div"),go=el("button",{type:"button",class:"primary",text:t("Send to our team")}),c=el("button",{type:"button",text:t("Cancel")});
   var VI='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>';
   function paint(){
    fl.textContent="";
    files.forEach(function(f){
     var th=el("div",{class:"rqth"});
-    if(/^image\//.test(f.type||"")){f._u=f._u||URL.createObjectURL(f);th.appendChild(el("img",{alt:"",src:f._u}))}else th.innerHTML=VI;
+    if(/^image\//.test(f.type||"")){f._u=f._u||URL.createObjectURL(f);th.appendChild(el("img",{alt:"",src:f._u}))}else if(/^audio\//.test(f.type||""))th.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>';else th.innerHTML=VI;
     var rm=el("button",{type:"button",class:"rqx","aria-label":t("Remove")+" "+f.name,text:"×"});
     rm.onclick=function(){if(rqBusy)return;var k=files.indexOf(f);if(k>=0)files.splice(k,1);if(f._u){try{URL.revokeObjectURL(f._u)}catch(e){}}paint()};
     fl.appendChild(el("div",{class:"rqf"},[th,el("div",{class:"rqn"},[el("div",{text:f.name}),el("div",{class:"meta",text:fsize(f.size)})]),rm]));
    });
-   add.disabled=rqBusy||files.length>=6;
+   add.disabled=rqBusy||files.length>=6;rec.disabled=rqBusy;
   }
   function addFiles(list){
    [].forEach.call(list||[],function(f){
     if(files.length>=6){er.textContent=t("You can add up to 6 files.");return}
-    if(!/^(image|video)\//.test(f.type||"")){er.textContent=t("Only images and videos can be added here.");return}
+    if(!/^(image|video|audio)\//.test(f.type||"")){er.textContent=t("Only images, videos and voice notes can be added here.");return}
     if(f.size>26214400){er.textContent=t("That file is over 25 MB.");return}
     if(!f.size)return;
     files.push(f);er.textContent="";
@@ -2518,7 +2541,7 @@ function fbBlock(p,getDev,scope0){
   add.onclick=function(){inp.value="";inp.click()};inp.onchange=function(){addFiles(inp.files)};
   d.addEventListener("dragover",function(e){e.preventDefault()});d.addEventListener("drop",function(e){e.preventDefault();if(!rqBusy&&e.dataTransfer)addFiles(e.dataTransfer.files)});
   ta.addEventListener("paste",function(e){var it=e.clipboardData&&e.clipboardData.files;if(it&&it.length&&!rqBusy){addFiles(it)}});
-  function lock(on){rqBusy=on;[go,c,add,ta,sel].forEach(function(b){b.disabled=on});paint()}
+  function lock(on){rqBusy=on;[go,c,add,rec,ta,sel].forEach(function(b){b.disabled=on});paint()}
   go.onclick=function(){
    var tx=ta.value.trim();
    if(tx.length<3){er.textContent=t("Please tell us what you would like changed.");ta.focus();return}
@@ -2540,10 +2563,10 @@ function fbBlock(p,getDev,scope0){
     send("changes","["+SC.tag+"] "+body,scope==="map"?"":sel.value,er,[go,c]);
    });
   };
-  c.onclick=function(){if(rqBusy)return;files.forEach(function(f){if(f._u){try{URL.revokeObjectURL(f._u)}catch(e){}}});closeCf()};
+  c.onclick=function(){if(rqBusy)return;if(mr&&mr.state==="recording"){mr.onstop=function(){clearInterval(mT);mst&&mst.getTracks().forEach(function(k){k.stop()})};mr.stop()}files.forEach(function(f){if(f._u){try{URL.revokeObjectURL(f._u)}catch(e){}}});closeCf()};
   var x=el("button",{type:"button",class:"ckx","aria-label":t("Close")});x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';x.onclick=c.onclick;
   d.appendChild(el("div",{class:"ckh"},[el("div",{style:"min-width:0;flex:1"},[el("h2",{id:"rqt",text:t(SC.ch)}),el("div",{class:"meta",text:t(SC.chS)})]),x]));
-  d.appendChild(el("div",{class:"ckb rqb"},[el("div",{},[el("label",{for:ta.id,text:t("What would you like changed?")}),ta]),selw,el("div",{},[el("label",{text:t("Pictures or videos (optional)")}),add,inp,hint,fl]),pg,er,el("div",{class:"cfa rqa"},[c,go])]));
+  d.appendChild(el("div",{class:"ckb rqb"},[el("div",{},[el("label",{for:ta.id,text:t("What would you like changed?")}),ta]),selw,el("div",{},[el("label",{text:t("Pictures, videos or voice (optional)")}),add,rec,inp,hint,fl]),pg,er,el("div",{class:"cfa rqa"},[c,go])]));
   d.addEventListener("close",function(){});
   showDlg(d,ta);paint();
  }
