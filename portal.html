@@ -774,7 +774,9 @@ html.kt-spot::view-transition-old(root){animation:ktkeep 1.25s linear both}
 .ckdlg .upart{max-width:260px}
 .pvtop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px}.pvtop h2,.pvtop h3{margin:0}
 .pvact{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.pvact button{height:38px;min-height:0;padding:0 16px;font-size:14px}
+.pvact button{height:38px;min-height:0;padding:0 16px;font-size:14px;white-space:nowrap}
+.pvr .kt-ib:first-of-type{margin-left:auto}
+.smapw.pvfull{position:fixed;inset:0;z-index:200;margin:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--panel);display:flex;flex-direction:column}.smapw.pvfull .smcanvas{flex:1;min-height:0}.smapw.pvfull .pvn{display:none}
 .pvact .fb-done{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:10px;background:var(--okbg,#f6ffed);color:var(--ok,#389e0d);font-size:14px;font-weight:500}
 .pvact .fb-done svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .fbx button.lnk{border:0;background:none;box-shadow:none;padding:0;min-height:0;height:auto;color:var(--accent-dk,#1677ff);text-decoration:underline;font:inherit}
@@ -799,7 +801,7 @@ html.kt-spot::view-transition-old(root){animation:ktkeep 1.25s linear both}
 .msgf{display:inline-flex;align-items:center;gap:8px;max-width:100%;height:auto;min-height:0;padding:6px 10px 6px 6px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:13px}
 .msgf span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
 .msgf .fth,.msgf .fext{width:32px;height:32px;border-radius:6px}
-@media(max-width:560px){.pvtop{align-items:flex-start}.pvact{width:100%}.pvact button,.pvact .fb-done{flex:1 1 0;justify-content:center}}
+@media(max-width:560px){.pvtop{align-items:flex-start}.pvact{width:100%}.pvact button,.pvact .fb-done{flex:1 1 100%;justify-content:center}}
 
 /* one radius scale: cards 20, blocks inside cards 12 (16 for cards on phones) */
 .panel,.hero{border-radius:20px}
@@ -2674,7 +2676,21 @@ function smView(p){
  var cw=el("div",{class:"smcols"});
  cols.forEach(function(x){var c=el("div",{class:"smcol"});c.appendChild(node(x,1));var u=kids(x.id,2);if(u)c.appendChild(u);cw.appendChild(c)});
  if(cols.length)wrap.appendChild(cw);else rn.classList.add("alone");
- return el("div",{class:"dsg smapw"},[el("div",{class:"pvh"},[el("h3",{style:"margin:0",text:t("Sitemap")})]),el("div",{class:"smap smcanvas"},[wrap]),el("p",{class:"pvn",text:t("These are the pages planned for your website and how they connect.")})]);
+ var full=false,root,fb=el("button",{type:"button",class:"kt-ib"}),sb=el("button",{type:"button",class:"kt-ib shbtn"});
+ var EXP='<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',COL='<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>';
+ function icon(){fb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(full?COL:EXP)+"</svg>";var l=full?t("Exit full screen"):t("Full screen");fb.setAttribute("aria-label",l);fb.setAttribute("data-tip",l);fb.setAttribute("aria-pressed",full?"true":"false")}
+ function setFull(on){if(on===full)return;full=on;root.classList.toggle("pvfull",on);document.body.classList.toggle("pvlock",on);icon();
+  if(on){if(root.requestFullscreen)root.requestFullscreen().catch(function(){})}else if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){})}
+ fb.onclick=function(){setFull(!full)};icon();
+ sb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v6a2 2 0 002 2h10a2 2 0 002-2v-6"/></svg>';sb.setAttribute("aria-label",t("Share"));sb.setAttribute("data-tip",t("Share"));
+ function outline(x,d){var o=(d?"  ".repeat(d):"")+"- "+x.title+(x.path?" ("+x.path+")":"")+"\n";(by[x.id]||[]).forEach(function(k){o+=outline(k,d+1)});return o}
+ sb.onclick=function(){var txt=(p.name||t("Website"))+" - "+t("Sitemap")+"\n\n"+tops.map(function(x){return outline(x,0)}).join("");
+  function copy(){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){KT.toast(t("Sitemap copied"),{type:"ok"})},function(){});else{var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");KT.toast(t("Sitemap copied"),{type:"ok"})}catch(e){}ta.remove()}}
+  if(navigator.share)navigator.share({title:(p.name||"")+" - "+t("Sitemap"),text:txt}).catch(function(e){if(e&&e.name!=="AbortError")copy()});else copy()};
+ document.addEventListener("fullscreenchange",function(){if(full&&!document.fullscreenElement&&root.isConnected)setFull(false)});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&full)setFull(false)});
+ root=el("div",{class:"dsg smapw"},[el("div",{class:"pvh"},[el("h3",{style:"margin:0",text:t("Sitemap")}),el("div",{class:"pvr"},[sb,fb])]),el("div",{class:"smap smcanvas"},[wrap]),el("p",{class:"pvn",text:t("These are the pages planned for your website and how they connect.")})]);
+ return root;
 }
 function previewBlock(){
  var box=el("div",{class:"panel"}),top=el("div",{class:"pvtop"},[el("h2",{text:t("Website preview")})]);box.appendChild(top);
