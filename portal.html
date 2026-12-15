@@ -832,6 +832,25 @@ html.pl-b .side .brand>*,html.pl-b .bar .mbl{visibility:hidden}
 @media(max-width:760px){.bar .mbl{display:block;margin-right:auto}.bar #biz{display:none}}
 .side .brand svg.bl{width:auto;height:27px;border-radius:0;color:var(--fg);display:block}
 </style>
+<style id="ins-css">
+.ins{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.ins .panel{margin:0;min-width:0}
+.ins h2{font-size:16px}
+.ins-c .kt-ring{margin:4px 0 12px}
+.ins-pr{margin-top:12px}.ins-ph{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:6px}
+.ins-bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.ins-bar i{display:block;height:100%;border-radius:99px;background:var(--accent,#2563EB)}
+.ins-r{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;text-align:left;height:auto;min-height:0;box-shadow:none;font-weight:400}
+.ins-r:first-child{border-top:0}
+button.ins-r:hover{background:none}button.ins-r:hover .ins-go{transform:translateX(3px)}
+.ins-m{display:flex;flex-direction:column;gap:2px;min-width:0}.ins-m b{font-weight:500;font-size:14px;overflow-wrap:anywhere}
+.ins-t,.ins-go{flex:none;color:var(--muted);transition:transform .15s}.ins-go{font-size:20px;line-height:1}
+.ins-amt{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}.ins-amt b{font-weight:600;font-size:14px}
+.ins-pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--line);color:var(--muted);white-space:nowrap;flex:none}
+.ins-pill.warn{background:rgba(250,140,22,.15);color:#ad5a00}
+.ins-u{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.ins-u:first-child{border-top:0}
+.ins-bt{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:760px){.ins{grid-template-columns:1fr;gap:12px}.ins-u{grid-template-columns:1fr;gap:0}}
+</style>
 </head>
 <body>
 <div id="pl" aria-hidden="true"><div class="plbg"></div><canvas class="plfx"></canvas><div class="plw"></div><div class="plsub" aria-hidden="true"></div><div class="plp" aria-hidden="true">0%</div></div>
@@ -2324,6 +2343,73 @@ var redraw=null;
 function invalid(){redraw=invalid;clear();root.appendChild(el("div",{class:"center"},[el("h1",{text:t("This link is not active")}),el("p",{class:"muted",text:t("The portal link may have been turned off or replaced. Please ask us for a new one at help@yoursite.lk.")})]))}
 function loadErr(){if(window.__pl)__pl.end();redraw=loadErr;clear();root.appendChild(el("div",{class:"center"},[el("h1",{text:t("Could not load your portal")}),el("p",{class:"muted",text:t("Check your internet connection and reload the page.")})]))}
 function load(){return rpc("portal_view",{p_token:token}).then(function(d){if(!d){invalid();if(window.__pl)__pl.end();return}data=d;if(window.__pl&&d.projects&&d.projects[0])__pl.name(d.projects[0].name);try{var sv=localStorage.getItem("yslk-view");if(sv&&sv!==view&&VIEWS.some(function(x){return x[0]===sv}))view=sv}catch(e){}render();var go=function(){KT.tabIn(document.querySelector("#side"));KT.tabIn(document.querySelector(".sec:not([hidden])"));tourAuto()};if(window.__pl)__pl.dock(go);else go();if(window.nBoot&&!window.__nb){window.__nb=1;nBoot()}}).catch(loadErr)}
+
+var PCT={"Lead":5,"Proposal sent":12,"Agreement signed":20,"Kickoff":28,"Design":45,"Build":68,"Review":86,"Launched":100,"Support":100};
+function lkr(n){return "LKR "+Math.round(n).toLocaleString("en-US")}
+function dleft(s){var d=new Date(String(s).slice(0,10)+"T00:00:00");if(isNaN(d))return null;var n=new Date();n.setHours(0,0,0,0);return Math.round((d-n)/864e5)}
+function insPanel(title,sub,body,cls){var b=el("div",{class:"panel ins-p "+(cls||"")});b.appendChild(el("h2",{text:title,style:"margin:0 0 4px"}));if(sub)b.appendChild(el("p",{class:"meta",style:"margin:0 0 12px",text:sub}));else b.appendChild(el("div",{style:"height:8px"}));b.appendChild(body);return b}
+function insRow(main,meta,right,onclick){var r=el(onclick?"button":"div",{class:"ins-r",type:onclick?"button":null});if(!onclick)r.removeAttribute("type");r.appendChild(el("span",{class:"ins-m"},[el("b",{text:main}),meta?el("span",{class:"meta",text:meta}):null]));if(right)r.appendChild(typeof right==="string"?el("span",{class:"ins-t",text:right}):right);if(onclick)r.onclick=onclick;return r}
+function insEmpty(s){return el("p",{class:"empty",style:"margin:0",text:s})}
+function insightBlock(){
+ var P=data.projects||[],wrap=el("div",{class:"ins"}),today=new Date().toISOString().slice(0,10);
+ if(!P.length)return wrap;
+ /* completion */
+ var cb=el("div"),avg=Math.round(P.reduce(function(s,p){return s+(PCT[p.stage]!=null?PCT[p.stage]:0)},0)/P.length);
+ var rg=el("div");cb.appendChild(rg);
+ if(P.length>1)P.forEach(function(p){var v=PCT[p.stage]!=null?PCT[p.stage]:0,bar=el("div",{class:"ins-bar"},[el("i",{style:"width:"+v+"%"})]);cb.appendChild(el("div",{class:"ins-pr"},[el("div",{class:"ins-ph"},[el("b",{text:p.name||t("Your website")}),el("span",{class:"meta",text:v+"%"})]),bar]))});
+ wrap.appendChild(insPanel(t("Project completion"),P.length>1?t("Average across your projects"):(P[0].name||t("Your website")),cb,"ins-c"));
+ setTimeout(function(){try{KT.ring(rg,avg,avg+"% "+t("complete"))}catch(e){}},0);
+ /* deadlines */
+ var dl=[];P.forEach(function(p){var nm=P.length>1?(p.name||""):"";
+  if(p.due&&p.stage!=="Launched"&&p.stage!=="Support")dl.push({d:p.due,l:t("Planned launch"),n:nm});
+  if(p.domain)dl.push({d:p.domain,l:t("Domain renewal"),n:nm});
+  if(p.hosting)dl.push({d:p.hosting,l:t("Hosting renewal"),n:nm})});
+ dl=dl.filter(function(x){var k=dleft(x.d);return k!=null&&k>=-7}).sort(function(a,b){return String(a.d).localeCompare(String(b.d))}).slice(0,5);
+ var db=el("div");if(!dl.length)db.appendChild(insEmpty(t("No dates are set yet. We will add them here.")));
+ dl.forEach(function(x){var k=dleft(x.d),w=k<0?t("{n} days ago",{n:-k}):k===0?t("Today"):k===1?t("Tomorrow"):t("In {n} days",{n:k});db.appendChild(insRow(x.l,[fdate(x.d),x.n].filter(Boolean).join(" · "),el("span",{class:"ins-pill"+(k<=7?" warn":""),text:w})))});
+ wrap.appendChild(insPanel(t("Upcoming deadlines"),null,db));
+ /* pending client actions */
+ var acts=[];
+ ckRows().filter(function(r){return !r.got}).slice(0,4).forEach(function(r){acts.push({m:t("Send {x}",{x:r.a.label||""}),s:t("Content checklist"),f:function(){setView("checklist")}})});
+ var miss=ckRows().filter(function(r){return !r.got}).length;if(miss>4)acts.push({m:t("{n} more items to send",{n:miss-4}),s:t("Content checklist"),f:function(){setView("checklist")}});
+ P.forEach(function(p){
+  var fb=(p.feedback||[]).slice().sort(function(a,b){return String(a.at).localeCompare(String(b.at))}),last=fb[fb.length-1];
+  if(p.stage==="Review"&&p.preview&&!(last&&last.kind==="approve"))acts.push({m:t("Review your website and approve it"),s:p.name||"",f:function(){setView("preview")}});
+  if(p.value>0&&!p.dep&&["Agreement signed","Kickoff","Design","Build","Review"].indexOf(p.stage)>=0)acts.push({m:t("Pay the deposit"),s:p.name||"",f:function(){var e=document.getElementById("ins-inv");if(e)e.scrollIntoView({behavior:"smooth",block:"center"})}});
+ });
+ var ab=el("div");if(!acts.length)ab.appendChild(insEmpty(t("Nothing is waiting on you. Thank you!")));
+ acts.forEach(function(a){ab.appendChild(insRow(a.m,a.s,el("span",{class:"ins-go","aria-hidden":"true",text:"›"}),a.f))});
+ wrap.appendChild(insPanel(t("Pending actions"),acts.length?t("{n} waiting on you",{n:acts.length}):null,ab));
+ /* invoices */
+ var inv=[];P.forEach(function(p){if(!(p.value>0))return;var nm=P.length>1?(p.name||""):"",late=["Review","Launched","Support"].indexOf(p.stage)>=0;
+  if(!p.dep)inv.push({l:t("Deposit (30%)"),a:p.value*0.3,n:nm,s:["Lead","Proposal sent"].indexOf(p.stage)>=0?t("After you sign"):t("Due now"),w:["Lead","Proposal sent"].indexOf(p.stage)<0});
+  if(!p.fin)inv.push({l:t("Final payment (70%)"),a:p.value*0.7,n:nm,s:late?t("Due now"):t("Due at launch"),w:late})});
+ var ib=el("div",{id:"ins-inv"});if(!inv.length)ib.appendChild(insEmpty(P.some(function(p){return p.value>0})?t("All payments received. Thank you!"):t("No invoices yet.")));
+ var tot=0;inv.forEach(function(x){tot+=x.a;ib.appendChild(insRow(x.l,x.n,el("span",{class:"ins-amt"},[el("b",{text:lkr(x.a)}),el("span",{class:"ins-pill"+(x.w?" warn":""),text:x.s})])))});
+ if(inv.length)ib.appendChild(el("p",{class:"meta",style:"margin:10px 0 0",text:t("Outstanding: {x}. Pay by bank transfer and send us the receipt, or contact us for the bank details.",{x:lkr(tot)})}));
+ wrap.appendChild(insPanel(t("Outstanding invoices"),null,ib));
+ /* recent updates */
+ var ev=[];P.forEach(function(p){var nm=P.length>1?(p.name||""):"";
+  (p.updates||[]).forEach(function(u){ev.push({at:u.at,m:u.text,n:nm})});
+  (p.notices||[]).forEach(function(n){if(n.kind==="stage"&&n.stage)ev.push({at:n.at,m:t("Moved to {x}",{x:t(LABEL[n.stage]||n.stage)}),n:nm})})});
+ (data.files||[]).slice(0,3).forEach(function(f){ev.push({at:f.at,m:t("You sent {x}",{x:f.name||""}),n:""})});
+ ev=ev.filter(function(x){return x.at&&!isNaN(new Date(x.at))}).sort(function(a,b){return new Date(b.at)-new Date(a.at)}).slice(0,5);
+ var ub=el("div");if(!ev.length)ub.appendChild(insEmpty(t("Updates from our team will appear here.")));
+ ev.forEach(function(x){ub.appendChild(el("div",{class:"ins-u"},[el("span",{class:"meta",text:fdate(x.at)}),el("span",{text:x.m,style:"white-space:pre-line;overflow-wrap:anywhere"})]))});
+ wrap.appendChild(insPanel(t("Recent updates"),null,ub));
+ /* contact */
+ var cbx=el("div",{class:"ins-ct"});
+ cbx.appendChild(el("p",{class:"muted",style:"margin:0 0 12px",text:t("Questions about your website? Reach the team any time.")}));
+ var bs=el("div",{class:"ins-bt"});
+ var mb=el("button",{type:"button",class:"primary",text:t("Send a message")});mb.onclick=function(){setView("messages")};bs.appendChild(mb);
+ bs.appendChild(el("a",{class:"btn",href:"https://wa.me/94778770095",target:"_blank",rel:"noopener",text:"WhatsApp"}));
+ bs.appendChild(el("a",{class:"btn",href:"tel:+94778770095",text:t("Call")}));
+ bs.appendChild(el("a",{class:"btn",href:"mailto:help@yoursite.lk",text:t("Email")}));
+ cbx.appendChild(bs);cbx.appendChild(el("p",{class:"meta",style:"margin:12px 0 0",text:"0778770095 · help@yoursite.lk"}));
+ wrap.appendChild(insPanel(t("Contact your team"),null,cbx));
+ var kids=[].slice.call(wrap.children);[0,2,1,3,4,5].forEach(function(i){wrap.appendChild(kids[i])});
+ return wrap;
+}
 function stageBlock(p){
  var i=STAGES.indexOf(p.stage);if(i<0)i=0;
  var box=el("div",{class:"panel"});
@@ -2918,6 +3004,7 @@ function render(){
  var ov=sec("overview");
  var hcs=HI_FR.map(function(f,i){return el("canvas",{class:"hart h"+(i+1),"aria-hidden":"true",width:String(f.w),height:String(f.h)})}),hero=el("div",{class:"hero"},[el("div",{class:"hpair"},hcs),el("h1",{id:"hi",text:firstName(c)?t("Hi {name}",{name:firstName(c)}):t("Hello")}),el("p",{text:c.message||t("Follow the progress of your website and send us everything we need to build it.")})]);ov.appendChild(hero);heroAnim(hcs,hero);
  if(!data.projects.length){ov.appendChild(el("div",{class:"panel"},[el("h2",{text:t("Your project")}),el("p",{class:"muted",style:"margin:0",text:t("Your website project will appear here as soon as we start. You can already send us your logo and content from the Send files page.")})]))}
+ if(data.projects.length)ov.appendChild(insightBlock());
  data.projects.forEach(function(p){ov.appendChild(stageBlock(p))});
  var fq=el("div",{class:"panel"});fq.appendChild(el("h2",{text:t("Common questions")}));fq.appendChild(el("p",{class:"meta",style:"margin:-4px 0 12px",text:t("Our usual terms. Your signed agreement has the final say.")}));var fh=el("div");KT.accordion(fh,[["How do I send you files?","Use Upload next to a checklist item, or open Send files and drop them in. Each file can be up to 25 MB."],["How many changes can I ask for?","Unlimited design revisions while we design, plus 2 rounds of changes after the build."],["What if something needs fixing after launch?","We fix issues free for 30 days after launch."],["What do you need from me?","Everything listed under Content checklist. An item is ticked as soon as we receive a file for it."],["How do I reach you?","Email help@yoursite.lk or call 0778770095."]].map(function(x){return[t(x[0]),t(x[1])]}));fq.appendChild(fh);ov.appendChild(fq);
  sec("preview").appendChild(previewBlock());
