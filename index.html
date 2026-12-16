@@ -1141,6 +1141,7 @@ button.more{width:100%;margin-top:8px}
 .mediadlg video{display:block;width:100%;max-height:60vh;background:#000;border-radius:12px}
 .mediadlg audio{display:block;width:100%}
 .mediadlg .mf{display:flex;gap:8px;justify-content:flex-end;padding:0 20px 18px}
+.rqc{padding:12px 14px}.rqh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.rqh b{font-weight:600}.rqh .m{flex-basis:100%;margin:0;font-size:12.5px}.rqd{margin-top:6px;white-space:pre-line;overflow-wrap:anywhere;font-size:14px}.rqrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.rqrow select{width:auto;min-width:140px;flex:0 0 auto}.rqrow input[type=text]{flex:1 1 180px;min-width:0}.rqdt{margin-top:8px}.rqdt>summary{cursor:pointer;font-size:13.5px}
 .mkvs{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px}.mkv{flex:1 1 240px;min-width:0}.mkvf{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--soft)}.mkvf img{display:block;width:100%;height:auto}.mkv.site .mkvf{background:repeating-linear-gradient(45deg,var(--soft),var(--soft) 10px,var(--panel) 10px,var(--panel) 20px)}.mkvt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px}
 .mkvb{position:absolute;box-sizing:border-box;border:2.5px solid #e5174f;background:rgba(229,23,79,.12);border-radius:5px}.mkvb span{position:absolute;left:0;top:0;transform:translate(-40%,-40%);width:22px;height:22px;border-radius:50%;background:#e5174f;color:#fff;border:2px solid #fff;font:600 12px/18px system-ui,sans-serif;text-align:center}
 .imgt{display:flex;flex-direction:column;gap:4px;width:120px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;overflow:hidden;text-align:left;font:inherit;color:inherit}.imgt img{display:block;width:100%;height:84px;object-fit:cover;background:var(--soft)}.imgt span{padding:0 8px 6px;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.imgt.bad img{visibility:hidden}
@@ -1649,8 +1650,7 @@ go();setTimeout(function(){if(!fin){if(!docked){docked=true;(pend||function(){})
 <div class="list" id="pp-pask-list" style="margin-top:12px"></div><div class="msg" id="pp-pmsg" role="status"></div></div></div></div>
 </div>
 <div class="pgs" id="pgs-ch" role="tabpanel" aria-labelledby="pgt-ch" hidden>
-<div class="stack"><div class="panel"><h2>Change requests</h2><p class="hint" style="margin:0 0 12px">Extra changes the client asks for, kept apart from the original agreement. Review each one, send an estimate, then move it along: Submitted, Reviewing, Approved, In progress, Completed. The client approves or declines the estimate in their portal.</p>
-<div class="list" id="ch-list"></div></div><div class="panel"><h2>Client feedback</h2><p class="hint" style="margin:0 0 12px">What the client said about the website preview. Mark requests done once they are handled.</p><div class="list" id="pp-pfb-list"></div></div></div>
+<div class="stack"><div class="panel"><h2>Requests</h2><p class="hint" style="margin:0 0 10px">Everything the client asks for: change requests and feedback on the preview. Set the status and add a note; the client sees both in their portal.</p><div class="list" id="ch-list"></div></div></div>
 </div>
 <div class="pgs" id="pgs-as" role="tabpanel" aria-labelledby="pgt-as" hidden>
 <div class="stack">
@@ -4105,8 +4105,7 @@ function withNotice(p,ch){
  if(ch.portal){
   var oc=po.changes||[],nc=ch.portal.changes||[],byId=function(a){var m={};a.forEach(function(x){m[x.id]=x});return m},cm=byId(oc),txt=function(s){return String(s||"").slice(0,70)};
   nc.forEach(function(c){var b=cm[c.id];if(!b)return;var tc=function(z){return (z.comments||[]).filter(function(q){return q.by==="team"}).length};
-   if(c.cost!==b.cost&&c.cost!=null&&c.cost!=="")add.push({kind:"change",text:"Estimate ready for your request: "+txt(c.title)});
-   else if(c.status!==b.status&&c.status!=="Approved"&&c.status!=="Declined")add.push({kind:"change",text:"Your request \""+txt(c.title)+"\" is now: "+c.status});
+   if(c.status!==b.status&&c.status!=="Approved"&&c.status!=="Declined")add.push({kind:"change",text:"Your request \""+txt(c.title)+"\" is now: "+c.status});
    else if(tc(c)>tc(b)||(c.reply||"")!==(b.reply||"")&&c.reply)add.push({kind:"change",text:"New reply on your request: "+txt(c.title)})});
  }
  if(!add.length)return ch;
@@ -4918,30 +4917,28 @@ function threadDash(p,kind,it,canE){
  return w;
 }
 function patchItem(p,key,id,fn,msg){return savePortal(p,function(o){o[key]=o[key].map(function(y){return y.id===id?fn(Object.assign({},y)):y})},msg)}
+function rqHead(title,st,prio,meta){
+ var done=st==="Completed",it=el("div",{class:"item rqc"});
+ it.appendChild(el("div",{class:"rqh"},[el("b",{text:title}),el("span",{class:"pill"+(done?" ok":st==="Submitted"?" warn":""),text:st}),prio&&prio!=="normal"?el("span",{class:"pill",text:prio}):null,el("span",{class:"m",text:meta})]));
+ return it}
 function renderTasksCh(p,o,canE){
  CURP=p;
- /* changes */
- var cl=$("ch-list");cl.textContent="";
- o.changes.slice().sort(function(a,b){return String(b.at).localeCompare(String(a.at))}).forEach(function(c){
-  var st=c.status||"Submitted",hasC=c.cost!=null&&c.cost!=="";
-  var it=el("div",{class:"item"},[el("div",{class:"n"},[c.title,el("span",{class:"pill"+(st==="Completed"?" ok":st==="Submitted"?" warn":""),text:st}),c.prio&&c.prio!=="normal"?el("span",{class:"pill",text:c.prio}):null,hasC?el("span",{class:"pill",text:Number(c.cost)>0?money(c.cost):"No extra cost"}):null]),el("div",{class:"m",text:["Requested "+dshort(c.at),c.page?"Page: "+c.page:"",c.by==="team"?"Added by you":""].filter(Boolean).join(" · ")})]);
-  if(c.desc)it.appendChild(el("div",{style:"white-space:pre-line;margin-top:6px;overflow-wrap:anywhere",text:c.desc}));
+ /* changes -> nodes, merged with feedback in renderProjPortal */
+ window.__rq=[];
+ o.changes.forEach(function(c){
+  var st=c.status||"Submitted";
+  var it=rqHead(c.title,st,c.prio,["Requested "+dshort(c.at),c.page?"Page: "+c.page:"",c.by==="team"?"Added by you":""].filter(Boolean).join(" · "));
+  if(c.desc)it.appendChild(el("div",{class:"rqd",text:c.desc}));
   var fb=fileBtns((c.files||[]).concat((c.comments||[]).reduce(function(a,q){return a.concat(q.files||[])},[])));if(fb)it.appendChild(fb);
   if(canE){
-   var row=el("div",{class:"row top",style:"margin-top:8px"});
-   row.appendChild(selOf("chs-"+c.id,CH_STATUS,st,"Status",function(v){patchItem(p,"changes",c.id,function(y){y.status=v;return y},"updated a change request on")}));
-   var ci=el("input",{type:"number",min:"0",step:"1","aria-label":"Estimated additional cost (LKR)",placeholder:"Extra cost (LKR)",value:hasC?String(c.cost):"",style:"width:170px"});
-   row.appendChild(ci);
-   row.appendChild(btn("Send estimate","small primary",function(){var v=ci.value.trim();if(v===""||isNaN(+v)||+v<0){toast("Enter the extra cost in LKR. Use 0 if there is none.","err");return}patchItem(p,"changes",c.id,function(y){y.cost=+v;if(y.status==="Submitted"||y.status==="Reviewing")y.status="Reviewing";return y},"sent an estimate on a change request for").then(function(){toast("Estimate sent. The client can approve or decline it.","ok")})}));
-   var d=btn("Remove","small");armDelete(d,function(){return savePortal(p,function(x){x.changes=x.changes.filter(function(y){return y.id!==c.id})},"removed a change request from")},"The request disappears from the client's portal.","Remove this request?","Remove");row.appendChild(d);
+   var rp=el("input",{type:"text","aria-label":"Note to the client",placeholder:"Note to the client (optional)",maxlength:"600",value:c.reply||""});
+   var row=el("div",{class:"rqrow"},[selOf("chs-"+c.id,CH_STATUS,st,"Status",function(v){patchItem(p,"changes",c.id,function(y){y.status=v;return y},"updated a request on")}),rp,btn("Save note","small",function(){var v=rp.value.trim();patchItem(p,"changes",c.id,function(y){y.reply=v;return y},"added a note on a request for")})]);
+   var d=btn("Remove","small");armDelete(d,function(){return savePortal(p,function(x){x.changes=x.changes.filter(function(y){return y.id!==c.id})},"removed a request from")},"The request disappears from the client's portal.","Remove this request?","Remove");row.appendChild(d);
    it.appendChild(row);
-   var rp=el("textarea",{"aria-label":"Note to the client",placeholder:"Note to the client (optional)",maxlength:"600",style:"margin-top:8px"});rp.value=c.reply||"";
-   it.appendChild(rp);it.appendChild(el("div",{class:"row top"},[btn("Save note","small",function(){var v=rp.value.trim();patchItem(p,"changes",c.id,function(y){y.reply=v;return y},"added a note on a change request for")})]));
-  }
-  var dt=el("details",{style:"margin-top:8px"},[el("summary",{text:"Comments"+((c.comments||[]).length?" ("+c.comments.length+")":""),style:"cursor:pointer"})]);dt.appendChild(threadDash(p,"change",c,canE));it.appendChild(dt);
-  cl.appendChild(it);
+  }else if(c.reply)it.appendChild(el("div",{class:"rqd",text:"Your note: "+c.reply}));
+  var dt=el("details",{class:"rqdt"},[el("summary",{text:"Comments"+((c.comments||[]).length?" ("+c.comments.length+")":"")})]);dt.appendChild(threadDash(p,"change",c,canE));it.appendChild(dt);
+  window.__rq.push({at:c.at,node:it});
  });
- if(!o.changes.length)cl.appendChild(el("div",{class:"empty",text:"No change requests yet. When the client asks for something extra, it shows up here."}));
  var newC=o.changes.filter(function(c){return (c.status||"Submitted")==="Submitted"}).length;
  window.__rqNew=newC;
 }
@@ -4965,22 +4962,30 @@ function renderProjPortal(p){
   ul.appendChild(it);
  });
  if(!o.updates.length)ul.appendChild(el("div",{class:"empty",text:"No updates yet. Post one when something moves, like a design ready for review."}));
- var fl=$("pp-pfb-list");fl.textContent="";
- var fbs=o.feedback.slice().reverse(),DLB={mobile:"Mobile",tablet:"Tablet",desktop:"Desktop"};
+ var fbs=o.feedback.slice().reverse(),DLB={mobile:"Mobile",tablet:"Tablet",desktop:"Desktop"},FB_ST=CH_STATUS.filter(function(x){return x!=="Declined"});
+ function fbSt(f){return f.status==="done"?"Completed":(f.status&&f.status!=="new")?f.status:"Submitted"}
  fbs.forEach(function(f){
-  var ok=f.kind==="approve",pend=!ok&&f.status!=="done";
-  var it=el("div",{class:"item"},[el("div",{class:"n"},[ok?"Approved the preview":"Asked for changes",el("span",{class:"pill "+(ok?"ok":pend?"warn":""),text:ok?"Approved":pend?"New":"Done"}),f.device&&DLB[f.device]?el("span",{class:"pill",text:DLB[f.device]}):null]),el("div",{class:"m",text:new Date(f.at).toLocaleString([],{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})})]);
-  if(f.note)it.appendChild(el("div",{style:"white-space:pre-line;margin-top:6px;overflow-wrap:anywhere",text:f.note}));
+  var ok=f.kind==="approve",st=ok?"Approved":fbSt(f),pend=!ok&&st==="Submitted";
+  var ln=String(f.note||"").replace(/^\[(Design|Website|Sitemap)\]\s*/,"").split("\n").filter(function(z){return z.trim()})[0]||"";
+  var title=ok?"Approved the preview":(ln&&!/^Comments on /.test(ln)?(ln.length>80?ln.slice(0,77)+"…":ln):"Asked for changes");
+  var it=rqHead(title,st,"",[ "Requested "+dshort(f.at),f.device&&DLB[f.device]?DLB[f.device]:"","Client feedback"].filter(Boolean).join(" · "));
+  if(f.note&&!ok)it.appendChild(el("div",{class:"rqd",text:f.note}));
   var mv=markView(f,p,o);if(mv)it.appendChild(mv);
   if(f.kind==="changes"){var xa=Date.parse(f.at),atts=S.assets.filter(function(a){if(a.kind!=="Change request"||a.projectId!==p.id)return false;var d=xa-Date.parse(a.at);return d>=-120000&&d<=20*60000});
    if(atts.length){var ch=el("div",{class:"fbatt"});atts.forEach(function(a){
-    if(isAud(a)){var bx=el("div",{class:"fbaud"}),pb=btn("Play voice note","small",function(){pb.disabled=true;pb.textContent="Loading\u2026";assetUrl(a.path).then(function(u){var au=el("audio",{controls:"",src:u,preload:"auto"});au.onerror=function(){bx.textContent="";bx.appendChild(el("span",{class:"hint",text:"Could not play this file. "}));bx.appendChild(btn("Download","small",function(){downloadAsset(a)}))};bx.textContent="";bx.appendChild(au);au.play().catch(function(){})}).catch(function(){pb.disabled=false;pb.textContent="Play voice note";toast("Could not load that voice note.")})});pb.insertAdjacentHTML("afterbegin",MIC);bx.appendChild(pb);ch.appendChild(bx)}
+    if(isAud(a)){var bx=el("div",{class:"fbaud"}),pb=btn("Play voice note","small",function(){pb.disabled=true;pb.textContent="Loading…";assetUrl(a.path).then(function(u){var au=el("audio",{controls:"",src:u,preload:"auto"});au.onerror=function(){bx.textContent="";bx.appendChild(el("span",{class:"hint",text:"Could not play this file. "}));bx.appendChild(btn("Download","small",function(){downloadAsset(a)}))};bx.textContent="";bx.appendChild(au);au.play().catch(function(){})}).catch(function(){pb.disabled=false;pb.textContent="Play voice note";toast("Could not load that voice note.")})});pb.insertAdjacentHTML("afterbegin",MIC);bx.appendChild(pb);ch.appendChild(bx)}
     else if(isImg(a)&&!/svg/.test(a.type||""))ch.appendChild(imgThumb(a));else ch.appendChild(btn((isVid(a)?"Play video: ":"View: ")+a.name,"small",function(){openAsset(a)}))});
     it.appendChild(ch)}}
-  if(canE&&!ok){var tg=btn(pend?"Mark done":"Reopen","small"+(pend?" primary":""));tg.onclick=function(){savePortal(p,function(x){x.feedback=x.feedback.map(function(y){return y.id===f.id?Object.assign({},y,{status:pend?"done":"new"}):y})},(pend?"marked client feedback done on":"reopened client feedback on")).then(function(){toast(pend?"Marked done. The client sees it as done.":"Reopened.")})};it.appendChild(el("div",{class:"acts"},[tg]))}
-  fl.appendChild(it);
+  if(canE&&!ok){
+   var rp=el("input",{type:"text","aria-label":"Note to the client",placeholder:"Note to the client (optional)",maxlength:"500"});
+   var row=el("div",{class:"rqrow"},[selOf("fbs-"+f.id,FB_ST,st,"Status",function(v){savePortal(p,function(x){x.feedback=x.feedback.map(function(y){return y.id===f.id?Object.assign({},y,{status:v==="Completed"?"done":v==="Submitted"?"new":v}):y})},"updated client feedback on")}),rp,btn("Send note","small",function(){var v=rp.value.trim();if(!v){toast("Write a note first.","err");return}savePortal(p,function(x){x.updates=(x.updates||[]).concat([{id:nid("u"),at:new Date().toISOString(),text:"About your request “"+title+"”: "+v}])},"sent a note about client feedback on").then(function(){rp.value="";toast("Note sent. The client sees it in Requests.","ok")})})]);
+   it.appendChild(row);
+  }
+  window.__rq.push({at:f.at,node:it,pend:pend});
  });
- if(!fbs.length)fl.appendChild(el("div",{class:"empty",text:"Nothing yet. When the client approves the preview or asks for changes, it shows up here."}));
+ var cl=$("ch-list");cl.textContent="";
+ window.__rq.sort(function(a,b){return String(b.at).localeCompare(String(a.at))}).forEach(function(x){cl.appendChild(x.node)});
+ if(!window.__rq.length)cl.appendChild(el("div",{class:"empty",text:"Nothing yet. When the client asks for changes or approves the preview, it shows up here."}));
  var al=$("pp-pask-list");al.textContent="";
  var fl2=$("pp-pask-folders");if(fl2){fl2.textContent="";var seenF={};o.asks.forEach(function(a){if(a.folder&&!seenF[a.folder]){seenF[a.folder]=1;fl2.appendChild(el("option",{value:a.folder}))}})}
  o.asks.slice().sort(function(a,b){return (a.folder||"\uffff").localeCompare(b.folder||"\uffff")}).forEach(function(a){
@@ -4994,7 +4999,7 @@ function renderProjPortal(p){
  var PPT=window.PPT=window.PPT||["link","dsg","map","msg","upd","ask"],PPG={prev:["link","dsg","map"],msgs:["msg","upd","ask"]};
  PPT.cur=PPT.cur&&PPT.cur.prev?PPT.cur:{prev:"link",msgs:"msg"};
  function ppSet(t,anim){var g=PPG.prev.indexOf(t)>-1?"prev":"msgs";PPT.cur[g]=t;PPG[g].forEach(function(k){var on=k===t,bt=$("ppt-"+k);bt.setAttribute("aria-selected",on);bt.tabIndex=on?0:-1;var pn=$("pps-"+k);if(pn.hidden===on){pn.hidden=!on;if(on&&anim&&window.KT&&KT.tabIn)KT.tabIn(pn)}})}
- var pend=o.feedback.filter(function(f){return f.kind!=="approve"&&f.status!=="done"}).length,waits=o.asks.filter(function(a){return !S.assets.some(function(f){return f.askId===a.id})}).length;
+ var pend=o.feedback.filter(function(f){return f.kind!=="approve"&&(!f.status||f.status==="new"||f.status==="Submitted")}).length,waits=o.asks.filter(function(a){return !S.assets.some(function(f){return f.askId===a.id})}).length;
  function ct(k,n,hot){var c=$("ppc-"+k);c.textContent=n?String(n):"";c.className="ct"+(hot?" hot":"")}
  ct("upd",o.updates.length);pgct("ch",(window.__rqNew||0)+(pend||0),(window.__rqNew||0)+(pend||0));ct("ask",o.asks.length?(waits||o.asks.length):0,waits);ct("msg",o.note?1:0);ct("dsg",o.designs.length);ct("map",o.sitemap.length);
  pgct("ms",waits,waits);
