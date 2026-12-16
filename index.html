@@ -1572,7 +1572,7 @@ go();setTimeout(function(){if(!fin){if(!docked){docked=true;(pend||function(){})
 <section id="t-project" hidden>
 <p><button class="link" id="pback" type="button">← All projects</button></p>
 <div class="panel" id="pp-head" style="margin-bottom:16px"></div>
-<div class="pgt" id="pg-tabs" role="tablist" aria-label="Project sections"><button type="button" role="tab" id="pgt-ov" data-g="ov" aria-controls="pgs-ov">Overview<span class="ct" id="pgc-ov"></span></button><button type="button" role="tab" id="pgt-pv" data-g="pv" aria-controls="pgs-pv">Preview<span class="ct" id="pgc-pv"></span></button><button type="button" role="tab" id="pgt-ms" data-g="ms" aria-controls="pgs-ms">Messages<span class="ct" id="pgc-ms"></span></button><button type="button" role="tab" id="pgt-ch" data-g="ch" aria-controls="pgs-ch">Requests<span class="ct" id="pgc-ch"></span></button><button type="button" role="tab" id="pgt-as" data-g="as" aria-controls="pgs-as">Assets library<span class="ct" id="pgc-as"></span></button><button type="button" role="tab" id="pgt-pay" data-g="pay" aria-controls="pgs-pay">Payments<span class="ct" id="pgc-pay"></span></button><button type="button" role="tab" id="pgt-dc" data-g="dc" aria-controls="pgs-dc">Documents<span class="ct" id="pgc-dc"></span></button><button type="button" role="tab" id="pgt-fb" data-g="fb" aria-controls="pgs-fb">Feedback<span class="ct" id="pgc-fb"></span></button><button type="button" role="tab" id="pgt-cl" data-g="cl" aria-controls="pgs-cl">Client portal<span class="ct" id="pgc-cl"></span></button></div>
+<div class="pgt" id="pg-tabs" role="tablist" aria-label="Project sections"><button type="button" role="tab" id="pgt-ov" data-g="ov" aria-controls="pgs-ov">Overview<span class="ct" id="pgc-ov"></span></button><button type="button" role="tab" id="pgt-pv" data-g="pv" aria-controls="pgs-pv">Preview<span class="ct" id="pgc-pv"></span></button><button type="button" role="tab" id="pgt-ms" data-g="ms" aria-controls="pgs-ms">Messages<span class="ct" id="pgc-ms"></span></button><button type="button" role="tab" id="pgt-ch" data-g="ch" aria-controls="pgs-ch">Requests<span class="ct" id="pgc-ch"></span></button><button type="button" role="tab" id="pgt-as" data-g="as" aria-controls="pgs-as">Assets library<span class="ct" id="pgc-as"></span></button><button type="button" role="tab" id="pgt-pay" data-g="pay" aria-controls="pgs-pay">Payments<span class="ct" id="pgc-pay"></span></button><button type="button" role="tab" id="pgt-dc" data-g="dc" aria-controls="pgs-dc">Documents<span class="ct" id="pgc-dc"></span></button><button type="button" role="tab" id="pgt-cl" data-g="cl" aria-controls="pgs-cl">Client portal<span class="ct" id="pgc-cl"></span></button></div>
 <div class="pgs" id="pgs-ov" role="tabpanel" aria-labelledby="pgt-ov">
 <div class="two">
 <div class="stack">
@@ -1647,7 +1647,7 @@ go();setTimeout(function(){if(!fin){if(!docked){docked=true;(pend||function(){})
 </div>
 <div class="pgs" id="pgs-ch" role="tabpanel" aria-labelledby="pgt-ch" hidden>
 <div class="stack"><div class="panel"><h2>Change requests</h2><p class="hint" style="margin:0 0 12px">Extra changes the client asks for, kept apart from the original agreement. Review each one, send an estimate, then move it along: Submitted, Reviewing, Approved, In progress, Completed. The client approves or declines the estimate in their portal.</p>
-<div class="list" id="ch-list"></div></div></div>
+<div class="list" id="ch-list"></div></div><div class="panel"><h2>Client feedback</h2><p class="hint" style="margin:0 0 12px">What the client said about the website preview. Mark requests done once they are handled.</p><div class="list" id="pp-pfb-list"></div></div></div>
 </div>
 <div class="pgs" id="pgs-as" role="tabpanel" aria-labelledby="pgt-as" hidden>
 <div class="stack">
@@ -1698,9 +1698,6 @@ go();setTimeout(function(){if(!fin){if(!docked){docked=true;(pend||function(){})
 <div class="panel"><h2>Check the details</h2><div id="dg-form"></div></div></div>
 <div class="panel"><h2>Documents for this project</h2><div id="dg-list" class="dglist"></div></div>
 </div>
-</div>
-<div class="pgs" id="pgs-fb" role="tabpanel" aria-labelledby="pgt-fb" hidden>
-<div class="stack"><div class="panel"><h2>Client feedback</h2><p class="hint" style="margin:0 0 12px">What the client said about the website preview. Mark requests done once they are handled.</p><div class="list" id="pp-pfb-list"></div></div></div>
 </div>
 <div class="pgs" id="pgs-cl" role="tabpanel" aria-labelledby="pgt-cl" hidden>
 <div class="stack">
@@ -4818,7 +4815,7 @@ function dgInit(){
  $("dg-clear").onclick=function(){var p=cproj();if(!p)return;$("dg-text").value="";DG.texts[p.id]="";DG.src=[];dgSrc(p)};
 }
 
-var PG=["ov","pv","ms","ch","as","pay","dc","fb","cl"];
+var PG=["ov","pv","ms","ch","as","pay","dc","cl"];
 function pgSet(t,anim){PG.forEach(function(k){var on=k===t,b=$("pgt-"+k),pn=$("pgs-"+k);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;if(pn.hidden===on){pn.hidden=!on;if(on&&anim&&window.KT&&KT.tabIn)KT.tabIn(pn)}});PG.cur=t}
 function pgct(k,n,hot){if(k==="ms")n=0;var c=$("pgc-"+k);if(!c)return;c.textContent=n?String(n):"";c.className="ct"+(hot?" hot":"")}
 (function(){var tl=$("pg-tabs");
@@ -4921,7 +4918,7 @@ function renderTasksCh(p,o,canE){
  });
  if(!o.changes.length)cl.appendChild(el("div",{class:"empty",text:"No change requests yet. When the client asks for something extra, it shows up here."}));
  var newC=o.changes.filter(function(c){return (c.status||"Submitted")==="Submitted"}).length;
- pgct("ch",newC,newC);
+ window.__rqNew=newC;
 }
 function renderProjPortal(p){
  var box=$("pp-portal"),bx2=[$("pp-prev"),$("pp-msgs")];
@@ -4973,7 +4970,7 @@ function renderProjPortal(p){
  function ppSet(t,anim){var g=PPG.prev.indexOf(t)>-1?"prev":"msgs";PPT.cur[g]=t;PPG[g].forEach(function(k){var on=k===t,bt=$("ppt-"+k);bt.setAttribute("aria-selected",on);bt.tabIndex=on?0:-1;var pn=$("pps-"+k);if(pn.hidden===on){pn.hidden=!on;if(on&&anim&&window.KT&&KT.tabIn)KT.tabIn(pn)}})}
  var pend=o.feedback.filter(function(f){return f.kind!=="approve"&&f.status!=="done"}).length,waits=o.asks.filter(function(a){return !S.assets.some(function(f){return f.askId===a.id})}).length;
  function ct(k,n,hot){var c=$("ppc-"+k);c.textContent=n?String(n):"";c.className="ct"+(hot?" hot":"")}
- ct("upd",o.updates.length);pgct("fb",pend||o.feedback.length,pend);ct("ask",o.asks.length?(waits||o.asks.length):0,waits);ct("msg",o.note?1:0);ct("dsg",o.designs.length);ct("map",o.sitemap.length);
+ ct("upd",o.updates.length);pgct("ch",(window.__rqNew||0)+(pend||0),(window.__rqNew||0)+(pend||0));ct("ask",o.asks.length?(waits||o.asks.length):0,waits);ct("msg",o.note?1:0);ct("dsg",o.designs.length);ct("map",o.sitemap.length);
  pgct("ms",waits,waits);
  if(PPT.pid!==p.id){PPT.pid=p.id;PPT.cur={prev:"link",msgs:"msg"}}ppSet(PPT.cur.prev);ppSet(PPT.cur.msgs);
  if(!PPT.on){PPT.on=1;["pp-prev","pp-msgs"].forEach(function(id){var tl=$(id);
