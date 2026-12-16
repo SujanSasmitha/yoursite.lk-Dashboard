@@ -940,7 +940,6 @@ body.pvlock .cfab{display:none}
 .chs{list-style:none;display:flex;gap:6px;margin:16px 0 0;padding:0}
 .chs li{flex:1;display:flex;flex-direction:column;gap:6px;font-size:11.5px;color:var(--muted);min-width:0}
 .chs li i{display:block;height:5px;border-radius:99px;background:var(--line)}.chs li.done i,.chs li.now i{background:var(--accent,#2563EB)}.chs li.now{color:var(--fg);font-weight:600}
-.chq{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--soft)}.chq b{font-size:16px}
 .cha{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 details.thd{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
 details.thd>summary{cursor:pointer;list-style:none}details.thd>summary::-webkit-details-marker{display:none}
@@ -2468,7 +2467,6 @@ function insightBlock(){
  ckRows().filter(function(r){return !r.got}).slice(0,4).forEach(function(r){acts.push({m:t("Send {x}",{x:r.a.label||""}),s:t("Content checklist"),f:function(){setView("checklist")}})});
  var miss=ckRows().filter(function(r){return !r.got}).length;if(miss>4)acts.push({m:t("{n} more items to send",{n:miss-4}),s:t("Content checklist"),f:function(){setView("checklist")}});
  P.forEach(function(p){
-  (p.changes||[]).filter(function(c){return c.status==="Reviewing"&&c.cost!=null&&c.cost!==""}).forEach(function(c){acts.push({m:t("Decide on the estimate: {x}",{x:c.title}),s:t("Change request"),f:function(){setView("messages")}})});
   var fb=(p.feedback||[]).slice().sort(function(a,b){return String(a.at).localeCompare(String(b.at))}),last=fb[fb.length-1];
   if(p.stage==="Review"&&p.preview&&!(last&&last.kind==="approve"))acts.push({m:t("Review your website and approve it"),s:p.name||"",f:function(){setView("preview")}});
  });
@@ -2548,7 +2546,7 @@ function crDialog(p0){
  function pages(){dl.textContent="";var pr=projOf(ps.value)||{};(pr.sitemap||[]).forEach(function(s){if(s.title)dl.appendChild(el("option",{value:s.title}))})}pages();ps.onchange=pages;
  var pr=el("select",{id:pid+"-r"});[["normal","Normal"],["low","Low"],["high","High"],["urgent","Urgent"]].forEach(function(o){pr.appendChild(el("option",{value:o[0],text:t(o[1])}))});
  var ap=attachPicker(),go=el("button",{type:"button",class:"primary",text:t("Send request")}),cn=el("button",{type:"button",text:t("Cancel")});
- var d=dlgShell(t("New request"),t("Changes that are not part of your original agreement. We review each one and confirm any extra cost with you before starting."),[
+ var d=dlgShell(t("New request"),t("Tell us what you would like added or changed. We will review it and keep you posted here."),[
   multi?fld(t("Project"),ps,pid+"-p"):null,fld(t("Request title"),ti,pid+"-t"),fld(t("Description"),ds,pid+"-d"),fld(t("Affected page or section"),pg,pid+"-g"),dl,
   el("div",{class:"crg"},[fld(t("Priority"),pr,pid+"-r")]),el("div",{},[el("label",{text:t("Screenshot or attachment (optional)")}),ap.node]),er,el("div",{class:"cfa rqa"},[cn,go])]);
  d.querySelector(".ckb").classList.add("crf");
@@ -2564,7 +2562,6 @@ function crDialog(p0){
  };
  setTimeout(function(){ti.focus()},30);
 }
-function fcost(n){return "LKR "+Math.round(n).toLocaleString("en-US")}
 function threadBox(kind,p,it,after){
  var box=el("div",{class:"thr tkc"}),cs=(it.comments||[]).slice();
  var list=el("div",{class:"thl"});
@@ -2587,17 +2584,7 @@ function chCard(p,c,multi){
  var ac=attChips(c.files,p);if(ac)card.appendChild(ac);
  /* tracker */
  if(st!=="Declined"){var ix=CH_ST.indexOf(st);var tr=el("ol",{class:"chs","aria-label":t("Status")});CH_ST.forEach(function(s,i){tr.appendChild(el("li",{class:i<ix?"done":i===ix?"now":""},[el("i"),el("span",{text:t(s)})]))});card.appendChild(tr)}
- /* cost */
- var cost=c.cost;
- if(cost!=null&&cost!==""){card.appendChild(el("div",{class:"chq"},[el("span",{class:"meta",text:t("Estimated additional cost")}),el("b",{text:Number(cost)>0?fcost(cost):t("No additional cost")}),el("span",{class:"meta",text:t("Not part of your original agreement")})]))}
- else if(st==="Reviewing")card.appendChild(el("p",{class:"meta",style:"margin:10px 0 0",text:t("We are preparing your estimate.")}));
  if(c.reply)card.appendChild(el("div",{class:"note",text:c.reply,style:"margin-top:10px;white-space:pre-line"}));
- if(st==="Reviewing"&&cost!=null&&cost!==""){
-  var a=el("button",{type:"button",class:"primary",text:Number(cost)>0?t("Approve estimate"):t("Approve")}),dcl=el("button",{type:"button",text:t("Decline")}),er=el("div",{class:"fb-err",role:"alert"});
-  function dec(v){[a,dcl].forEach(function(x){x.disabled=true});rpc("portal_change_decide",{p_token:token,p_project:p.id,p_id:c.id,p_decision:v}).then(function(arr){p.changes=arr||[];KT.toast(v==="approve"?t("Approved"):t("Declined"),{type:"ok"});render()}).catch(function(e){[a,dcl].forEach(function(x){x.disabled=false});er.textContent=(e&&e.message)||t("Could not send that. Please try again.")})}
-  a.onclick=function(){dec("approve")};dcl.onclick=function(){dec("decline")};
-  card.appendChild(el("div",{class:"cha"},[a,dcl]));card.appendChild(er);
- }
  var n=(c.comments||[]).length,dt=el("details",{class:"thd"});if(EXP[c.id])dt.open=true;
  dt.appendChild(el("summary",{text:t("Comments")+(n?" ("+n+")":"")}));dt.addEventListener("toggle",function(){if(dt.open)EXP[c.id]=1;else delete EXP[c.id]});
  var lazy=false;function fill(){if(lazy)return;lazy=true;dt.appendChild(threadBox("change",p,c))}if(dt.open)fill();dt.addEventListener("toggle",function(){if(dt.open)fill()});
@@ -2605,7 +2592,6 @@ function chCard(p,c,multi){
  return card;
 }
 
-function chWaitCount(){var n=0;(data.projects||[]).forEach(function(p){(p.changes||[]).forEach(function(c){if(c.status==="Reviewing"&&c.cost!=null&&c.cost!=="")n++})});return n}
 function stageBlock(p){
  var i=STAGES.indexOf(p.stage);if(i<0)i=0;
  var box=el("div",{class:"panel pj"});
@@ -3006,7 +2992,7 @@ function openChanges(){
  FBX[p.id]=box;box.redraw=draw;box.open=openChanges;draw();box.act=act;box.setScope=function(sc){if(SCOPES[sc]&&sc!==scope){scope=sc;draw()}};return box;
 }
 function ftime(x){try{return new Date(x).toLocaleTimeString(LOC[lang]||[],{hour:"numeric",minute:"2-digit"})}catch(e){return ""}}
-function fbStatus(x){return x.status==="done"?"Completed":x.status&&x.status!=="new"?"In progress":"Submitted"}
+function fbStatus(x){return x.status==="done"?"Completed":x.status&&x.status!=="new"?x.status:"Submitted"}
 function msgCard(e,multi){
  var DL={mobile:t("Mobile"),tablet:t("Tablet"),desktop:t("Desktop")},card=el("div",{class:"chc"}),top=el("div",{class:"cht"}),tg=el("div",{class:"cht2"}),ttl,body="",st="",sc;
  if(e.me){
@@ -3030,7 +3016,7 @@ function msgCard(e,multi){
 }
 function messagesBlock(){
  var box=el("div",{class:"panel wide"}),multi=data.projects.length>1,used={},ev=[];
- var hd=el("div",{class:"chh"},[el("div",{style:"min-width:0"},[el("h2",{text:t("Requests"),style:"margin:0"}),el("p",{class:"muted",style:"margin:6px 0 0",text:t("Everything you have asked us, and everything we have told you, in one place. Extra work is kept separate from your original agreement, and we confirm any extra cost with you first.")})])]);
+ var hd=el("div",{class:"chh"},[el("div",{style:"min-width:0"},[el("h2",{text:t("Requests"),style:"margin:0"}),el("p",{class:"muted",style:"margin:6px 0 0",text:t("Everything you have asked us, and everything we have told you, in one place.")})])]);
  var nb=el("button",{type:"button",class:"primary",text:t("New request")});nb.onclick=function(){crDialog()};hd.appendChild(nb);box.appendChild(hd);
  data.projects.forEach(function(p){
   (p.feedback||[]).forEach(function(x){
@@ -3351,7 +3337,6 @@ function buildNav(){
   if(vi===0)nav.appendChild(el("div",{class:"navgrp",text:t("Your website")}));if(v[0]==="files")nav.appendChild(el("div",{class:"navgrp",text:t("Share")}));
   var b=el("button",{type:"button"});b.innerHTML=v[2];b.appendChild(document.createTextNode(t(v[1])));
   if(v[0]==="checklist"&&open)b.appendChild(el("span",{class:"cnt",text:String(open),"aria-label":t("{n} items still needed",{n:open})}));
-  if(v[0]==="messages"&&chWaitCount())b.appendChild(el("span",{class:"cnt",text:String(chWaitCount())}));
   b.setAttribute("data-v",v[0]);
   if(v[0]===view)b.setAttribute("aria-current","page");
   b.onclick=function(){setView(v[0]);window.scrollTo(0,0)};
