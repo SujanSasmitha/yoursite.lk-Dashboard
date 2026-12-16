@@ -1141,6 +1141,7 @@ button.more{width:100%;margin-top:8px}
 .mediadlg video{display:block;width:100%;max-height:60vh;background:#000;border-radius:12px}
 .mediadlg audio{display:block;width:100%}
 .mediadlg .mf{display:flex;gap:8px;justify-content:flex-end;padding:0 20px 18px}
+.imgt{display:flex;flex-direction:column;gap:4px;width:120px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;overflow:hidden;text-align:left;font:inherit;color:inherit}.imgt img{display:block;width:100%;height:84px;object-fit:cover;background:var(--soft)}.imgt span{padding:0 8px 6px;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.imgt.bad img{visibility:hidden}
 .fbatt{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.fbaud{display:flex;align-items:center;gap:8px;width:100%}.fbaud audio{flex:1;min-width:0;height:38px}.fbaud button svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;margin-right:6px;vertical-align:-3px}
 .asset .th.med{display:flex;align-items:center;justify-content:center;color:var(--accent)}
 .asset .th.med svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -4880,7 +4881,11 @@ var CH_STATUS=["Submitted","Reviewing","Approved","In progress","Completed","Dec
 function nid(x){return x+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function dshort(x){try{return new Date(x).toLocaleDateString([],{day:"numeric",month:"short",year:"numeric"})}catch(e){return ""}}
 function dtime(x){try{return new Date(x).toLocaleString([],{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}catch(e){return ""}}
-function fileBtns(fl){if(!fl||!fl.length)return null;var w=el("div",{class:"fbatt"});fl.forEach(function(f){w.appendChild(btn("View: "+(f.name||"file"),"small",function(){openAsset({path:f.path,name:f.name,type:f.type||""})}))});return w}
+function imgThumb(a){
+ var b=el("button",{type:"button",class:"imgt",title:a.name||"image","aria-label":"Open "+(a.name||"image")}),im=el("img",{alt:a.name||"",loading:"lazy"});b.appendChild(im);b.appendChild(el("span",{text:a.name||"image"}));
+ assetUrl(a.path).then(function(u){im.src=u}).catch(function(){b.classList.add("bad")});
+ b.onclick=function(){openAsset(a)};return b}
+function fileBtns(fl){if(!fl||!fl.length)return null;var w=el("div",{class:"fbatt"});fl.forEach(function(f){var a={path:f.path,name:f.name,type:f.type||""};if(isImg(a)&&!/svg/.test(a.type))w.appendChild(imgThumb(a));else w.appendChild(btn("View: "+(f.name||"file"),"small",function(){openAsset(a)}))});return w}
 function selOf(id,opts,val,lab,on){var s=el("select",{id:id,"aria-label":lab});opts.forEach(function(o){var v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;s.appendChild(el("option",{value:v,text:l}))});s.value=val;s.onchange=function(){on(s.value)};return s}
 function threadDash(p,kind,it,canE){
  var key="changes",w=el("div",{style:"margin-top:10px"}),cs=it.comments||[];
@@ -4949,7 +4954,7 @@ function renderProjPortal(p){
   if(f.kind==="changes"){var xa=Date.parse(f.at),atts=S.assets.filter(function(a){if(a.kind!=="Change request"||a.projectId!==p.id)return false;var d=xa-Date.parse(a.at);return d>=-120000&&d<=20*60000});
    if(atts.length){var ch=el("div",{class:"fbatt"});atts.forEach(function(a){
     if(isAud(a)){var bx=el("div",{class:"fbaud"}),pb=btn("Play voice note","small",function(){pb.disabled=true;pb.textContent="Loading\u2026";assetUrl(a.path).then(function(u){var au=el("audio",{controls:"",src:u,preload:"auto"});au.onerror=function(){bx.textContent="";bx.appendChild(el("span",{class:"hint",text:"Could not play this file. "}));bx.appendChild(btn("Download","small",function(){downloadAsset(a)}))};bx.textContent="";bx.appendChild(au);au.play().catch(function(){})}).catch(function(){pb.disabled=false;pb.textContent="Play voice note";toast("Could not load that voice note.")})});pb.insertAdjacentHTML("afterbegin",MIC);bx.appendChild(pb);ch.appendChild(bx)}
-    else ch.appendChild(btn((isVid(a)?"Play video: ":"View: ")+a.name,"small",function(){openAsset(a)}))});
+    else if(isImg(a)&&!/svg/.test(a.type||""))ch.appendChild(imgThumb(a));else ch.appendChild(btn((isVid(a)?"Play video: ":"View: ")+a.name,"small",function(){openAsset(a)}))});
     it.appendChild(ch)}}
   if(canE&&!ok){var tg=btn(pend?"Mark done":"Reopen","small"+(pend?" primary":""));tg.onclick=function(){savePortal(p,function(x){x.feedback=x.feedback.map(function(y){return y.id===f.id?Object.assign({},y,{status:pend?"done":"new"}):y})},(pend?"marked client feedback done on":"reopened client feedback on")).then(function(){toast(pend?"Marked done. The client sees it as done.":"Reopened.")})};it.appendChild(el("div",{class:"acts"},[tg]))}
   fl.appendChild(it);
