@@ -939,6 +939,9 @@ body.pvlock .cfab{display:none}
 @keyframes ctxin{from{opacity:0;transform:scale(.97)}}
 .pfd{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 0}
 .kt-ib.me-b{padding:0;overflow:hidden}
+.rqx.upi{display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:14px;font-weight:600}.rqx.upi.ok{color:var(--ok,#52c41a);border-color:transparent}.rqx.upi.bad{color:var(--bad,#ff4d4f);border-color:transparent}
+.rqf.up{margin-top:8px;padding:8px;border-radius:12px}.rqf.up .meta.bad{color:var(--bad,#ff4d4f)}
+.atp .rqfl{margin-top:8px;display:grid;gap:8px}.atp.drag .rqadd{border-color:var(--accent,#1677ff);background:rgba(22,119,255,.05)}.atp>.meta{margin-top:6px}
 .av{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;overflow:hidden;color:#fff;font-weight:600;line-height:1;user-select:none;vertical-align:middle}
 .av img{width:100%;height:100%;object-fit:cover;display:block}
 .mrow{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.mrow .mn{font-weight:600;color:var(--fg)}
@@ -2540,22 +2543,30 @@ function chip(txt,cls){return el("span",{class:"chip "+(cls||""),text:txt})}
 function projOf(id){return (data.projects||[]).filter(function(p){return p.id===id})[0]}
 function attMatch(p,f){var r=null;(data.files||[]).forEach(function(x){if(!r&&x.name===f.name&&/^Change request/.test(x.kind||"")&&(!p||x.projectId===p.id))r=x});return r}
 function attChips(fl,p){if(!fl||!fl.length)return null;var w=el("div",{class:"atl"});fl.forEach(function(f){var m=attMatch(p,f);if(m){var b=el("button",{type:"button",class:"msgf",title:f.name,"aria-label":t("Preview")+" "+f.name},[fthumb(m),el("span",{text:shortName(f.name||"file",26)})]);b.onclick=function(){fileDlg(m)};w.appendChild(b);return}w.appendChild(el("span",{class:"atc",title:f.name},[el("span",{text:shortName(f.name||"file",26)})]))});return w}
+var UP_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg>',FI_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/></svg>',VI_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>';
+function cardOf(f,rm,sub){var th=el("div",{class:"rqth"}),ty=f.type||"";
+ if(/^image\//.test(ty)&&f instanceof Blob){f._u=f._u||URL.createObjectURL(f);th.appendChild(el("img",{alt:"",src:f._u}))}else th.innerHTML=/^video\//.test(ty)?VI_ICO:FI_ICO;
+ return el("div",{class:"rqf"},[th,el("div",{class:"rqn"},[el("div",{text:shortName(f.name),title:f.name}),el("div",{class:"meta",text:sub||fsize(f.size)})]),rm])}
 function attachPicker(){
- var files=[],box=el("div",{class:"atp"}),list=el("div",{class:"atl"}),er=el("div",{class:"fb-err",role:"alert"}),inp=el("input",{type:"file",multiple:"",accept:"image/*,video/*,application/pdf,.doc,.docx,.xls,.xlsx,.zip,.txt","aria-hidden":"true",tabindex:"-1"}),add=el("button",{type:"button",class:"rqadd"});
- inp.style.display="none";add.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg>';add.appendChild(el("span",{text:t("Add a screenshot or file")}));
- function paint(){list.textContent="";files.forEach(function(f,i){var x=el("button",{type:"button",class:"atx","aria-label":t("Remove")+" "+f.name,text:"×"});x.onclick=function(){files.splice(i,1);paint()};list.appendChild(el("span",{class:"atc",title:f.name},[el("span",{text:shortName(f.name,26)}),x]))})}
- add.onclick=function(){inp.value="";inp.click()};
- inp.onchange=function(){er.textContent="";[].forEach.call(inp.files,function(f){if(files.length>=4){er.textContent=t("You can add up to 4 files.");return}if(f.size>26214400){er.textContent=t("That file is over 25 MB.");return}if(!f.size)return;files.push(f)});paint()};
- box.appendChild(add);box.appendChild(inp);box.appendChild(list);box.appendChild(er);
- return{node:box,files:function(){return files},lock:function(on){add.disabled=on}};
+ var files=[],locked=false,box=el("div",{class:"atp"}),list=el("div",{class:"rqfl"}),er=el("div",{class:"fb-err",role:"alert"}),inp=el("input",{type:"file",multiple:"",accept:"image/*,video/*,audio/*,application/pdf,.doc,.docx,.xls,.xlsx,.zip,.txt","aria-hidden":"true",tabindex:"-1"}),add=el("button",{type:"button",class:"rqadd"});
+ inp.style.display="none";add.innerHTML=UP_ICO;add.appendChild(el("span",{text:t("Add a screenshot or file")}));
+ var hint=el("div",{class:"meta",text:t("Up to 6 files, 25 MB each.")});
+ function paint(){list.textContent="";files.forEach(function(f){var rm=el("button",{type:"button",class:"rqx","aria-label":t("Remove")+" "+f.name,text:"×"});f._rm=rm;rm.onclick=function(){if(locked)return;var k=files.indexOf(f);if(k>=0)files.splice(k,1);if(f._u){try{URL.revokeObjectURL(f._u)}catch(e){}f._u=null}paint()};list.appendChild(cardOf(f,rm))});add.disabled=locked||files.length>=6}
+ function addFiles(l){er.textContent="";[].forEach.call(l||[],function(f){if(files.length>=6){er.textContent=t("You can add up to 6 files.");return}if(f.size>26214400){er.textContent=t("That file is over 25 MB.");return}if(!f.size)return;files.push(f)});paint()}
+ add.onclick=function(){inp.value="";inp.click()};inp.onchange=function(){addFiles(inp.files)};
+ box.addEventListener("dragover",function(e){e.preventDefault();box.classList.add("drag")});box.addEventListener("dragleave",function(){box.classList.remove("drag")});box.addEventListener("drop",function(e){e.preventDefault();box.classList.remove("drag");if(!locked&&e.dataTransfer)addFiles(e.dataTransfer.files)});
+ box.appendChild(add);box.appendChild(inp);box.appendChild(hint);box.appendChild(list);box.appendChild(er);
+ return{node:box,files:function(){return files},lock:function(on){locked=on;add.disabled=on||files.length>=6},
+  track:function(go,er2){return{prog:function(i,n,q,f){var u=f._ur||(f._ur=upRing(f,er2));u.set(q);go.textContent=t("Uploading")+" "+(i+1)+"/"+n},done:function(f){if(f._ur)f._ur.done()},fail:function(f,e){if(!f._ur)f._ur=upRing(f,er2);f._ur.fail((e&&e.message)||t("Failed"))}}}};
 }
-function uploadAttach(files,kind,p,onp){
+function uploadAttach(files,kind,p,tr){
  var out=[],ch=Promise.resolve(),i=0;
  files.forEach(function(f){ch=ch.then(function(){
-  uploading++;
+  if(f._out){out.push(f._out);i++;if(tr&&tr.done)tr.done(f);return}
+  uploading++;if(tr&&tr.prog)tr.prog(i,files.length,0,f);
   var path=data.prefix+Date.now().toString(36)+Math.random().toString(36).slice(2,5)+"-"+safeName(f.name);
-  return Promise.all([makeThumb(f),makePreview(f)]).then(function(tp){return putFile(path,f,function(q){onp(i,files.length,q)}).then(function(){return rpc("portal_register",{p_token:token,p_path:path,p_name:f.name,p_size:f.size,p_type:f.type||"",p_kind:kind,p_note:"Sent with a "+kind.toLowerCase(),p_project:p.id,p_ask:"",p_thumb:tp[0],p_preview:tp[1]})})})
-   .then(function(){out.push({name:f.name,path:path,type:f.type||"",size:f.size});i++;uploading--},function(e){uploading--;throw e});
+  return Promise.all([makeThumb(f),makePreview(f)]).then(function(tp){return putFile(path,f,function(q){if(tr&&tr.prog)tr.prog(i,files.length,q,f)}).then(function(){return rpc("portal_register",{p_token:token,p_path:path,p_name:f.name,p_size:f.size,p_type:f.type||"",p_kind:kind,p_note:"Sent with a "+kind.toLowerCase(),p_project:p.id,p_ask:"",p_thumb:tp[0],p_preview:tp[1]})})})
+   .then(function(){f._out={name:f.name,path:path,type:f.type||"",size:f.size};out.push(f._out);i++;uploading--;if(tr&&tr.done)tr.done(f)},function(e){uploading--;if(tr&&tr.fail)tr.fail(f,e);throw e});
  })});
  return ch.then(function(){return out});
 }
@@ -2586,7 +2597,7 @@ function crDialog(p0){
   var tt=ti.value.trim();if(tt.length<3){er.textContent=t("Please add a short title.");ti.focus();return}
   er.textContent="";d._busy=true;[go,cn,ti,ds,pg,pr,ps].forEach(function(x){x.disabled=true});ap.lock(true);go.textContent=t("Sending")+"...";
   var p=projOf(ps.value)||data.projects[0];
-  uploadAttach(ap.files(),"Change request file",p,function(i,n,q){go.textContent=t("Uploading")+" "+(i+1)+"/"+n+" · "+Math.round(q*100)+"%"}).then(function(fl){
+  uploadAttach(ap.files(),"Change request file",p,ap.track(go,er)).then(function(fl){
    go.textContent=t("Sending")+"...";
    return rpc("portal_change_add",{p_token:token,p_project:p.id,p_title:tt,p_desc:ds.value.trim(),p_page:pg.value.trim(),p_prio:pr.value,p_files:fl})
   }).then(function(list){p.changes=list||[];d._busy=false;d.close2();KT.toast(t("Request sent"),{type:"ok",text:t("We will review it and get back to you.")});render();setView("messages")}).catch(function(e){d._busy=false;[go,cn,ti,ds,pg,pr,ps].forEach(function(x){x.disabled=false});ap.lock(false);go.textContent=t("Send request");er.textContent=(e&&e.message)||t("Could not send that. Please try again.")});
@@ -2602,7 +2613,7 @@ function threadBox(kind,p,it,after){
  go.onclick=function(){
   var tx=ta.value.trim();if(!tx&&!ap.files().length){er.textContent=t("Please write a comment or add a file.");return}
   er.textContent="";[go,ta].forEach(function(x){x.disabled=true});ap.lock(true);
-  uploadAttach(ap.files(),"Change request file",p,function(i,n,q){go.textContent=t("Uploading")+" "+(i+1)+"/"+n+" · "+Math.round(q*100)+"%"}).then(function(fl){go.textContent=t("Sending")+"...";return rpc("portal_comment",{p_token:token,p_project:p.id,p_kind:kind,p_id:it.id,p_text:tx,p_files:fl})}).then(function(arr){p[kind==="task"?"tasks":"changes"]=arr||[];EXP[it.id]=1;render()}).catch(function(e){[go,ta].forEach(function(x){x.disabled=false});ap.lock(false);go.textContent=t("Send comment");er.textContent=(e&&e.message)||t("Could not send that. Please try again.")});
+  uploadAttach(ap.files(),"Change request file",p,ap.track(go,er)).then(function(fl){go.textContent=t("Sending")+"...";return rpc("portal_comment",{p_token:token,p_project:p.id,p_kind:kind,p_id:it.id,p_text:tx,p_files:fl})}).then(function(arr){p[kind==="task"?"tasks":"changes"]=arr||[];EXP[it.id]=1;render()}).catch(function(e){[go,ta].forEach(function(x){x.disabled=false});ap.lock(false);go.textContent=t("Send comment");er.textContent=(e&&e.message)||t("Could not send that. Please try again.")});
  };
  box.appendChild(list);box.appendChild(ta);box.appendChild(ap.node);box.appendChild(er);box.appendChild(el("div",{class:"thb"},[go]));
  return box;
@@ -3328,7 +3339,7 @@ function render(){
  $("biz").textContent=c.business||"";
  function sec(id){var d=el("section",{class:"sec","data-view":id});if(id!==view)d.hidden=true;root.appendChild(d);return d}
  var ov=sec("overview");
- var hcs=HI_FR.map(function(f,i){return el("canvas",{class:"hart h"+(i+1),"aria-hidden":"true",width:String(f.w),height:String(f.h)})}),hero=el("div",{class:"hero"},[el("div",{class:"hpair"},hcs),el("h1",{id:"hi",text:firstName(c)?t("Hi {name}",{name:firstName(c)}):t("Hello")}),el("p",{text:c.message||t("Follow the progress of your website and send us everything we need to build it.")})]);ov.appendChild(hero);heroAnim(hcs,hero);
+ var gn=(meM()&&meM().name)?firstName({name:meM().name}):firstName(c);var hcs=HI_FR.map(function(f,i){return el("canvas",{class:"hart h"+(i+1),"aria-hidden":"true",width:String(f.w),height:String(f.h)})}),hero=el("div",{class:"hero"},[el("div",{class:"hpair"},hcs),el("h1",{id:"hi",text:gn?t("Hi {name}",{name:gn}):t("Hello")}),el("p",{text:c.message||t("Follow the progress of your website and send us everything we need to build it.")})]);ov.appendChild(hero);heroAnim(hcs,hero);
  if(!data.projects.length){ov.appendChild(el("div",{class:"panel"},[el("h2",{text:t("Your project")}),el("p",{class:"muted",style:"margin:0",text:t("Your website project will appear here as soon as we start. You can already send us your logo and content from the Send files page.")})]))}
  data.projects.forEach(function(p){ov.appendChild(stageBlock(p))});
  if(data.projects.length)ov.appendChild(insightBlock());
@@ -3399,9 +3410,19 @@ function loginScreen(d){redraw=function(){loginScreen(d)};clear();var s=authGet(
  if(em){var so=el("button",{type:"button",class:"ghost sm",text:t("Sign out")});so.onclick=function(){signOut();loginScreen(d)};kids.push(el("div",{class:"note",style:"margin-bottom:12px",text:t("{e} is not on this team. Sign out and use the email you were invited with.",{e:em})}));kids.push(so)}
  kids.push(signForm({done:function(){load()}}));root.appendChild(el("div",{class:"center sgc"},kids))}
 function copyText(s,ok){try{navigator.clipboard.writeText(s).then(function(){KT.toast(ok,{type:"ok"})},function(){KT.toast(s,{type:"info"})})}catch(e){KT.toast(s,{type:"info"})}}
+function inviteDlg(){var T=data.team||[],mem=T.filter(function(x){return x.role!=="owner"&&x.status!=="removed"});
+ var ne=el("input",{type:"text",maxlength:"40",id:"tm-an",placeholder:t("Name (optional)")}),ee=el("input",{type:"text",inputmode:"email",id:"tm-ae",placeholder:"name@company.com",autocomplete:"off"}),er=el("div",{class:"fb-err",role:"alert"}),go=el("button",{type:"button",class:"primary",text:t("Send invite")}),cn=el("button",{type:"button",text:t("Cancel")}),cl=el("button",{type:"button",class:"ghost sm",text:t("Copy portal link")});
+ var d=dlgShell(t("Invite a team member"),t("{n} of 5 added",{n:mem.length}),[fld(t("Name"),ne,"tm-an"),fld(t("Email"),ee,"tm-ae"),el("p",{class:"meta",style:"margin:0",text:t("We email them a sign-in link. They can also open your portal link and choose Sign in.")}),el("div",{},[cl]),er,el("div",{class:"cfa rqa"},[cn,go])]);
+ cn.onclick=function(){d.close2()};cl.onclick=function(){copyText(portalUrl(),t("Link copied"))};
+ function run(){var v=ee.value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v)){er.textContent=t("Please enter a valid email address.");ee.focus();return}
+  er.textContent="";d._busy=true;[go,cn,ne,ee].forEach(function(x){x.disabled=true});go.textContent=t("Sending")+"...";
+  rpc("portal_team_add",{p_token:token,p_email:v,p_name:ne.value.trim()}).then(function(tm){data.team=tm;d._busy=false;d.close2();render();return sendCode(v).then(function(){KT.toast(t("Invite sent to {e}",{e:v}),{type:"ok"})},function(){KT.toast(t("Added. Send them the portal link so they can sign in."),{type:"info"})})}).catch(function(e){d._busy=false;[go,cn,ne,ee].forEach(function(x){x.disabled=false});go.textContent=t("Send invite");er.textContent=(e&&e.message)||t("Something went wrong. Please try again.")})}
+ go.onclick=run;ee.onkeydown=function(e){if(e.key==="Enter")run()};setTimeout(function(){ne.focus()},30)}
 function teamBlock(){
  var box=el("div",{class:"panel wide"}),T=data.team||[],m=meM(),own=isOwnerMe(),mem=T.filter(function(x){return x.role!=="owner"&&x.status!=="removed"}),s=authGet();
- box.appendChild(el("div",{class:"chh"},[el("div",{style:"min-width:0"},[el("h2",{text:t("Team"),style:"margin:0"}),el("p",{class:"muted",style:"margin:6px 0 0",text:t("Invite up to 5 colleagues. Each one signs in with their own email, and their name and picture show on the requests and comments they send.")})])]));
+ var hd=el("div",{class:"chh"},[el("div",{style:"min-width:0;flex:1 1 280px"},[el("h2",{text:t("Team"),style:"margin:0"}),el("p",{class:"muted",style:"margin:6px 0 0",text:t("Invite up to 5 colleagues. Each one signs in with their own email, and their name and picture show on the requests and comments they send.")})])]);
+ if(own){var ib=el("button",{type:"button",class:"primary",text:t("Invite")});if(mem.length>=5){ib.disabled=true;ib.title=t("Your team is full. Remove someone to invite a new person.")}ib.onclick=inviteDlg;hd.appendChild(ib)}
+ box.appendChild(hd);
  /* profile */
  var pic=m?m.pic||"":"",avb=el("button",{type:"button",class:"tmav","aria-label":t("Change picture")}),file=el("input",{type:"file",accept:"image/*",hidden:"",id:"tm-file"}),nm=el("input",{type:"text",maxlength:"40",value:m?m.name:"",id:"tm-name"}),er=el("div",{class:"fb-err",role:"alert"}),sv=el("button",{type:"button",class:"primary",text:t("Save profile")}),rp=el("button",{type:"button",class:"ghost sm",text:t("Remove picture")});
  function drawAv(){avb.textContent="";avb.appendChild(avatar({id:m&&m.id,name:nm.value||(m&&m.name)||"",pic:pic},64));avb.appendChild(el("span",{class:"tmcam","aria-hidden":"true",text:"+"}));rp.hidden=!pic}
@@ -3428,19 +3449,7 @@ function teamBlock(){
    row.appendChild(rb)}
   lst.appendChild(row)});
  lc.appendChild(lst);
- if(own){
-  var full=mem.length>=5,ne=el("input",{type:"text",maxlength:"40",id:"tm-an",placeholder:t("Name (optional)")}),ee=el("input",{type:"text",inputmode:"email",id:"tm-ae",placeholder:"name@company.com",autocomplete:"off"}),ae=el("div",{class:"fb-err",role:"alert"}),ab=el("button",{type:"button",class:"primary",text:t("Invite")});
-  if(full){lc.appendChild(el("p",{class:"meta",style:"margin:12px 0 0",text:t("Your team is full. Remove someone to invite a new person.")}))}
-  else{
-   ab.onclick=function(){var v=ee.value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v)){ae.textContent=t("Please enter a valid email address.");return}
-    ae.textContent="";ab.disabled=true;ab.textContent=t("Sending")+"...";
-    rpc("portal_team_add",{p_token:token,p_email:v,p_name:ne.value.trim()}).then(function(tm){data.team=tm;return sendCode(v).then(function(){KT.toast(t("Invite sent to {e}",{e:v}),{type:"ok"})},function(){KT.toast(t("Added. Send them the portal link so they can sign in."),{type:"info"})})}).then(render).catch(function(e){ab.disabled=false;ab.textContent=t("Invite");ae.textContent=(e&&e.message)||t("Something went wrong. Please try again.")})};
-   ee.onkeydown=function(e){if(e.key==="Enter")ab.click()};
-   lc.appendChild(el("div",{class:"tma"},[fld(t("Name"),ne,"tm-an"),fld(t("Email"),ee,"tm-ae"),el("div",{class:"tmab"},[ab])]));lc.appendChild(ae);
-   lc.appendChild(el("p",{class:"meta",style:"margin:10px 0 0",text:t("We email them a sign-in link. They can also open your portal link and choose Sign in.")}))}
-  var cl=el("button",{type:"button",class:"ghost sm",text:t("Copy portal link")});cl.onclick=function(){copyText(portalUrl(),t("Link copied"))};
-  lc.appendChild(el("div",{class:"tmbt",style:"margin-top:10px"},[cl]));
- }
+ if(own&&mem.length>=5)lc.appendChild(el("p",{class:"meta",style:"margin:12px 0 0",text:t("Your team is full. Remove someone to invite a new person.")}));
  box.appendChild(lc);
  /* security */
  if(own){
@@ -3487,8 +3496,11 @@ function upRing(f,er){
  var b=f._rm,R=null;
  if(b){b.classList.remove("ok","bad");if(!b.querySelector(".ring"))b.insertAdjacentHTML("beforeend",'<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="rt" cx="18" cy="18" r="16"/><circle class="rp" cx="18" cy="18" r="16" pathLength="100"/></svg>');R=b.querySelector(".rp");b.setAttribute("aria-busy","true")}
  return{set:function(p){if(R)R.style.strokeDashoffset=String(100-Math.round(Math.max(0,Math.min(1,p))*100))},fail:function(m){if(b){b.classList.add("bad");b.removeAttribute("aria-busy")}if(er)er.textContent=shortName(f.name,30)+": "+m},done:function(){if(R)R.style.strokeDashoffset="0";if(b){b.classList.add("ok");b.removeAttribute("aria-busy")}}}}
-function upRow(name){var bar=el("i"),pct=el("span",{text:t("Waiting")}),row=el("div",{class:"up"},[el("div",{class:"hd"},[el("span",{text:shortName(name,34),title:name}),pct]),el("div",{class:"pbar"},[bar])]);
- return{row:row,set:function(p){bar.style.width=Math.round(p*100)+"%";pct.textContent=Math.round(p*100)+"%"},fail:function(m){row.classList.add("bad");bar.style.width="100%";pct.textContent=m},done:function(){row.classList.add("ok");bar.style.width="100%";pct.textContent=t("Sent");setTimeout(function(){if(row.parentNode)row.parentNode.removeChild(row)},3000)}}}
+function upRow(name,file){var lab=el("span"),ind=el("span",{class:"rqx upi","aria-hidden":"true"},[lab]),f={name:name,_rm:ind},rg=upRing(f,null),sub=el("div",{class:"meta",text:t("Waiting")}),th=el("div",{class:"rqth"});
+ if(file&&/^image\//.test(file.type||"")&&file instanceof Blob){f._u=URL.createObjectURL(file);th.appendChild(el("img",{alt:"",src:f._u}))}else th.innerHTML=/^video\//.test((file&&file.type)||"")?VI_ICO:FI_ICO;
+ var row=el("div",{class:"rqf up"},[th,el("div",{class:"rqn"},[el("div",{text:shortName(name,34),title:name}),sub]),ind]);
+ function rv(){if(f._u){try{URL.revokeObjectURL(f._u)}catch(e){}f._u=null}}
+ return{row:row,set:function(p){rg.set(p);sub.textContent=t("Uploading")},fail:function(m){rg.fail(m);sub.textContent=m;sub.classList.add("bad");lab.textContent="!"},done:function(){rg.done();lab.textContent="✓";sub.textContent=t("Sent");setTimeout(function(){rv();if(row.parentNode)row.parentNode.removeChild(row)},3000)}}}
 function putFile(path,file,onp){return new Promise(function(res,rej){
  var x=new XMLHttpRequest();x.open("POST",CONFIG.url+"/storage/v1/object/client-assets/"+path.split("/").map(encodeURIComponent).join("/"));
  x.setRequestHeader("Authorization","Bearer "+CONFIG.key);x.setRequestHeader("apikey",CONFIG.key);x.setRequestHeader("x-upsert","false");x.setRequestHeader("Content-Type",file.type||"application/octet-stream");
@@ -3515,7 +3527,7 @@ function send(files,o){
  if(!files.length)return;
  var prog=o.prog||$("prog"),chain=Promise.resolve(),n=0,bad=0;
  files.forEach(function(f){
-  var ur=upRow(f.name);prog.appendChild(ur.row);
+  var ur=upRow(f.name,f);prog.appendChild(ur.row);
   chain=chain.then(function(){
    if(f.size>26214400){ur.fail(t("Too large (25 MB limit)"));bad++;return}
    if(!f.size){ur.fail(t("Empty file"));bad++;return}
