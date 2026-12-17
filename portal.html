@@ -792,7 +792,7 @@ html.kt-spot::view-transition-old(root){animation:ktkeep 1.25s linear both}
 .rqvid{flex-direction:column;align-items:stretch;gap:8px}.rqvw{border-radius:8px;overflow:hidden;background:#000}.rqvw video{display:block;width:100%;max-height:220px;background:#000}.rqvm{display:flex;align-items:center;gap:10px}.rqvm .rqn{flex:1;min-width:0;text-align:left}.rqvm{padding:0 2px 2px}.rqvm .rqn>div{text-align:left}
 .rqrec{margin-top:0}.rqrec.on{border-style:solid;border-color:#e5484d;color:#e5484d;background:rgba(229,72,77,.06)}.rqrec.on svg{animation:rqp 1s ease-in-out infinite}@keyframes rqp{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.rqrec.on svg{animation:none}}
 .rqadd svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.rqx .ring{position:absolute;left:-5px;top:-5px;width:40px;height:40px;transform:rotate(-90deg);pointer-events:none}
+.rqx .ring{position:absolute;left:50%;top:50%;margin:-20px 0 0 -20px;width:40px;height:40px;transform:rotate(-90deg);pointer-events:none}
 .rqx .ring circle{fill:none;stroke-width:2.4}.rqx .rt{stroke:var(--line)}
 .rqx .rp{stroke:var(--accent,#1677ff);stroke-dasharray:100;stroke-dashoffset:100;stroke-linecap:round;transition:stroke-dashoffset .2s linear}
 .rqx.ok .rp{stroke:var(--ok,#52c41a)}.rqx.bad .rp{stroke:var(--bad,#ff4d4f);stroke-dashoffset:0}
@@ -2276,16 +2276,16 @@ KT.toast=function(title,o){o=o||{};var mob=window.matchMedia&&matchMedia("(max-w
 KT.reduced=function(){return RM||document.documentElement.getAttribute("data-motion")==="off"};
 KT.vis=function(p,show){clearTimeout(p._t);if(show){p.hidden=false;p.classList.remove("kt-out");return}if(p.hidden)return;if(KT.reduced()){p.hidden=true;return}p.classList.add("kt-out");p._t=setTimeout(function(){p.hidden=true;p.classList.remove("kt-out")},160)};
 KT.seen={};
-KT.tabIn=function(n){if(!n||KT.reduced())return;var key=n.getAttribute("data-view")||n.id||"x";if(KT.seen[key])return;KT.seen[key]=1;
+KT.tabIn=function(n){if(!n||KT.reduced())return;var isD=n.tagName==="DIALOG",key=n.getAttribute("data-view")||n.id||"x";if(KT.seen[key]&&!isD)return;KT.seen[key]=1;
  clearTimeout(n.__rv);[].forEach.call(n.querySelectorAll(".kt-rvc,.kt-rvt"),function(x){x.classList.remove("kt-rvc","kt-rvt")});
- var vh=innerHeight,cards=[].slice.call(n.children).filter(function(c){var r=c.getBoundingClientRect();return r.height>0&&r.top<vh}),mark=[];
+ var vh=innerHeight,cards=[].slice.call(isD&&n.querySelector(":scope > .ckb")?n.querySelectorAll(":scope > .ckh, :scope > .ckb > *"):n.children).filter(function(c){var r=c.getBoundingClientRect();return r.height>0&&r.top<vh}),mark=[];
  cards.forEach(function(c,i){c.style.setProperty("--d",Math.min(i*50,250)+"ms");mark.push(c)});
  var WH={IMG:1,CANVAS:1,SVG:1,svg:1,INPUT:1,SELECT:1,TEXTAREA:1,BUTTON:1,A:1},tx=[];
  [].forEach.call(n.querySelectorAll("*"),function(e){
   if(tx.length>=90)return;var tg=e.tagName;
   if(tg==="PATH"||tg==="CIRCLE"||tg==="RECT"||tg==="LINE"||tg==="G"||tg==="USE"||tg==="SCRIPT"||tg==="STYLE"||tg==="OPTION"||tg==="SOURCE")return;
   for(var i=0;i<tx.length;i++)if(tx[i].contains(e))return;
-  if(e.closest("dialog,.kt-seg,[hidden],svg")&&tg!=="svg")return;
+  if(e.closest((isD?"":"dialog,")+".kt-seg,[hidden],svg")&&tg!=="svg")return;
   var leaf=WH[tg]||(e.children.length===0&&(e.textContent||"").trim());
   if(!leaf){var kids=[].filter.call(e.children,function(k){return k.tagName!=="BR"});if(kids.length||!(e.textContent||"").trim())return}
   var r=e.getBoundingClientRect();if(r.width<2||r.height<2||r.top>=vh||r.bottom<0)return;tx.push(e)});
@@ -3447,6 +3447,7 @@ function teamBlock(){
   sc.appendChild(el("div",{class:"tmbt"},[tg]));box.appendChild(sc)}
  return box}
 /* ===== end team ===== */
+try{new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,function(d){if(d.tagName==="DIALOG"&&!/okdlg/.test(d.className))requestAnimationFrame(function(){KT.tabIn(d)})})})}).observe(document.body,{childList:true})}catch(e){}
 function upRing(f,er){
  var b=f._rm,R=null;
  if(b){b.classList.remove("ok","bad");if(!b.querySelector(".ring"))b.insertAdjacentHTML("beforeend",'<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="rt" cx="18" cy="18" r="16"/><circle class="rp" cx="18" cy="18" r="16" pathLength="100"/></svg>');R=b.querySelector(".rp");b.setAttribute("aria-busy","true")}
