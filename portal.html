@@ -931,6 +931,24 @@ body.pvlock .cfab{display:none}
 .chh{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .chl{display:grid;gap:12px}
 .chc{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel)}
+.av{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;overflow:hidden;color:#fff;font-weight:600;line-height:1;user-select:none;vertical-align:middle}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.mrow{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.mrow .mn{font-weight:600;color:var(--fg)}
+.side nav button .av{flex:none}
+.tmc{border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;background:var(--panel)}.tmc h3{margin:0 0 12px;font-size:15px}
+.tmh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}.tmh h3{margin:0}
+.tmp{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}.tmf{flex:1 1 240px;min-width:0}
+.tmav{position:relative;width:64px;height:64px;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;cursor:pointer;flex:none}
+.tmcam{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--accent,#1677ff);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;border:2px solid var(--panel)}
+.tmbt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.tml{display:flex;flex-direction:column}.tmr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.tmr:first-child{border-top:0}
+.tmi{display:flex;flex-direction:column;min-width:0;flex:1}.tmi b{font-size:14px;overflow-wrap:anywhere}.tmi .meta{overflow-wrap:anywhere}
+.chip.tms.own{background:rgba(37,99,235,.1);color:#1d4ed8}.chip.tms.active{background:rgba(22,163,74,.12);color:#15803d}.chip.tms.invited{background:rgba(217,119,6,.12);color:#b45309}
+.tmrm.danger{color:#dc2626;border-color:#dc2626}
+.tma{display:grid;grid-template-columns:1fr 1.4fr auto;gap:10px;align-items:end;margin-top:14px}.tmab{display:flex}
+@media(max-width:640px){.tma{grid-template-columns:1fr}}
+.sgc{max-width:420px;margin:0 auto;padding:40px 20px;text-align:left}.sgc h1{margin:0 0 4px}
+.sgb{gap:8px;flex-wrap:wrap}
 .cht{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}.chm{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 240px}.chm b{font-size:15px;overflow-wrap:anywhere}
 .cht2{display:flex;gap:6px;flex-wrap:wrap}
 .chd{margin:10px 0 0;font-size:14px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
@@ -2441,11 +2459,12 @@ function shortName(n,m){n=String(n||"");m=m||26;if(n.length<=m)return n;var k=n.
 function fsize(n){n=Number(n)||0;return n<1024?n+" B":n<1048576?Math.round(n/1024)+" KB":(n/1048576).toFixed(1)+" MB"}
 function fdate(s){var d=new Date(s);return isNaN(d)?"":d.toLocaleDateString(LOC[lang],{day:"numeric",month:"short",year:"numeric"})}
 function safeName(n){var x=(n||"file").replace(/[^A-Za-z0-9._-]+/g,"-").replace(/^-+|-+$/g,"");return(x||"file").slice(-80)}
-function rpc(fn,args){return fetch(CONFIG.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":CONFIG.key,"Authorization":"Bearer "+CONFIG.key,"Content-Type":"application/json"},body:JSON.stringify(args)}).then(function(r){return r.text().then(function(tx){var j=null;try{j=JSON.parse(tx)}catch(e){}if(!r.ok)throw{message:(j&&j.message)||t("Something went wrong. Please try again.")};return j})})}
+function rpcT(fn,args,bearer){return fetch(CONFIG.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":CONFIG.key,"Authorization":"Bearer "+bearer,"Content-Type":"application/json"},body:JSON.stringify(args)}).then(function(r){return r.text().then(function(tx){var j=null;try{j=JSON.parse(tx)}catch(e){}if(!r.ok)throw{message:(j&&j.message)||t("Something went wrong. Please try again."),status:r.status};return j})})}
+function rpc(fn,args){return authFresh().then(function(s){return rpcT(fn,args,s?s.at:CONFIG.key).catch(function(e){if(s&&e&&e.status===401){authSet(null);return rpcT(fn,args,CONFIG.key)}throw e})})}
 var redraw=null;
 function invalid(){redraw=invalid;clear();root.appendChild(el("div",{class:"center"},[el("h1",{text:t("This link is not active")}),el("p",{class:"muted",text:t("The portal link may have been turned off or replaced. Please ask us for a new one at help@yoursite.lk.")})]))}
 function loadErr(){if(window.__pl)__pl.end();redraw=loadErr;clear();root.appendChild(el("div",{class:"center"},[el("h1",{text:t("Could not load your portal")}),el("p",{class:"muted",text:t("Check your internet connection and reload the page.")})]))}
-function load(){return rpc("portal_view",{p_token:token}).then(function(d){if(!d){invalid();if(window.__pl)__pl.end();return}data=d;if(window.__pl&&d.projects&&d.projects[0])__pl.name(d.projects[0].name);try{var sv=localStorage.getItem("yslk-view");if(sv&&sv!==view&&VIEWS.some(function(x){return x[0]===sv}))view=sv}catch(e){}render();var go=function(){KT.tabIn(document.querySelector("#side"));KT.tabIn(document.querySelector(".sec:not([hidden])"));tourAuto()};if(window.__pl)__pl.dock(go);else go();if(window.nBoot&&!window.__nb){window.__nb=1;nBoot()}}).catch(loadErr)}
+function load(){return rpc("portal_view",{p_token:token}).then(function(d){if(!d){invalid();if(window.__pl)__pl.end();return}if(d.login){loginScreen(d);if(window.__pl)__pl.end();return}data=d;if(window.__pl&&d.projects&&d.projects[0])__pl.name(d.projects[0].name);try{var sv=localStorage.getItem("yslk-view");if(sv&&sv!==view&&VIEWS.some(function(x){return x[0]===sv}))view=sv}catch(e){}render();var go=function(){KT.tabIn(document.querySelector("#side"));KT.tabIn(document.querySelector(".sec:not([hidden])"));tourAuto()};if(window.__pl)__pl.dock(go);else go();if(window.nBoot&&!window.__nb){window.__nb=1;nBoot()}}).catch(loadErr)}
 
 var PCT={"Lead":5,"Proposal sent":12,"Agreement signed":20,"Kickoff":28,"Design":45,"Build":68,"Review":86,"Launched":100,"Support":100};
 function lkr(n){return "LKR "+Math.round(n).toLocaleString("en-US")}
@@ -2569,7 +2588,7 @@ function crDialog(p0){
 function threadBox(kind,p,it,after){
  var box=el("div",{class:"thr tkc"}),cs=(it.comments||[]).slice();
  var list=el("div",{class:"thl"});
- cs.forEach(function(c){var me=c.by==="client";list.appendChild(el("div",{class:"thc"+(me?" me":"")},[el("div",{class:"thh"},[el("b",{text:me?t("You"):t("Our team")}),el("span",{class:"meta",text:fdate(c.at)+" · "+ftime(c.at)})]),c.text?el("div",{class:"tht",text:c.text}):null,attChips(c.files,p)]))});
+ cs.forEach(function(c){var me=c.by==="client";list.appendChild(el("div",{class:"thc"+(me?" me":"")},[el("div",{class:"thh"},[(me&&authorOf(c))?byEl(authorOf(c)):el("b",{text:me?t("You"):t("Our team")}),el("span",{class:"meta",text:fdate(c.at)+" · "+ftime(c.at)})]),c.text?el("div",{class:"tht",text:c.text}):null,attChips(c.files,p)]))});
  if(!cs.length)list.appendChild(el("p",{class:"empty",style:"margin:0",text:t("No comments yet.")}));
  var ta=el("textarea",{maxlength:"1000",placeholder:t("Write a comment"),"aria-label":t("Write a comment")}),ap=attachPicker(),go=el("button",{type:"button",class:"primary",text:t("Send comment")}),er=el("div",{class:"fb-err",role:"alert"});
  go.onclick=function(){
@@ -2582,7 +2601,7 @@ function threadBox(kind,p,it,after){
 }
 function chCard(p,c,multi){
  var st=c.status||"Submitted",card=el("div",{class:"chc"}),top=el("div",{class:"cht"});
- top.appendChild(el("div",{class:"chm"},[el("b",{text:c.title||""}),el("span",{class:"meta",text:[multi?p.name:"",t("Requested {d}",{d:fdate(c.at)}),c.page?t("Page: {x}",{x:c.page}):""].filter(Boolean).join(" · ")})]));
+ top.appendChild(el("div",{class:"chm"},[el("b",{text:c.title||""}),mrow(authorOf(c),[multi?p.name:"",t("Requested {d}",{d:fdate(c.at)}),c.page?t("Page: {x}",{x:c.page}):""].filter(Boolean).join(" · "))]));
  var tg=el("div",{class:"cht2"});tg.appendChild(chip(t(PRIOL[c.prio]||"Normal"),"pr "+(c.prio||"normal")));tg.appendChild(chip(t(st),"st "+st.replace(/\s/g,"").toLowerCase()));top.appendChild(tg);card.appendChild(top);
  if(c.desc)card.appendChild(el("p",{class:"chd",text:c.desc}));
  var ac=attChips(c.files,p);if(ac)card.appendChild(ac);
@@ -2951,7 +2970,7 @@ function msgCard(e,multi){
   else{var ln=String(body||"").split("\n").filter(function(z){return z.trim()})[0]||"";ttl=ln&&!/^Comments on /.test(ln)?shortName(ln,70):t(sc?sc.youCh:"You asked for changes");st=fbStatus(x)}
  }else{ttl=t("Update from us");body=e.u.text;st="Update"}
  var dev=e.me&&e.x.device&&DL[e.x.device]?e.x.device:"";
- top.appendChild(el("div",{class:"chm"},[el("b",{text:ttl}),el("span",{class:"meta",text:[multi?e.p.name:"",(e.me?t("Requested {d}",{d:fdate(e.at)}):fdate(e.at))+" · "+ftime(e.at),dev?DL[dev]:""].filter(Boolean).join(" · ")})]));
+ top.appendChild(el("div",{class:"chm"},[el("b",{text:ttl}),mrow(e.me?authorOf(e.x):null,[multi?e.p.name:"",(e.me?t("Requested {d}",{d:fdate(e.at)}):fdate(e.at))+" · "+ftime(e.at),dev?DL[dev]:""].filter(Boolean).join(" · "))]));
  if(e.me&&e.x.kind!=="approve")tg.appendChild(chip(t("Normal"),"pr normal"));
  tg.appendChild(chip(t(st),"st "+st.replace(/\s/g,"").toLowerCase()));top.appendChild(tg);card.appendChild(top);
  if(e.me&&e.x.kind!=="approve"){var ix=CH_ST.indexOf(st),tr=el("ol",{class:"chs","aria-label":t("Status")});CH_ST.forEach(function(s,i){tr.appendChild(el("li",{class:i<ix?"done":i===ix?"now":""},[el("i"),el("span",{text:t(s)})]))});card.appendChild(tr)}
@@ -3276,7 +3295,7 @@ function filesBlock(){
   var vb2=el("button",{type:"button",class:"fv2","aria-label":t("Preview")+" "+f.name},[el("div",{class:"fl"},[pv,el("div",{class:"n"},[el("div",{text:shortName(f.name),title:f.name}),el("div",{class:"meta",text:(f.kind?t(f.kind):t("File"))+" · "+fsize(f.size)})])]),el("span",{class:"meta",text:fdate(f.at)})]);vb2.onclick=function(){fileDlg(f)};var tr2=el("button",{type:"button",class:"fvdel","aria-label":t("Delete")});tr2.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';tr2.onclick=function(){fileDlg(f,true)};ul.appendChild(el("li",{},[vb2,tr2]))});
  box.appendChild(ul);return box;
 }
-var VIEWS=[["overview","Overview",'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>'],["preview","Website preview",'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 21h8"/></svg>'],["messages","Requests",'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>'],["checklist","Content checklist",'<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>'],["files","Send files",'<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg>']];
+var VIEWS=[["overview","Overview",'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>'],["preview","Website preview",'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 21h8"/></svg>'],["messages","Requests",'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>'],["checklist","Content checklist",'<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>'],["files","Send files",'<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg>'],["team","Team",'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.2 3.2 0 010 5.6M18 14.8c1.9.7 3 2.4 3 5.2"/></svg>']];
 var view="overview";
 function firstName(c){var n=String(c.name||"").trim().split(/\s+/)[0];return n||String(c.business||"").trim()||""}
 function setView(v){var ch=v!==view;view=v;try{localStorage.setItem("yslk-view",v)}catch(e){}var cur=null;[].forEach.call(root.querySelectorAll(".sec"),function(x){x.hidden=x.getAttribute("data-view")!==v;if(!x.hidden)cur=x});buildNav();if(ch)KT.tabIn(cur)}
@@ -3285,7 +3304,7 @@ function buildNav(){
  var open=0;data.projects.forEach(function(p){(p.asks||[]).forEach(function(a){if(!data.files.some(function(f){return f.askId===a.id}))open++})});
  VIEWS.forEach(function(v,vi){
   if(vi===0)nav.appendChild(el("div",{class:"navgrp",text:t("Your website")}));if(v[0]==="files")nav.appendChild(el("div",{class:"navgrp",text:t("Share")}));
-  var b=el("button",{type:"button"});b.innerHTML=v[2];b.appendChild(document.createTextNode(t(v[1])));
+  var b=el("button",{type:"button"});if(v[0]==="team"&&meM())b.appendChild(avatar(meM(),20));else b.innerHTML=v[2];b.appendChild(document.createTextNode(t(v[1])));
   if(v[0]==="checklist"&&open)b.appendChild(el("span",{class:"cnt",text:String(open),"aria-label":t("{n} items still needed",{n:open})}));
   b.setAttribute("data-v",v[0]);
   if(v[0]===view)b.setAttribute("aria-current","page");
@@ -3309,11 +3328,125 @@ function render(){
  sec("preview").appendChild(previewBlock());
  sec("messages").appendChild(messagesBlock());
  sec("checklist").appendChild(asksBlock());
+ sec("team").appendChild(teamBlock());
  var fl=sec("files");fl.appendChild(uploadBlock());
  if(keep&&keep.childNodes.length){var np=$("prog");np.parentNode.replaceChild(keep,np)}
  fl.appendChild(filesBlock());
  buildNav();contactFab();
 }
+/* ===== team & sign-in ===== */
+var AUTHK="yslk-auth";
+function authGet(){try{var s=JSON.parse(localStorage.getItem(AUTHK)||"null");return s&&s.at?s:null}catch(e){return null}}
+function authSet(s){try{if(s)localStorage.setItem(AUTHK,JSON.stringify(s));else localStorage.removeItem(AUTHK)}catch(e){}}
+function authFrom(j){return j&&j.access_token?{at:j.access_token,rt:j.refresh_token||"",exp:j.expires_at?j.expires_at*1000:Date.now()+(j.expires_in||3600)*1000}:null}
+function authFresh(){var s=authGet();if(!s)return Promise.resolve(null);if(s.exp-Date.now()>60000)return Promise.resolve(s);if(!s.rt){authSet(null);return Promise.resolve(null)}
+ return fetch(CONFIG.url+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:CONFIG.key,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:s.rt})}).then(function(r){return r.json().then(function(j){var n=r.ok?authFrom(j):null;authSet(n);return n})}).catch(function(){return s.exp>Date.now()?s:null})}
+function jwtEmail(at){try{var b=String(at).split(".")[1].replace(/-/g,"+").replace(/_/g,"/");return JSON.parse(atob(b)).email||""}catch(e){return ""}}
+function authMsg(j,s){var m=(j&&(j.msg||j.message||j.error_description))||"";if(s===429||/rate limit|too many|security purposes/i.test(m))return t("Too many attempts. Please wait a minute and try again.");if(/expired|invalid|token/i.test(m))return t("That code is not right or has expired. Please try again.");return t("Something went wrong. Please try again.")}
+function authCall(path,body,q){return fetch(CONFIG.url+"/auth/v1/"+path+(q||""),{method:"POST",headers:{apikey:CONFIG.key,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.text().then(function(tx){var j=null;try{j=JSON.parse(tx)}catch(e){}if(!r.ok)throw{message:authMsg(j,r.status)};return j})})}
+function portalUrl(){return location.origin+location.pathname+"?t="+token}
+function sendCode(email){return authCall("otp",{email:email,create_user:true},"?redirect_to="+encodeURIComponent(portalUrl()))}
+function signOut(){var s=authGet();authSet(null);if(s&&s.at)fetch(CONFIG.url+"/auth/v1/logout",{method:"POST",headers:{apikey:CONFIG.key,Authorization:"Bearer "+s.at}}).catch(function(){})}
+function who(id){var T=(data&&data.team)||[];for(var i=0;i<T.length;i++)if(T[i].id===id)return T[i];return null}
+function ownerM(){var T=(data&&data.team)||[];for(var i=0;i<T.length;i++)if(T[i].role==="owner")return T[i];return null}
+function authorOf(x){return who(x&&x.who)||ownerM()}
+function meM(){return who(data&&data.me)}
+function isOwnerMe(){var m=meM();return !!m&&m.role==="owner"}
+function avColor(s){var h=0;s=String(s||"x");for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;var P=["#2563eb","#7c3aed","#db2777","#ea580c","#059669","#0891b2","#4f46e5","#b45309"];return P[Math.abs(h)%P.length]}
+function initials(n){var p=String(n||"?").trim().split(/\s+/);return((p[0]||"?").charAt(0)+(p.length>1?p[p.length-1].charAt(0):"")).toUpperCase()}
+function avatar(m,sz){sz=sz||22;var s=el("span",{class:"av","aria-hidden":"true"});s.style.width=s.style.height=sz+"px";s.style.fontSize=Math.max(9,Math.round(sz*.4))+"px";if(m&&/^data:image\//.test(m.pic||""))s.appendChild(el("img",{src:m.pic,alt:""}));else{s.style.background=avColor((m&&m.id)||"x");s.textContent=initials(m&&m.name)}return s}
+function mrow(m,txt){if(!m)return el("span",{class:"meta",text:txt});return el("span",{class:"meta mrow"},[avatar(m,20),el("b",{class:"mn",text:m.name+(m.id===data.me?" ("+t("you")+")":"")}),el("span",{text:"· "+txt})])}
+function byEl(m){return el("span",{class:"mrow"},[avatar(m,20),el("b",{text:m.name+(m.id===data.me?" ("+t("you")+")":"")})])}
+function avatarData(f){return new Promise(function(res,rej){
+ if(!f||!/^image\//.test(f.type)){rej({message:t("Please choose an image.")});return}
+ var u=URL.createObjectURL(f),im=new Image();
+ im.onload=function(){URL.revokeObjectURL(u);var S=96,c=document.createElement("canvas");c.width=c.height=S;var g=c.getContext("2d"),m=Math.min(im.width,im.height),sx=(im.width-m)/2,sy=(im.height-m)/2;g.drawImage(im,sx,sy,m,m,0,0,S,S);
+  var out="",q=.85,ty=["image/webp","image/jpeg"];for(var k=0;k<ty.length&&!out;k++){q=.85;while(q>.3){var d=c.toDataURL(ty[k],q);if(d.indexOf("data:"+ty[k])===0&&d.length<=23000){out=d;break}q-=.15}}
+  if(out)res(out);else rej({message:t("That picture is too detailed. Please try another one.")})};
+ im.onerror=function(){URL.revokeObjectURL(u);rej({message:t("That picture could not be read.")})};im.src=u})}
+function signForm(o){
+ var box=el("div",{class:"sgn"}),email="";
+ function s1(){box.textContent="";
+  var ip=el("input",{type:"text",inputmode:"email",id:"sg-em",autocomplete:"email",placeholder:"name@company.com",value:o.prefill||email}),er=el("div",{class:"fb-err",role:"alert"}),go=el("button",{type:"button",class:"primary",text:t("Send sign-in code")});
+  box.appendChild(el("p",{class:"muted",style:"margin:0 0 12px",text:o.intro||t("Enter the email address your team invited. We will email you a sign-in code and link.")}));
+  box.appendChild(fld(t("Email"),ip,"sg-em"));box.appendChild(er);box.appendChild(el("div",{class:"thb"},[go]));
+  function run(){var v=ip.value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v)){er.textContent=t("Please enter a valid email address.");return}
+   er.textContent="";go.disabled=true;go.textContent=t("Sending")+"...";
+   var pre=o.ownerSet?rpc("portal_team_owner_email",{p_token:token,p_email:v}).then(function(tm){data.team=tm}):rpc("portal_team_invited",{p_token:token,p_email:v}).then(function(ok){if(!ok)throw{message:t("This email has not been invited to this portal. Please ask the main contact to add you.")}});
+   pre.then(function(){return sendCode(v)}).then(function(){email=v;s2()}).catch(function(e){go.disabled=false;go.textContent=t("Send sign-in code");er.textContent=(e&&e.message)||t("Something went wrong. Please try again.")})}
+  go.onclick=run;ip.onkeydown=function(e){if(e.key==="Enter")run()};setTimeout(function(){try{ip.focus()}catch(e){}},50)}
+ function s2(){box.textContent="";
+  var ip=el("input",{type:"text",id:"sg-cd",inputmode:"numeric",autocomplete:"one-time-code",maxlength:"10",placeholder:"123456","aria-label":t("Sign-in code")}),er=el("div",{class:"fb-err",role:"alert"}),go=el("button",{type:"button",class:"primary",text:t("Sign in")}),bk=el("button",{type:"button",class:"ghost sm",text:t("Use a different email")}),rs=el("button",{type:"button",class:"ghost sm",text:t("Send again")});
+  box.appendChild(el("p",{class:"muted",style:"margin:0 0 12px",text:t("We emailed {e}. Enter the code from that email, or just tap the sign-in link in it.",{e:email})}));
+  box.appendChild(fld(t("Sign-in code"),ip,"sg-cd"));box.appendChild(er);box.appendChild(el("div",{class:"thb sgb"},[bk,rs,go]));
+  function run(){var c=ip.value.replace(/\s+/g,"");if(!/^\d{6,10}$/.test(c)){er.textContent=t("Enter the code from the email.");return}
+   er.textContent="";go.disabled=true;go.textContent=t("Signing in")+"...";
+   authCall("verify",{type:"email",email:email,token:c}).then(function(j){var s=authFrom(j);if(!s)throw{message:t("Something went wrong. Please try again.")};authSet(s);return rpc("portal_team_join",{p_token:token})}).then(function(r){o.done(r)}).catch(function(e){authSet(null);go.disabled=false;go.textContent=t("Sign in");er.textContent=(e&&e.message)||t("Something went wrong. Please try again.")})}
+  go.onclick=run;ip.onkeydown=function(e){if(e.key==="Enter")run()};bk.onclick=s1;
+  rs.onclick=function(){rs.disabled=true;er.textContent="";sendCode(email).then(function(){er.textContent=t("A new code is on its way.")}).catch(function(e){er.textContent=(e&&e.message)||""}).then(function(){setTimeout(function(){rs.disabled=false},15000)})};
+  setTimeout(function(){try{ip.focus()}catch(e){}},50)}
+ s1();return box}
+function signDlg(o){var d=dlgShell(o.title||t("Sign in"),o.sub||"",[]);var b=d.querySelector(".ckb");var done=o.done;o.done=function(r){d.close2();done(r)};b.appendChild(signForm(o));return d}
+function loginScreen(d){redraw=function(){loginScreen(d)};clear();var s=authGet(),em=s?jwtEmail(s.at):"",kids=[el("h1",{text:t("Sign in")}),el("p",{class:"muted",text:d.business?t("{b} portal",{b:d.business}):t("Your project portal")})];
+ if(em){var so=el("button",{type:"button",class:"ghost sm",text:t("Sign out")});so.onclick=function(){signOut();loginScreen(d)};kids.push(el("div",{class:"note",style:"margin-bottom:12px",text:t("{e} is not on this team. Sign out and use the email you were invited with.",{e:em})}));kids.push(so)}
+ kids.push(signForm({done:function(){load()}}));root.appendChild(el("div",{class:"center sgc"},kids))}
+function copyText(s,ok){try{navigator.clipboard.writeText(s).then(function(){KT.toast(ok,{type:"ok"})},function(){KT.toast(s,{type:"info"})})}catch(e){KT.toast(s,{type:"info"})}}
+function teamBlock(){
+ var box=el("div",{class:"panel wide"}),T=data.team||[],m=meM(),own=isOwnerMe(),mem=T.filter(function(x){return x.role!=="owner"&&x.status!=="removed"}),s=authGet();
+ box.appendChild(el("div",{class:"chh"},[el("div",{style:"min-width:0"},[el("h2",{text:t("Team"),style:"margin:0"}),el("p",{class:"muted",style:"margin:6px 0 0",text:t("Invite up to 5 colleagues. Each one signs in with their own email, and their name and picture show on the requests and comments they send.")})])]));
+ /* profile */
+ var pic=m?m.pic||"":"",avb=el("button",{type:"button",class:"tmav","aria-label":t("Change picture")}),file=el("input",{type:"file",accept:"image/*",hidden:"",id:"tm-file"}),nm=el("input",{type:"text",maxlength:"40",value:m?m.name:"",id:"tm-name"}),er=el("div",{class:"fb-err",role:"alert"}),sv=el("button",{type:"button",class:"primary",text:t("Save profile")}),rp=el("button",{type:"button",class:"ghost sm",text:t("Remove picture")});
+ function drawAv(){avb.textContent="";avb.appendChild(avatar({id:m&&m.id,name:nm.value||(m&&m.name)||"",pic:pic},64));avb.appendChild(el("span",{class:"tmcam","aria-hidden":"true",text:"+"}));rp.hidden=!pic}
+ avb.onclick=function(){file.click()};
+ file.onchange=function(){er.textContent="";avatarData(file.files[0]).then(function(u){pic=u;drawAv()}).catch(function(e){er.textContent=(e&&e.message)||""});file.value=""};
+ rp.onclick=function(){pic="";drawAv()};nm.oninput=function(){if(!pic)drawAv()};
+ sv.onclick=function(){var n=nm.value.trim();if(!n){er.textContent=t("Please enter your name.");return}er.textContent="";sv.disabled=true;
+  rpc("portal_team_profile",{p_token:token,p_name:n,p_pic:pic===((m&&m.pic)||"")?null:pic}).then(function(tm){data.team=tm;KT.toast(t("Profile saved"),{type:"ok"});render()}).catch(function(e){sv.disabled=false;er.textContent=(e&&e.message)||t("Something went wrong. Please try again.")})};
+ drawAv();
+ var me=el("div",{class:"tmp"},[avb,el("div",{class:"tmf"},[fld(t("Your name"),nm,"tm-name"),el("div",{class:"meta",style:"margin-top:4px",text:s&&m&&m.email?m.email:t("Signed in as the main contact with your portal link")}),el("div",{class:"tmbt"},[sv,rp,file])])]);
+ var pcard=el("div",{class:"tmc"},[el("h3",{text:t("Your profile")}),me,er]);
+ if(s){var so=el("button",{type:"button",class:"ghost sm",text:t("Sign out")});so.onclick=function(){signOut();data=null;load()};pcard.appendChild(el("div",{class:"tmbt",style:"margin-top:10px"},[so]))}
+ else{var si=el("button",{type:"button",class:"ghost sm",text:t("Team member? Sign in with email")});si.onclick=function(){signDlg({done:function(){load()}})};pcard.appendChild(el("div",{class:"tmbt",style:"margin-top:10px"},[si]))}
+ box.appendChild(pcard);
+ /* members */
+ var lc=el("div",{class:"tmc"},[el("div",{class:"tmh"},[el("h3",{text:t("Team members")}),el("span",{class:"meta",text:t("{n} of 5 added",{n:mem.length})})])]);
+ var lst=el("div",{class:"tml"});
+ T.filter(function(x){return x.status!=="removed"}).forEach(function(x){
+  var st=x.role==="owner"?t("Main contact"):x.status==="invited"?t("Invited"):t("Active");
+  var row=el("div",{class:"tmr"},[avatar(x,36),el("div",{class:"tmi"},[el("b",{text:x.name+(x.id===data.me?" ("+t("you")+")":"")}),el("span",{class:"meta",text:x.email||t("No email yet")})]),chip(st,"tms "+(x.role==="owner"?"own":x.status))]);
+  if(own&&x.role!=="owner"){var rb=el("button",{type:"button",class:"ghost sm tmrm","aria-label":t("Remove")+" "+x.name,text:t("Remove")}),arm=false;
+   rb.onclick=function(){if(!arm){arm=true;rb.textContent=t("Tap again to remove");rb.classList.add("danger");setTimeout(function(){arm=false;rb.textContent=t("Remove");rb.classList.remove("danger")},4000);return}
+    rb.disabled=true;rpc("portal_team_remove",{p_token:token,p_id:x.id}).then(function(tm){data.team=tm;KT.toast(t("Removed from the team"),{type:"info"});render()}).catch(function(e){rb.disabled=false;KT.toast((e&&e.message)||t("Failed"),{type:"bad"})})};
+   row.appendChild(rb)}
+  lst.appendChild(row)});
+ lc.appendChild(lst);
+ if(own){
+  var full=mem.length>=5,ne=el("input",{type:"text",maxlength:"40",id:"tm-an",placeholder:t("Name (optional)")}),ee=el("input",{type:"text",inputmode:"email",id:"tm-ae",placeholder:"name@company.com",autocomplete:"off"}),ae=el("div",{class:"fb-err",role:"alert"}),ab=el("button",{type:"button",class:"primary",text:t("Invite")});
+  if(full){lc.appendChild(el("p",{class:"meta",style:"margin:12px 0 0",text:t("Your team is full. Remove someone to invite a new person.")}))}
+  else{
+   ab.onclick=function(){var v=ee.value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v)){ae.textContent=t("Please enter a valid email address.");return}
+    ae.textContent="";ab.disabled=true;ab.textContent=t("Sending")+"...";
+    rpc("portal_team_add",{p_token:token,p_email:v,p_name:ne.value.trim()}).then(function(tm){data.team=tm;return sendCode(v).then(function(){KT.toast(t("Invite sent to {e}",{e:v}),{type:"ok"})},function(){KT.toast(t("Added. Send them the portal link so they can sign in."),{type:"info"})})}).then(render).catch(function(e){ab.disabled=false;ab.textContent=t("Invite");ae.textContent=(e&&e.message)||t("Something went wrong. Please try again.")})};
+   ee.onkeydown=function(e){if(e.key==="Enter")ab.click()};
+   lc.appendChild(el("div",{class:"tma"},[fld(t("Name"),ne,"tm-an"),fld(t("Email"),ee,"tm-ae"),el("div",{class:"tmab"},[ab])]));lc.appendChild(ae);
+   lc.appendChild(el("p",{class:"meta",style:"margin:10px 0 0",text:t("We email them a sign-in link. They can also open your portal link and choose Sign in.")}))}
+  var cl=el("button",{type:"button",class:"ghost sm",text:t("Copy portal link")});cl.onclick=function(){copyText(portalUrl(),t("Link copied"))};
+  lc.appendChild(el("div",{class:"tmbt",style:"margin-top:10px"},[cl]));
+ }
+ box.appendChild(lc);
+ /* security */
+ if(own){
+  var sc=el("div",{class:"tmc"},[el("h3",{text:t("Sign-in")})]),req=!!data.req,tg=el("button",{type:"button",class:"ghost sm",text:req?t("Turn off required sign-in"):t("Require sign-in for everyone")});
+  sc.appendChild(el("p",{class:"muted",style:"margin:0 0 10px",text:req?t("Everyone, including you, must sign in with their email to open this portal."):t("Right now anyone with your portal link can open it. Turn this on so only people on this team can get in.")}));
+  tg.onclick=function(){
+   if(req){tg.disabled=true;rpc("portal_team_require",{p_token:token,p_on:false}).then(function(){load()}).catch(function(e){tg.disabled=false;KT.toast((e&&e.message)||t("Failed"),{type:"bad"})});return}
+   var om=ownerM();
+   function on(){return rpc("portal_team_require",{p_token:token,p_on:true}).then(function(){return load()})}
+   if(data.signed&&s&&om&&om.email&&jwtEmail(s.at)===String(om.email).toLowerCase()){tg.disabled=true;on().catch(function(e){tg.disabled=false;KT.toast((e&&e.message)||t("Failed"),{type:"bad"})});return}
+   signDlg({title:t("Confirm your email"),sub:t("So you never get locked out, we first check that you can sign in."),ownerSet:true,prefill:om?om.email:"",intro:t("Enter your own email address. We will email you a code."),done:function(){on().catch(function(e){KT.toast((e&&e.message)||t("Failed"),{type:"bad"})})}})};
+  sc.appendChild(el("div",{class:"tmbt"},[tg]));box.appendChild(sc)}
+ return box}
+/* ===== end team ===== */
 function upRing(f,er){
  var b=f._rm,R=null;
  if(b){b.classList.remove("ok","bad");if(!b.querySelector(".ring"))b.insertAdjacentHTML("beforeend",'<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="rt" cx="18" cy="18" r="16"/><circle class="rp" cx="18" cy="18" r="16" pathLength="100"/></svg>');R=b.querySelector(".rp");b.setAttribute("aria-busy","true")}
@@ -3388,6 +3521,7 @@ function buildNavSafe(){if(data)buildNav()}
  document.addEventListener("keydown",function(e){if(lp.hidden)return;if(e.key==="Escape"){KT.vis(lp,false);var f=b1.offsetParent?b1:b2;f.setAttribute("aria-expanded","false");f.focus()}else if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();var it=[].slice.call(lp.querySelectorAll("button")),i=it.indexOf(document.activeElement);it[(i+(e.key==="ArrowDown"?1:-1)+it.length)%it.length].focus()}});
  applyStatic();
 })();
+(function(){var h=location.hash||"";if(/access_token=/.test(h)){var q={};h.replace(/^#/,"").split("&").forEach(function(kv){var i=kv.indexOf("=");if(i>0)try{q[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1))}catch(e){}});if(q.access_token)authSet({at:q.access_token,rt:q.refresh_token||"",exp:q.expires_at?q.expires_at*1000:Date.now()+(+q.expires_in||3600)*1000});try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}})();
 var m=location.search.match(/[?&]t=([A-Za-z0-9_-]+)/)||location.hash.match(/t=([A-Za-z0-9_-]+)/);
 token=m?m[1]:"";
 /* tour */
