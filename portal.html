@@ -17,7 +17,7 @@ function probe(){if(pref()!=="auto")return;setTimeout(function(){if(pref()!=="au
 apply();probe()})();</script>
 <style>:root.kt-lite *,:root.kt-lite *::before,:root.kt-lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 :root.kt-lite.kt-tx *,:root.kt-lite.kt-tx *::before,:root.kt-lite.kt-tx *::after{transition:none!important}
-:root.kt-lite .sec>.panel,:root.kt-lite .sec>.chh,:root.kt-lite .chl>.chc,:root.kt-lite .upr,:root.kt-lite .rqf,:root.kt-lite .tr-hole::after,:root.kt-lite .cfab .cf-b,:root.kt-lite .tx-in{animation:none!important}
+:root.kt-lite .sec[data-view=overview]>*,:root.kt-lite .hero .hpair,:root.kt-lite .sec>.panel,:root.kt-lite .sec>.chh,:root.kt-lite .chl>.chc,:root.kt-lite .upr,:root.kt-lite .rqf,:root.kt-lite .tr-hole::after,:root.kt-lite .cfab .cf-b,:root.kt-lite .tx-in{animation:none!important}
 :root.kt-lite .tr-card,:root.kt-lite .panel,:root.kt-lite .stat{box-shadow:none!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1049,11 +1049,20 @@ body.authmode .side,body.authmode .bar{display:none!important}body.authmode main
 @keyframes riseIn{from{opacity:0;transform:translateY(10px)}}
 .chl>.chc{animation:riseIn .45s cubic-bezier(.1,.45,.4,1) backwards}.chl>.chc:nth-child(2){animation-delay:.05s}.chl>.chc:nth-child(3){animation-delay:.1s}.chl>.chc:nth-child(4){animation-delay:.15s}.chl>.chc:nth-child(n+5){animation-delay:.2s}
 .sec>.panel,.sec>.chh{animation:riseIn .5s cubic-bezier(.1,.45,.4,1) backwards}.sec>.panel:nth-child(2){animation-delay:.06s}.sec>.panel:nth-child(3){animation-delay:.12s}.sec>.panel:nth-child(n+4){animation-delay:.18s}
+.sec[data-view=overview]>*{animation:riseIn .55s cubic-bezier(.1,.45,.4,1) backwards}.sec[data-view=overview]>:nth-child(2){animation-delay:.07s}.sec[data-view=overview]>:nth-child(3){animation-delay:.14s}.sec[data-view=overview]>:nth-child(4){animation-delay:.21s}.sec[data-view=overview]>:nth-child(5){animation-delay:.28s}.sec[data-view=overview]>:nth-child(n+6){animation-delay:.34s}
+.hero .hpair{animation:heroart .8s cubic-bezier(.1,.45,.4,1) .25s backwards}@keyframes heroart{from{opacity:0;transform:translateX(24px) scale(.94)}}
+.hero .hpair{top:0;bottom:0;height:100%;max-height:none}.hero .hart{height:100%}
+@media(min-width:761px){.hero{min-height:150px}}
+@media(max-width:1100px) and (min-width:761px){.hero .hpair{max-height:120px;top:auto;height:calc(100% - 12px)}}@media(max-width:760px){.hero .hpair{top:auto;height:calc(100% - 12px);max-height:84px}}
+*{scrollbar-width:thin;scrollbar-color:var(--accent,#1677ff) transparent}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-track{background:color-mix(in srgb,var(--accent,#1677ff) 8%,transparent);border-radius:999px}
+::-webkit-scrollbar-thumb{background:var(--accent,#1677ff);border-radius:999px;border:2px solid transparent;background-clip:padding-box;transition:background-color .25s}
+::-webkit-scrollbar-thumb:hover{background:var(--accent-dk,#0958d9);background-clip:padding-box}::-webkit-scrollbar-corner{background:transparent}
 button,.chc,.rqadd,.kt-seg button,.prb,.pro,input,select,textarea{transition-property:background-color,border-color,color,box-shadow,transform,opacity;transition-duration:.2s;transition-timing-function:cubic-bezier(.33,0,.67,1)}
 button.primary:active,.rqadd:active,.tr-act button:active{transform:scale(.97)}
 .chc{transition-property:box-shadow,border-color,transform,background-color}.chc:hover{transform:translateY(-1px)}
 .upr,.rqf{animation:riseIn .35s cubic-bezier(.1,.45,.4,1) backwards}
-@media(prefers-reduced-motion:reduce){.chl>.chc,.sec>.panel,.sec>.chh,.upr,.rqf{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.chl>.chc,.sec>.panel,.sec>.chh,.sec[data-view=overview]>*,.hero .hpair,.upr,.rqf{animation:none!important}}
 @keyframes fabin{0%{opacity:0;transform:translateY(18px) scale(.3) rotate(-24deg)}60%{opacity:1;transform:translateY(-3px) scale(1.08) rotate(3deg)}100%{opacity:1;transform:none}}
 @keyframes fabrg{0%{box-shadow:0 0 0 0 rgba(22,119,255,.45)}100%{box-shadow:0 0 0 22px rgba(22,119,255,0)}}
 .cfab .cf-b{animation:fabin .62s cubic-bezier(.1,.45,.4,1) .35s backwards,fabrg .9s ease-out .9s 1}
@@ -1130,7 +1139,7 @@ var LET=["<path d=\"M6.228 34.568L0.18 15.272H5.976L11.7 34.568H6.228Z M2.412 42
 var w=pl.querySelector(".plw"),P=[],t0=Date.now(),started=false,docked=false,fin=false;
 LET.forEach(function(x){var c=document.createElement("span");c.className="plc";c.innerHTML='<svg viewBox="0 0 200 45" fill="currentColor">'+x+"</svg>";w.appendChild(c);P.push(c)});
 H.classList.add("pl-on","pl-h");
-var EZ="cubic-bezier(.83,0,.17,1)",hold=quick?120:450,riseEnd=0,HOLD=quick?500:1300;
+var EZ="cubic-bezier(.83,0,.17,1)",hold=quick?120:450,riseEnd=0,HOLD=2000;
 function start(){if(started)return;started=true;t0=Date.now();
  P.forEach(function(c,i){c.animate([{transform:"translateY(70%)",clipPath:"inset(0 0 100% 0)"},{transform:"none",clipPath:"inset(0 0 -20% 0)"}],{duration:quick?480:650,delay:i*(quick?28:55),easing:EZ,fill:"backwards"})});
  riseEnd=(P.length*(quick?28:55))+(quick?480:650);
