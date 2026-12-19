@@ -6,6 +6,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Yoursite Dashboard</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 91 91'%3E%3Crect width='91' height='91' fill='%230D81FC'/%3E%3Cpath d='M42.48 64.0482L30 76.8862V18.7623L68.8113 59.1104H51.2571L58.1142 75.0522L48.5142 79.5667L42.48 64.0482Z' fill='%23F9FAFB'/%3E%3Crect x='30' y='11' width='19.4057' height='19.4057' fill='%23F9FAFB'/%3E%3C/svg%3E">
+<script>/* low-end device detection: turns on the lighter effects mode (kt-lite) */
+(function(){var H=document.documentElement;try{var c=navigator.hardwareConcurrency||8,m=navigator.deviceMemory||8,sd=navigator.connection&&navigator.connection.saveData;
+if(c<=4||m<=4||sd){H.classList.add("kt-lite");return}
+setTimeout(function(){var n=0,last=0,bad=0;function f(t){if(last&&t-last>34)bad++;last=t;if(++n<50)requestAnimationFrame(f);else if(bad>20)H.classList.add("kt-lite")}requestAnimationFrame(f)},1800)}catch(e){}})();</script>
+<style>:root.kt-lite *,:root.kt-lite *::before,:root.kt-lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root.kt-lite.kt-tx *,:root.kt-lite.kt-tx *::before,:root.kt-lite.kt-tx *::after{transition:none!important}
+:root.kt-lite .sec>.panel,:root.kt-lite .sec>.chh,:root.kt-lite .chl>.chc,:root.kt-lite .upr,:root.kt-lite .rqf,:root.kt-lite .tr-hole::after,:root.kt-lite .cfab .cf-b,:root.kt-lite .tx-in{animation:none!important}
+:root.kt-lite .tr-card,:root.kt-lite .panel,:root.kt-lite .stat{box-shadow:none!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1276,7 +1284,7 @@ function start(session){
   var o=document.getElementById("authbox");if(o)o.remove();
   reloadPortal().catch(function(){});
   load().then(function(){resolveReady(db)}).catch(function(){resolveReady(db)});
-  setInterval(refreshAll,25000);
+  setInterval(refreshAll,40000);
   document.addEventListener("visibilitychange",function(){if(!document.hidden)refreshAll()});
  }).catch(function(e){block("Could not open the team workspace: "+((e&&e.message)||"try again")+". Reload the page, or sign out and in again.")});
 }
