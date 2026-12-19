@@ -1042,6 +1042,7 @@ button.primary:active,.rqadd:active,.tr-act button:active{transform:scale(.97)}
 @keyframes fabrg{0%{box-shadow:0 0 0 0 rgba(22,119,255,.45)}100%{box-shadow:0 0 0 22px rgba(22,119,255,0)}}
 .cfab .cf-b{animation:fabin .62s cubic-bezier(.1,.45,.4,1) .35s backwards,fabrg .9s ease-out .9s 1}
 @media(prefers-reduced-motion:reduce){.cfab .cf-b{animation:none}}
+@media(min-width:861px){.sec>.panel.fscroll{align-self:start;max-height:calc(100vh - 120px);overflow-y:auto;overscroll-behavior:contain;position:sticky;top:20px;scrollbar-width:thin}}
 .crf .crg{display:grid;grid-template-columns:1fr;gap:12px}.atp>.dzj{justify-self:stretch}.hasl>.dzj{border-bottom-left-radius:0;border-bottom-right-radius:0;margin-bottom:0}.atp .rqfl{display:grid;gap:8px;margin:8px 0 0}.atp .rqfl:empty{display:none}.atp .rqlive{margin-top:8px}
 .dzj{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
 .dzj .kt-dz{border:0;border-radius:0}
@@ -3443,7 +3444,7 @@ function uploadBlock(){
  return box;
 }
 function filesBlock(){
- var box=el("div",{class:"panel"});box.appendChild(el("h2",{text:t("Files you have sent")}));
+ var box=el("div",{class:"panel fscroll"});box.appendChild(el("h2",{text:t("Files you have sent")}));
  if(!data.files.length){box.appendChild(el("p",{class:"muted",style:"margin:0",text:t("Nothing yet. Files you send will be listed here.")}));return box}
  var ul=el("ul",{class:"files"});
  data.files.forEach(function(f){
