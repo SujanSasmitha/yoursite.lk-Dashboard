@@ -7,10 +7,14 @@
 <meta name="referrer" content="no-referrer">
 <title>Client portal · yoursite.lk</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 91 91'%3E%3Crect width='91' height='91' fill='%230D81FC'/%3E%3Cpath d='M42.48 64.05 30 76.89V18.76l38.81 40.35H51.26l6.86 15.94-9.6 4.51-6.04-15.5Z' fill='%23F9FAFB'/%3E%3Crect x='30' y='11' width='19.4' height='19.4' fill='%23F9FAFB'/%3E%3C/svg%3E">
-<script>/* low-end device detection: turns on the lighter effects mode (kt-lite) */
-(function(){var H=document.documentElement;try{var c=navigator.hardwareConcurrency||8,m=navigator.deviceMemory||8,sd=navigator.connection&&navigator.connection.saveData;
-if(c<=4||m<=4||sd){H.classList.add("kt-lite");return}
-setTimeout(function(){var n=0,last=0,bad=0;function f(t){if(last&&t-last>34)bad++;last=t;if(++n<50)requestAnimationFrame(f);else if(bad>20)H.classList.add("kt-lite")}requestAnimationFrame(f)},1800)}catch(e){}})();</script>
+<script>/* effects mode: auto-detects low-end devices; the Display menu can force Full or Low-end */
+(function(){var H=document.documentElement,K="yslk-perf";
+function pref(){try{return localStorage.getItem(K)||"auto"}catch(e){return"auto"}}
+function weak(){try{var c=navigator.hardwareConcurrency||8,m=navigator.deviceMemory||8,sd=navigator.connection&&navigator.connection.saveData;return c<=4||m<=4||!!sd}catch(e){return false}}
+function apply(){var p=pref();H.classList.toggle("kt-lite",p==="lite"||(p==="auto"&&weak()))}
+window.__perf={get:pref,set:function(v){try{localStorage.setItem(K,v)}catch(e){}apply();if(v==="auto")probe()}};
+function probe(){if(pref()!=="auto")return;setTimeout(function(){if(pref()!=="auto")return;var n=0,last=0,bad=0;function f(t){if(last&&t-last>34)bad++;last=t;if(++n<50)requestAnimationFrame(f);else if(bad>20&&pref()==="auto")H.classList.add("kt-lite")}requestAnimationFrame(f)},1800)}
+apply();probe()})();</script>
 <style>:root.kt-lite *,:root.kt-lite *::before,:root.kt-lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 :root.kt-lite.kt-tx *,:root.kt-lite.kt-tx *::before,:root.kt-lite.kt-tx *::after{transition:none!important}
 :root.kt-lite .sec>.panel,:root.kt-lite .sec>.chh,:root.kt-lite .chl>.chc,:root.kt-lite .upr,:root.kt-lite .rqf,:root.kt-lite .tr-hole::after,:root.kt-lite .cfab .cf-b,:root.kt-lite .tx-in{animation:none!important}
@@ -1051,6 +1055,7 @@ button.primary:active,.rqadd:active,.tr-act button:active{transform:scale(.97)}
 .cfab .cf-b{animation:fabin .62s cubic-bezier(.1,.45,.4,1) .35s backwards,fabrg .9s ease-out .9s 1}
 @media(prefers-reduced-motion:reduce){.cfab .cf-b{animation:none}}
 @media(min-width:861px){.sec>.panel.fscroll{align-self:start;max-height:calc(100vh - 120px);overflow-y:auto;overscroll-behavior:contain;position:sticky;top:20px;scrollbar-width:thin}}
+.perfrow{margin:8px 4px 4px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:6px}.perfl{font:600 12px var(--kt-s,inherit);color:var(--muted)}.perfh{font-size:11.5px;color:var(--muted);line-height:1.4}.perfrow .kt-seg{display:flex}.perfrow .kt-seg button{flex:1;justify-content:center;white-space:nowrap;padding-left:8px;padding-right:8px}
 .crf .crg{display:grid;grid-template-columns:1fr;gap:12px}.atp>.dzj{justify-self:stretch}.hasl>.dzj{border-bottom-left-radius:0;border-bottom-right-radius:0;margin-bottom:0}.atp .rqfl{display:grid;gap:8px;margin:8px 0 0}.atp .rqfl:empty{display:none}.atp .rqlive{margin-top:8px}
 .dzj{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
 .dzj .kt-dz{border:0;border-radius:0}
@@ -2594,7 +2599,11 @@ KT.t=function(x){return t(x)};
 document.documentElement.lang=lang;
 var root=$("root"),token="",data=null,uploading=0;
 KT.initTheme("yoursite-theme");KT.tips();
-(function(){var pop=$("kt-disp"),bt=$("kt-disp-b"),bt2=$("kt-disp-b2");document.body.appendChild(pop);function tog(bt){return function(e){e.stopPropagation();if(!pop.hidden&&!pop.classList.contains("kt-out")){KT.vis(pop,false);return}KT.vis(pop,true);KT.setTheme(document.documentElement.getAttribute("data-theme")||"system",false);var r=bt.getBoundingClientRect();pop.style.left=Math.max(8,r.left)+"px";if(r.top>innerHeight/2){pop.style.top="auto";pop.style.bottom=(innerHeight-r.top+8)+"px"}else{pop.style.bottom="auto";pop.style.top=(r.bottom+8)+"px"}}}bt.onclick=tog(bt);bt2.onclick=tog(bt2);document.addEventListener("mousedown",function(e){if(!pop.hidden&&!pop.contains(e.target)&&!bt.contains(e.target)&&!bt2.contains(e.target))KT.vis(pop,false)});document.addEventListener("keydown",function(e){if(e.key==="Escape")KT.vis(pop,false)})})();
+(function(){var pop=$("kt-disp"),bt=$("kt-disp-b"),bt2=$("kt-disp-b2");
+ try{var pr=el("div",{class:"perfrow"}),ps=el("div"),pl=el("div",{class:"perfl",text:t("Performance")}),ph=el("div",{class:"perfh"});
+  function pdraw(){var cur=window.__perf?__perf.get():"auto";KT.seg(ps,[{v:"auto",label:t("Auto")},{v:"full",label:t("Full")},{v:"lite",label:t("Low-end")}],cur,function(v){if(v===cur)return;__perf.set(v);pdraw()},{label:t("Performance")});ph.textContent=cur==="lite"?t("Lighter effects for slower devices."):cur==="full"?t("All animations and effects."):t("We pick the best mode for this device.")}
+  pr.appendChild(pl);pr.appendChild(ps);pr.appendChild(ph);pop.appendChild(pr);pdraw()}catch(e){}
+ document.body.appendChild(pop);function tog(bt){return function(e){e.stopPropagation();if(!pop.hidden&&!pop.classList.contains("kt-out")){KT.vis(pop,false);return}KT.vis(pop,true);KT.setTheme(document.documentElement.getAttribute("data-theme")||"system",false);var r=bt.getBoundingClientRect();pop.style.left=Math.max(8,r.left)+"px";if(r.top>innerHeight/2){pop.style.top="auto";pop.style.bottom=(innerHeight-r.top+8)+"px"}else{pop.style.bottom="auto";pop.style.top=(r.bottom+8)+"px"}}}bt.onclick=tog(bt);bt2.onclick=tog(bt2);document.addEventListener("mousedown",function(e){if(!pop.hidden&&!pop.contains(e.target)&&!bt.contains(e.target)&&!bt2.contains(e.target))KT.vis(pop,false)});document.addEventListener("keydown",function(e){if(e.key==="Escape")KT.vis(pop,false)})})();
 (function(){var l=$("kt-load");if(l){l.textContent="";var w=document.createElement("div");w.style.cssText="width:100%;max-width:520px;text-align:left";w.appendChild(KT.skeleton(4));l.appendChild(w)}})();
 function el(t,a,k){var e=document.createElement(t),n;a=a||{};for(n in a){if(n==="text")e.textContent=a[n];else if(n==="class")e.className=a[n];else e.setAttribute(n,a[n])}(k||[]).forEach(function(c){if(c!=null)e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e}
 function clear(){root.textContent=""}
