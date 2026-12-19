@@ -1023,6 +1023,10 @@ body.authmode .side,body.authmode .bar{display:none!important}body.authmode main
 .pi{width:16px;height:16px;flex:none}.pi .on{fill:#f97316}.pi .off{fill:rgba(128,128,128,.38)}.pi.u .on{fill:#e5174f}
 .pvtm{display:none}
 @media(max-width:760px){.pvtop>h2,.pvtop>h3{order:0}.pvtm{display:block;order:1;width:100%;margin:0}.pvtm .kt-seg{display:flex;width:100%}.pvtm .kt-seg button{flex:1 1 0;justify-content:center}.pvtop .pvact{order:2}.pvgrp>.dsgmode:not(.pvtm){display:none}}
+@keyframes fabin{0%{opacity:0;transform:translateY(18px) scale(.3) rotate(-24deg)}60%{opacity:1;transform:translateY(-3px) scale(1.08) rotate(3deg)}100%{opacity:1;transform:none}}
+@keyframes fabrg{0%{box-shadow:0 0 0 0 rgba(22,119,255,.45)}100%{box-shadow:0 0 0 22px rgba(22,119,255,0)}}
+.cfab .cf-b{animation:fabin .62s cubic-bezier(.1,.45,.4,1) .35s backwards,fabrg .9s ease-out .9s 1}
+@media(prefers-reduced-motion:reduce){.cfab .cf-b{animation:none}}
 .crf .crg{display:grid;grid-template-columns:1fr;gap:12px}.atp>.dzj{justify-self:stretch}.hasl>.dzj{border-bottom-left-radius:0;border-bottom-right-radius:0;margin-bottom:0}.atp .rqfl{display:grid;gap:8px;margin:8px 0 0}.atp .rqfl:empty{display:none}.atp .rqlive{margin-top:8px}
 .dzj{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
 .dzj .kt-dz{border:0;border-radius:0}
