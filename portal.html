@@ -1023,6 +1023,20 @@ body.authmode .side,body.authmode .bar{display:none!important}body.authmode main
 .pi{width:16px;height:16px;flex:none}.pi .on{fill:#f97316}.pi .off{fill:rgba(128,128,128,.38)}.pi.u .on{fill:#e5174f}
 .pvtm{display:none}
 @media(max-width:760px){.pvtop>h2,.pvtop>h3{order:0}.pvtm{display:block;order:1;width:100%;margin:0}.pvtm .kt-seg{display:flex;width:100%}.pvtm .kt-seg button{flex:1 1 0;justify-content:center}.pvtop .pvact{order:2}.pvgrp>.dsgmode:not(.pvtm){display:none}}
+.tr-card{overflow:hidden}.tr-pg{position:absolute;left:0;right:0;top:0;height:3px;background:var(--line)}.tr-pg i{display:block;height:100%;background:var(--kt-pri,#1677ff);transform-origin:left;transform:scaleX(0);transition:transform .6s cubic-bezier(.1,.45,.4,1);border-radius:0 3px 3px 0}
+.tr-dots{display:none}.tr-kh{margin:10px 0 0;text-align:center;font-size:11.5px;color:var(--muted);opacity:.8}@media(hover:none),(max-width:640px){.tr-kh{display:none}}
+.tx-in{animation:txin .42s cubic-bezier(.1,.45,.4,1) backwards}@keyframes txin{from{opacity:0;transform:translateY(8px)}}
+.tr-hole:not(.none)::after{content:"";position:absolute;inset:-2px;border-radius:inherit;border:2px solid rgba(255,255,255,.85);animation:trp 1.8s ease-out infinite;pointer-events:none}@keyframes trp{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.tx-in,.tr-hole::after{animation:none!important}}
+/* polish: smoother motion */
+@keyframes riseIn{from{opacity:0;transform:translateY(10px)}}
+.chl>.chc{animation:riseIn .45s cubic-bezier(.1,.45,.4,1) backwards}.chl>.chc:nth-child(2){animation-delay:.05s}.chl>.chc:nth-child(3){animation-delay:.1s}.chl>.chc:nth-child(4){animation-delay:.15s}.chl>.chc:nth-child(n+5){animation-delay:.2s}
+.sec>.panel,.sec>.chh{animation:riseIn .5s cubic-bezier(.1,.45,.4,1) backwards}.sec>.panel:nth-child(2){animation-delay:.06s}.sec>.panel:nth-child(3){animation-delay:.12s}.sec>.panel:nth-child(n+4){animation-delay:.18s}
+button,.chc,.rqadd,.kt-seg button,.prb,.pro,input,select,textarea{transition-property:background-color,border-color,color,box-shadow,transform,opacity;transition-duration:.2s;transition-timing-function:cubic-bezier(.33,0,.67,1)}
+button.primary:active,.rqadd:active,.tr-act button:active{transform:scale(.97)}
+.chc{transition-property:box-shadow,border-color,transform,background-color}.chc:hover{transform:translateY(-1px)}
+.upr,.rqf{animation:riseIn .35s cubic-bezier(.1,.45,.4,1) backwards}
+@media(prefers-reduced-motion:reduce){.chl>.chc,.sec>.panel,.sec>.chh,.upr,.rqf{animation:none!important}}
 @keyframes fabin{0%{opacity:0;transform:translateY(18px) scale(.3) rotate(-24deg)}60%{opacity:1;transform:translateY(-3px) scale(1.08) rotate(3deg)}100%{opacity:1;transform:none}}
 @keyframes fabrg{0%{box-shadow:0 0 0 0 rgba(22,119,255,.45)}100%{box-shadow:0 0 0 22px rgba(22,119,255,0)}}
 .cfab .cf-b{animation:fabin .62s cubic-bezier(.1,.45,.4,1) .35s backwards,fabrg .9s ease-out .9s 1}
@@ -3759,11 +3773,16 @@ var TOUR0=[
  {t:"Full screen",x:"Use the full screen button for a bigger view. Press Esc to come back.",view:"preview",need:function(){return data&&data.projects.some(function(p){return /^https:\/\//i.test(p.preview||"")})},pre:function(){pvMode("live")},sel:function(){return vis(".pvx .pvr .kt-ib:not(.shbtn)")}},
  {t:"Approve or ask for changes",x:"Happy with the sitemap, design or website? Tap its Approve button. Want something different? Choose its Request changes button and tell us what to fix. We read every message.",view:"preview",need:function(){return data&&data.projects.some(function(p){return /^https:\/\//i.test(p.preview||"")||(p.designs||[]).length})},sel:function(){return vis(".fb-act")||vis(".fbx")}},
  {t:"Open it on your phone",x:"Tap Share to get the link and a QR code, then scan it with your phone to see the real mobile version.",view:"preview",need:function(){return data&&data.projects.some(function(p){return /^https:\/\//i.test(p.preview||"")})},pre:function(){pvMode("live")},sel:function(){return vis(".prev")}},
+ {t:"Requests",x:"Ask for anything new or changed, and follow every request from the moment you send it until we finish.",view:"messages",sel:function(){return navBtn("messages")}},
+ {t:"Start a new request",x:"Tap New request, give it a title and describe the change. You can pick the screen it is about, set a priority, add pictures or videos, or record a voice note instead of typing.",view:"messages",sel:function(){return vis(".chh button.primary")}},
+ {t:"Filter your requests",x:"Switch between all, open and closed requests to find what you are looking for.",view:"messages",need:function(){return data&&data.projects.some(function(p){return (p.changes||[]).length||(p.feedback||[]).length})},sel:function(){return vis(".kt-seg")}},
+ {t:"Follow each request",x:"The bar shows where a request is: submitted, reviewing, approved, in progress or completed. Tap a request to see details, our reply and comments.",view:"messages",need:function(){return data&&data.projects.some(function(p){return (p.changes||[]).length})},sel:function(){return vis(".chl .chc")}},
  {t:"Content checklist",x:"The things we need from you, like your logo, text and photos. The number shows how many are still open.",view:"checklist",sel:function(){return navBtn("checklist")}},
  {t:"Upload straight from the list",x:"Tap a folder to open it, then tap Upload next to an item. It is ticked as soon as we receive your file, and Add more lets you send extra.",view:"checklist",need:function(){return data&&data.projects.some(function(p){return(p.asks||[]).length})},sel:function(){return document.querySelector(".sec:not([hidden]) .ckcard")}},
  {t:"Send files",x:"Open Send files any time to share your logo, photos or documents. Everything you send is listed there with a small preview.",view:"files",sel:function(){return navBtn("files")}},
  {t:"Say what it is",x:"Pick what the file is and add a short note, like where it goes on the site. It helps us place it correctly.",view:"files",sel:function(){return document.querySelector(".sec:not([hidden]) #kind")}},
  {t:"Send us your files",x:"Drag files here or tap to choose them. Images, PDFs, documents and zip files up to 25 MB each.",view:"files",sel:function(){return document.querySelector(".sec:not([hidden]) .kt-dz")||navBtn("files")}},
+ {t:"Contact your team",x:"Use this button for a quick message, WhatsApp, a call or an email. We are always one tap away.",view:"overview",sel:function(){return document.querySelector(".cfab .cf-b")}},
  {t:"Updates and alerts",x:"The bell lists updates from us, like a new design, a new preview link or a new stage. A red number means something is new. You can also allow alerts on this device.",view:"overview",sel:function(){var a=$("bell-b"),b=$("bell-b2");return a&&a.offsetParent?a:b}},
  {t:"Make it yours",x:"Switch between light and dark mode.",view:"overview",sel:function(){var a=$("kt-disp-b"),b=$("kt-disp-b2");return a&&a.offsetParent?a:b}},
  {t:"Choose your language",x:"Read this portal in English, Sinhala or Tamil. Your choice is remembered.",view:"overview",sel:function(){var a=$("lang-b"),b=$("lang-b2");return a&&a.offsetParent?a:b}},
@@ -3783,8 +3802,8 @@ function tour(start){
  if(tourOn||!data)return;tourOn=true;tourTx();var i=start||0,keep=view;
  var ov=el("div",{class:"tr-ov",role:"dialog","aria-modal":"true","aria-label":t("Portal tour")}),hole=el("div",{class:"tr-hole none"}),card=el("div",{class:"tr-card"});
  var never=el("button",{type:"button",class:"never",text:t("Don't show again")}),tart=el("img",{class:"tr-art",alt:"",width:"190",height:"208",src:ART_WELCOME}),n=el("div",{class:"n"}),h=el("h3"),p=el("p"),dots=el("div",{class:"tr-dots"}),skip=el("button",{type:"button",class:"skip",text:t("Skip tour")}),bk=el("button",{type:"button",class:"bk",text:t("Back")}),nx=el("button",{type:"button",class:"nx"});
- TOUR.forEach(function(){dots.appendChild(el("i"))});
- card.appendChild(tart);card.appendChild(n);card.appendChild(h);card.appendChild(p);card.appendChild(dots);card.appendChild(el("div",{class:"tr-act"},[skip,bk,nx]));
+ TOUR.forEach(function(){dots.appendChild(el("i"))});var pgb=el("div",{class:"tr-pg","aria-hidden":"true"},[el("i")]),kh=el("div",{class:"tr-kh","aria-hidden":"true",text:"\u2190 \u2192  "+t("to move")+"  \u00b7  Esc  "+t("to close")});
+ card.appendChild(pgb);card.appendChild(tart);card.appendChild(n);card.appendChild(h);card.appendChild(p);card.appendChild(dots);card.appendChild(el("div",{class:"tr-act"},[skip,bk,nx]));card.appendChild(kh);
  ov.appendChild(hole);ov.appendChild(card);document.body.appendChild(ov);
  var tgt=null,anim=false;
  function place(rr){
@@ -3808,7 +3827,7 @@ function tour(start){
   setTimeout(function(){
    if(st.view&&view!==st.view)setView(st.view);
    n.textContent=t("Step {i} of {n}",{i:i+1,n:TOUR.length});h.textContent=st.t;p.textContent=st.x;tart.style.display=i===0?"":"none";
-   [].forEach.call(dots.children,function(d,k){d.classList.toggle("on",k===i)});
+   [].forEach.call(dots.children,function(d,k){d.classList.toggle("on",k===i)});pgb.firstChild.style.transform="scaleX("+((i+1)/TOUR.length)+")";[n,h,p].forEach(function(x,q){x.classList.remove("tx-in");void x.offsetWidth;x.style.animationDelay=(q*50)+"ms";x.classList.add("tx-in")});
    bk.style.visibility=i?"":"hidden";nx.textContent=i===TOUR.length-1?t("Done"):i===0?t("Start tour"):t("Next");skip.style.visibility=i===TOUR.length-1?"hidden":"";never.style.display=i===TOUR.length-1?"none":"";
    if(st.pre)try{st.pre()}catch(e){}
    var tries=0;
