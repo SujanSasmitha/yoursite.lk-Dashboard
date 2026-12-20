@@ -2893,7 +2893,7 @@ function crDialog(p0,o){
    if(d._cx)throw {quiet:true};d._up=false;d._busy=true;
    go.textContent=t("Sending")+"...";
    return rpc("portal_change_add",{p_token:token,p_project:p.id,p_title:tt,p_desc:ds.value.trim(),p_page:pg.value.trim(),p_prio:pr.value,p_files:fl,p_device:o.scope==="map"?"":sel.value,p_scope:o.scope||""})
-  }).then(function(list){p.changes=list||[];FX.ok(d,t("Request sent"),function(){d._busy=false;d.close2();KT.toast(t("Request sent"),{type:"ok",text:t("We will review it and get back to you.")});if(o.stay&&FBX[p.id]&&FBX[p.id].redraw)FBX[p.id].redraw();else{render();if(!d._gone)setView("messages")}})}).catch(function(e){d._up=false;d._busy=false;FX.busy(d,false);var q=e&&e.quiet;if(!q)FX.bad(d);[go,cn,ti,ds,pg,pr,ps,sel].forEach(function(x){x.disabled=false});ap.lock(false);ap.reset();go.textContent=t("Send request");er.textContent=q?"":((e&&e.message)||t("Could not send that. Please try again."))});
+  }).then(function(list){p.changes=list||[];FX.ok(d,t("Request sent"),function(){d._busy=false;d.close2();KT.toast(t("Request sent"),{type:"ok",text:t("We will review it and get back to you.")});if(o.stay&&FBX[p.id]&&FBX[p.id].redraw){RQDIRTY=1;FBX[p.id].redraw();dmSync(p)}else{render();if(!d._gone)setView("messages")}})}).catch(function(e){d._up=false;d._busy=false;FX.busy(d,false);var q=e&&e.quiet;if(!q)FX.bad(d);[go,cn,ti,ds,pg,pr,ps,sel].forEach(function(x){x.disabled=false});ap.lock(false);ap.reset();go.textContent=t("Send request");er.textContent=q?"":((e&&e.message)||t("Could not send that. Please try again."))});
  };
  setTimeout(function(){ti.focus()},30);
 }
@@ -3529,7 +3529,8 @@ function filesBlock(){
 var VIEWS=[["overview","Overview",'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>'],["preview","Website preview",'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 21h8"/></svg>'],["messages","Requests",'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>'],["checklist","Content checklist",'<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>'],["files","Send files",'<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg>'],["team","Team",'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.2 3.2 0 010 5.6M18 14.8c1.9.7 3 2.4 3 5.2"/></svg>']];
 var view="overview";
 function firstName(c){var n=String(c.name||"").trim().split(/\s+/)[0];return n||String(c.business||"").trim()||""}
-function setView(v){var ch=v!==view;view=v;try{localStorage.setItem("yslk-view",v)}catch(e){}var cur=null;[].forEach.call(root.querySelectorAll(".sec"),function(x){x.hidden=x.getAttribute("data-view")!==v;if(!x.hidden)cur=x});buildNav();if(ch)KT.tabIn(cur)}
+var RQDIRTY=0;
+function setView(v){var ch=v!==view;view=v;if(RQDIRTY&&ch){RQDIRTY=0;try{render()}catch(e){}}try{localStorage.setItem("yslk-view",v)}catch(e){}var cur=null;[].forEach.call(root.querySelectorAll(".sec"),function(x){x.hidden=x.getAttribute("data-view")!==v;if(!x.hidden)cur=x});buildNav();if(ch)KT.tabIn(cur)}
 function buildNav(){
  var nav=$("nav");nav.textContent="";
  var open=0;data.projects.forEach(function(p){(p.asks||[]).forEach(function(a){if(!data.files.some(function(f){return f.askId===a.id}))open++})});
